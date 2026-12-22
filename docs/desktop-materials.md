@@ -9,7 +9,7 @@ The desktop follows macOS Tahoe references rather than the classic website's vis
 
 `src/tahoe/app/materials.css` contains the shared light/dark tokens and surface treatments. The optional `LiquidGlassLayer` uses [`@ybouane/liquidglass`](https://liquid-glass.ybouane.com/) for wallpaper-aligned edge refraction. Native `backdrop-filter` samples live app content across the main surface; the decorative shader does not rasterize or duplicate application text.
 
-Only the Dock, Spotlight, and an opted-in navigation group in the focused toolbar allocate renderers. Each surface destroys its renderer and releases its WebGL context when closed, hidden, or deactivated. Mobile, reduced-motion, reduced-transparency, gradient wallpapers, and unavailable WebGL use the CSS material. The published library calls `patch-package` during installation, so the development dependency supplies that command for CI. npm 12 also has a pinned install-script entry for this package. The library is loaded on demand, and the classic portfolio does not import it.
+Only the Dock, Spotlight, and an opted-in navigation group in the focused toolbar allocate renderers. Each surface destroys its renderer and releases its WebGL context when closed, hidden, or deactivated. Mobile, reduced-motion, reduced-transparency, gradient wallpapers, and unavailable WebGL use the CSS material. The published library calls `patch-package` during installation, so the development dependency supplies that command for CI, and `pnpm-workspace.yaml` explicitly allows its build script. The library is loaded on demand, and the classic portfolio does not import it.
 
 Reference material:
 

@@ -11,10 +11,10 @@ The Tahoe wallpaper changes at 05:00, 09:00, 17:00, and 20:00 in the visitor's l
 ## Run locally
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
-Open [localhost:9002](http://localhost:9002). Use `npm run check` and `npm run build` to check changes.
+Open [localhost:9002](http://localhost:9002). Use `pnpm run check` and `pnpm run build` to check changes.
 
 Licensed under [GPL v3](LICENSE).

@@ -159,7 +159,7 @@ pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets
 const bytes = Buffer.from(pdf);
 if (process.argv.includes('--check')) {
   if (!fs.existsSync(output) || !fs.readFileSync(output).equals(bytes))
-    throw new Error('Portfolio.pdf is stale. Run npm run resume:generate.');
+    throw new Error('Portfolio.pdf is stale. Run pnpm run resume:generate.');
   console.log(`Resume current: 1 page, ${bytes.length} bytes.`);
 } else {
   fs.writeFileSync(output, bytes);
