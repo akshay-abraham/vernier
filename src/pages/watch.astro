@@ -1,27 +1,135 @@
 ---
 import AtelierLayout from '@/layouts/AtelierLayout.astro';
-import { FILMS } from '@/lib/films';
+import ScreeningRoom from '@/components/islands/ScreeningRoom.svelte';
+import { SITE_URL } from '@/data/identity';
+import {
+  FEATURED_FILMS,
+  FILMS,
+  getFilmFacets,
+  getLanguageLabel,
+} from '@/lib/films';
+import '@/styles/watch.css';
+
+const { decades, genres, languages } = getFilmFacets(FILMS);
+
+const languageCounts = new Map<string, number>();
+for (const film of FILMS) {
+  if (film.language) {
+    languageCounts.set(
+      film.language,
+      (languageCounts.get(film.language) ?? 0) + 1
+    );
+  }
+}
+
+const languageOptions = languages.map((code) => ({
+  code,
+  label: getLanguageLabel(code),
+  count: languageCounts.get(code) ?? 0,
+}));
+
+const earliestYear = FILMS[FILMS.length - 1]?.year ?? 1925;
+const latestYear = FILMS[0]?.year ?? 2026;
+
+const watchJsonLd = {
+  '@type': 'CollectionPage',
+  '@id': `${SITE_URL}/watch#screening-room`,
+  url: `${SITE_URL}/watch`,
+  name: 'The Screening Room | Akshay Abraham Cinema Log',
+  description: `Static archival log of ${FILMS.length} watched films and web series spanning ${earliestYear} to ${latestYear}.`,
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: FILMS.length,
+    itemListElement: FEATURED_FILMS.slice(0, 12).map((film, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `${film.title} (${film.year})`,
+    })),
+  },
+};
 ---
 
 <AtelierLayout
-  title="Watch | Akshay Abraham"
-  description="A running cinema and web series log of 215+ watched titles maintained by Akshay Abraham."
+  title="Screening Room | Akshay Abraham"
+  description={`A static archival log of ${FILMS.length} watched films and web series spanning ${earliestYear} to ${latestYear}, kept as a part-time film critic by Akshay Abraham.`}
   canonicalPath="/watch"
+  extraJsonLd={[watchJsonLd]}
 >
+  <section class="atelier-shell watch-cover-band" data-chapter="01 · SCREENING">
+    <div class="watch-top-meta">
+      <span class="watch-meta-live">
+        <span class="watch-cover-led" aria-hidden="true"></span>
+        <span>
+          THE SCREENING ROOM // {FILMS.length} ARCHIVED TITLES / {earliestYear}{' '}
+          TO {latestYear}
+        </span>
+      </span>
+      <span>
+        PART-TIME FILM NOTES · <strong>LOCAL WEBP COVERS</strong>
+      </span>
+    </div>
+
+    <div class="watch-cover-grid">
+      <div>
+        <p class="eyebrow">Cinema &amp; Web Series Archive</p>
+        <h1 class="watch-display-title">
+          Screening <em>Room</em>
+          <span class="watch-display-dot">.</span>
+        </h1>
+        <p class="watch-intro">
+          Part-time cinema log ordered by release date, stretching from 1920s
+          silent classics and Malayalam cinema to recent releases and web
+          series. Tap any film bezel to inspect the full Screening Pass, or
+          switch to <strong>Curated Favorites</strong> for the 30 titles on the
+          homepage 35mm reel.
+        </p>
+      </div>
+
+      <div class="watch-kpi-box" aria-label="Cinema archive summary">
+        <div class="watch-kpi">
+          <strong>{FILMS.length}</strong>
+          <span>Logged Titles</span>
+        </div>
+        <div class="watch-kpi">
+          <strong>
+            {FEATURED_FILMS.length}
+            <b>★</b>
+          </strong>
+          <span>Curated Favorites</span>
+        </div>
+        <div class="watch-kpi">
+          <strong>{languageOptions.length}</strong>
+          <span>Languages</span>
+        </div>
+        <div class="watch-kpi">
+          <strong>
+            {earliestYear}–{String(latestYear).slice(2)}
+          </strong>
+          <span>Century Span</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section
-    class="atelier-shell flex min-h-svh flex-col justify-center pt-28 pb-20"
-    data-chapter="01 · SCREENING"
+    class="atelier-shell watch-stage-band"
+    data-chapter="02 · ARCHIVE"
+    aria-label="Interactive film archive"
   >
-    <p class="eyebrow">Slice 07 Target · {FILMS.length} Synced Titles Ready</p>
-    <h1
-      class="m-0 text-5xl font-extrabold tracking-tight sm:text-7xl"
-      style="font-family: var(--font-display); line-height: 0.94;"
-    >
-      Watch<span style="color: var(--vermilion);">.</span>
-    </h1>
-    <p class="mt-5 max-w-lg text-base" style="color: var(--muted);">
-      All {FILMS.length} local WebP covers and TMDB metadata are ready. The
-      advanced filter-and-sort Screening Room arrives in Slice 7.
-    </p>
+    <ScreeningRoom
+      client:load
+      films={FILMS}
+      decades={decades}
+      genres={genres}
+      languages={languageOptions}
+    />
+
+    <div class="watch-cli-note">
+      <span>
+        ZERO RUNTIME API CALLS · ALL {FILMS.length} COVERS OPTIMIZED LOCALLY AT
+        BUILD TIME
+      </span>
+      <code>pnpm run films:add "Title" 2026 --featured</code>
+    </div>
   </section>
 </AtelierLayout>

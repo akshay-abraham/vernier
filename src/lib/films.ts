@@ -73,6 +73,17 @@ export function getLanguageLabel(code?: string): string {
 export type FilmSortMode =
   'release-desc' | 'release-asc' | 'title-asc' | 'runtime-desc' | 'rating-desc';
 
+export function getRuntimeMinutes(film: FilmRecord): number {
+  if (typeof film.runtimeMinutes === 'number' && film.runtimeMinutes > 0) {
+    return film.runtimeMinutes;
+  }
+  if (film.runtime) {
+    const match = film.runtime.match(/(\d+)\s*min/i);
+    if (match) return Number.parseInt(match[1], 10);
+  }
+  return 0;
+}
+
 export function sortFilms(
   list: readonly FilmRecord[],
   mode: FilmSortMode = 'release-desc'
@@ -84,9 +95,7 @@ export function sortFilms(
     return copy.sort((a, b) => a.title.localeCompare(b.title));
   }
   if (mode === 'runtime-desc') {
-    return copy.sort(
-      (a, b) => (b.runtimeMinutes ?? 0) - (a.runtimeMinutes ?? 0)
-    );
+    return copy.sort((a, b) => getRuntimeMinutes(b) - getRuntimeMinutes(a));
   }
   return copy.sort((a, b) => (b.voteAverage ?? 0) - (a.voteAverage ?? 0));
 }
