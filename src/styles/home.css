@@ -9,7 +9,7 @@
   position: relative;
   padding-top: calc(var(--header-height) + clamp(18px, 3.6vw, 44px));
   padding-bottom: clamp(44px, 5.5vw, 76px);
-  min-height: 100svh;
+  min-height: min(100svh, 920px);
   display: flex;
   flex-direction: column;
   justify-content: center;

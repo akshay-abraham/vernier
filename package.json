@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "astro dev --port 4321",
     "build": "astro build",
+    "build:live": "node scripts/fetch-github.mjs --safe && astro build",
     "preview": "astro preview --port 4321",
     "astro:check": "astro check",
     "lint": "eslint .",

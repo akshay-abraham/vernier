@@ -1,0 +1,146 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import aiboomiImg from '@/assets/events/akshay-abraham-aiboomi-kochi.webp';
+import hacktvmImg from '@/assets/events/akshay-abraham-hacktvm-access-point-2026.webp';
+import ycImg from '@/assets/events/akshay-abraham-yc-startup-school-india.webp';
+import hackfinityImg from '@/assets/events/akshay-abraham-hackfinity-2025.webp';
+import type { ImageMetadata } from 'astro';
+
+const milestones = (await getCollection('journey')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const PHOTO_BY_SRC: Record<string, ImageMetadata> = {
+  '/events/akshay-abraham-aiboomi-kochi.webp': aiboomiImg,
+  '/events/akshay-abraham-hacktvm-access-point-2026.webp': hacktvmImg,
+  '/events/akshay-abraham-yc-startup-school-india.webp': ycImg,
+  '/events/akshay-abraham-hackfinity-2025.webp': hackfinityImg,
+};
+
+const previewItems = milestones
+  .filter((m) => m.data.photo.src in PHOTO_BY_SRC)
+  .slice(0, 4)
+  .map((m, idx) => ({
+    index: String(idx + 1).padStart(2, '0'),
+    title: m.data.title,
+    tag: m.data.tag,
+    detail: m.data.detail,
+    fullSrc: m.data.photo.src,
+    alt: m.data.photo.alt,
+    image: PHOTO_BY_SRC[m.data.photo.src],
+  }));
+---
+
+<section
+  id="journey-preview"
+  class="atelier-shell home-band"
+  data-chapter="06 · JOURNEY"
+  aria-labelledby="journey-preview-heading"
+>
+  <div class="section-header-bar">
+    <div>
+      <p class="eyebrow">
+        Archival Contact Sheet // 04 of {milestones.length} Frames
+      </p>
+      <h2 id="journey-preview-heading" class="section-title">
+        Moments <em>in the Room.</em>
+      </h2>
+    </div>
+    <a href="/journey" class="btn-machined is-secondary" data-foley="detent">
+      <span>All {milestones.length} Journey Frames</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <div class="contact-sheet-grid">
+    {previewItems.map((item, idx) => (
+      <figure class="print-card m-0">
+        <button
+          type="button"
+          class="print-trigger"
+          data-lightbox-open={idx}
+          data-lb-src={item.fullSrc}
+          data-lb-title={item.title}
+          data-lb-tag={item.tag}
+          data-lb-detail={item.detail}
+          data-lb-alt={item.alt}
+          aria-label={`Inspect photo: ${item.title}`}
+        >
+          <div class="print-top-meta">
+            <span>FRAME {item.index}</span>
+            <span class="print-zoom-hint">INSPECT ↗</span>
+          </div>
+          <div class="print-aperture">
+            <Image
+              src={item.image}
+              alt={item.alt}
+              widths={[360, 640]}
+              sizes="(max-width: 720px) 100vw, 25vw"
+              loading="lazy"
+              class="print-img"
+            />
+          </div>
+          <figcaption class="print-caption">
+            <span class="print-tag">{item.tag}</span>
+            <strong class="print-title">{item.title}</strong>
+          </figcaption>
+        </button>
+      </figure>
+    ))}
+  </div>
+
+  <!-- Solid Matte Optical Lightbox (Zero Frosted Glass) -->
+  <div
+    id="vernierLightbox"
+    class="vernier-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Archival photo inspector"
+    hidden
+  >
+    <div class="lightbox-frame">
+      <div class="lightbox-bar">
+        <span id="lbCounter" class="lightbox-meta">
+          FRAME 01 / 04
+        </span>
+        <div class="lightbox-controls">
+          <button
+            type="button"
+            id="lbPrev"
+            class="lightbox-btn"
+            aria-label="Previous photo"
+          >
+            ← PREV
+          </button>
+          <button
+            type="button"
+            id="lbNext"
+            class="lightbox-btn"
+            aria-label="Next photo"
+          >
+            NEXT →
+          </button>
+          <button
+            type="button"
+            id="lbClose"
+            class="lightbox-btn is-close"
+            aria-label="Close inspector"
+          >
+            ESC ×
+          </button>
+        </div>
+      </div>
+
+      <div class="lightbox-stage">
+        <img id="lbImg" src="" alt="" />
+      </div>
+
+      <div class="lightbox-info">
+        <span id="lbTag" class="lightbox-tag"></span>
+        <h3 id="lbTitle" class="lightbox-title"></h3>
+        <p id="lbDetail" class="lightbox-detail"></p>
+      </div>
+    </div>
+  </div>
+</section>

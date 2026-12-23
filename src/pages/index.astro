@@ -1,9 +1,14 @@
 ---
 import '@/styles/home.css';
+import '@/styles/home-bottom.css';
 import AtelierLayout from '@/layouts/AtelierLayout.astro';
 import HeroCover from '@/components/home/HeroCover.astro';
 import ManifestoBand from '@/components/home/ManifestoBand.astro';
 import FlagshipDossiers from '@/components/home/FlagshipDossiers.astro';
+import GithubOscillograph from '@/components/home/GithubOscillograph.astro';
+import CinemaEconomistRibbon from '@/components/home/CinemaEconomistRibbon.astro';
+import JourneyPreview from '@/components/home/JourneyPreview.astro';
+import ContactPortal from '@/components/home/ContactPortal.astro';
 ---
 
 <AtelierLayout
@@ -14,26 +19,10 @@ import FlagshipDossiers from '@/components/home/FlagshipDossiers.astro';
   <HeroCover />
   <ManifestoBand />
   <FlagshipDossiers />
-
-  <section
-    class="atelier-shell py-20"
-    data-chapter="04 · TELEMETRY"
-    aria-label="Upcoming Slice 4B preview"
-  >
-    <div
-      class="rounded-2xl border p-8"
-      style="border-color: var(--hairline); background: rgba(253, 251, 246, 0.78);"
-    >
-      <p class="eyebrow">Slice 4B · Next Up</p>
-      <h2
-        class="m-0 text-2xl font-bold tracking-tight sm:text-3xl"
-        style="font-family: var(--font-display);"
-      >
-        GitHub Oscillograph, Quiet Cinema &amp; Economist Ribbon, Journey Prints
-        &amp; Custom-Icon Contact Portal.
-      </h2>
-    </div>
-  </section>
+  <GithubOscillograph />
+  <CinemaEconomistRibbon />
+  <JourneyPreview />
+  <ContactPortal />
 
   <script>
     import { bootHomeCover } from '@/lib/home-interactions';

@@ -165,4 +165,121 @@ export function bootHomeCover(): void {
       window.removeEventListener('resize', onScroll);
     };
   }
+
+  // 5. GitHub Oscillograph Crosshair Inspector
+  const ghCells = document.querySelectorAll<HTMLButtonElement>('[data-gh-day]');
+  const ghDateEl = document.getElementById('ghInspectDate');
+  const ghLevelEl = document.getElementById('ghInspectLevel');
+  if (ghCells.length > 0 && ghDateEl && ghLevelEl) {
+    let activeCell: HTMLButtonElement | null = null;
+    const inspectCell = (cell: HTMLButtonElement, withTick: boolean) => {
+      if (activeCell && activeCell !== cell) {
+        activeCell.classList.remove('is-active');
+      }
+      activeCell = cell;
+      cell.classList.add('is-active');
+      ghDateEl.textContent = cell.dataset.date ?? '';
+      const exactCount = cell.dataset.count;
+      const levelName = cell.dataset.levelName ?? 'QUIET';
+      ghLevelEl.textContent =
+        exactCount && exactCount !== ''
+          ? `${exactCount} CONTRIBUTIONS · ${levelName}`
+          : `INTENSITY · ${levelName}`;
+      if (withTick) foley.tick();
+    };
+
+    ghCells.forEach((cell) => {
+      if (cell.dataset.bound === 'true') return;
+      cell.dataset.bound = 'true';
+      cell.addEventListener('pointerenter', () => {
+        if (finePointer) inspectCell(cell, false);
+      });
+      cell.addEventListener('focus', () => inspectCell(cell, false));
+      cell.addEventListener('click', () => inspectCell(cell, true));
+    });
+  }
+
+  // 6. Journey Contact Sheet Solid Matte Optical Lightbox
+  const lb = document.getElementById('vernierLightbox');
+  const lbImg = document.getElementById('lbImg') as HTMLImageElement | null;
+  const lbTag = document.getElementById('lbTag');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbDetail = document.getElementById('lbDetail');
+  const lbCounter = document.getElementById('lbCounter');
+  const lbTriggers = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]')
+  );
+
+  if (lb && lbImg && lbTriggers.length > 0 && lb.dataset.bound !== 'true') {
+    lb.dataset.bound = 'true';
+    let currentIndex = 0;
+
+    const showSlide = (idx: number) => {
+      currentIndex = (idx + lbTriggers.length) % lbTriggers.length;
+      const t = lbTriggers[currentIndex];
+      lbImg.src = t.dataset.lbSrc ?? '';
+      lbImg.alt = t.dataset.lbAlt ?? '';
+      if (lbTag) lbTag.textContent = t.dataset.lbTag ?? '';
+      if (lbTitle) lbTitle.textContent = t.dataset.lbTitle ?? '';
+      if (lbDetail) lbDetail.textContent = t.dataset.lbDetail ?? '';
+      if (lbCounter) {
+        lbCounter.textContent = `FRAME ${String(currentIndex + 1).padStart(2, '0')} / ${String(lbTriggers.length).padStart(2, '0')}`;
+      }
+    };
+
+    const closeLb = () => {
+      lb.hidden = true;
+      document.body.style.overflow = '';
+    };
+
+    lbTriggers.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        foley.detent(1.04);
+        showSlide(idx);
+        lb.hidden = false;
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    document.getElementById('lbPrev')?.addEventListener('click', () => {
+      foley.tick();
+      showSlide(currentIndex - 1);
+    });
+    document.getElementById('lbNext')?.addEventListener('click', () => {
+      foley.tick();
+      showSlide(currentIndex + 1);
+    });
+    document.getElementById('lbClose')?.addEventListener('click', () => {
+      foley.detent(0.95);
+      closeLb();
+    });
+    lb.addEventListener('click', (e) => {
+      if (e.target === lb) closeLb();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'ArrowLeft') {
+        foley.tick();
+        showSlide(currentIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        foley.tick();
+        showSlide(currentIndex + 1);
+      }
+    });
+  }
+
+  // 7. Contact Portal Copy Email
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-copy-email]')
+    .forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const email = btn.dataset.copyEmail ?? '';
+        foley.detent(1.08);
+        navigator.clipboard?.writeText(email).catch(() => undefined);
+        window.__vernierToast?.(`Copied ${email}`);
+      });
+    });
 }

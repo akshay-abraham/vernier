@@ -1,0 +1,248 @@
+---
+import { getGithubCalendar, type ContributionDay } from '@/lib/github';
+
+const gh = getGithubCalendar();
+
+// Group days into 7-day columns (Sunday -> Saturday) for a true 53-week oscillograph matrix
+const weeks: (ContributionDay | null)[][] = [];
+if (gh.days.length > 0) {
+  const firstDow = new Date(`${gh.days[0].date}T00:00:00Z`).getUTCDay();
+  let col: (ContributionDay | null)[] = Array.from(
+    { length: firstDow },
+    () => null
+  );
+  for (const day of gh.days) {
+    col.push(day);
+    if (col.length === 7) {
+      weeks.push(col);
+      col = [];
+    }
+  }
+  if (col.length > 0) {
+    while (col.length < 7) col.push(null);
+    weeks.push(col);
+  }
+}
+
+const MONTHS = [
+  'JAN',
+  'FEB',
+  'MAR',
+  'APR',
+  'MAY',
+  'JUN',
+  'JUL',
+  'AUG',
+  'SEP',
+  'OCT',
+  'NOV',
+  'DEC',
+];
+
+const monthLabels: { colIndex: number; label: string }[] = [];
+let prevMonth = -1;
+weeks.forEach((week, colIndex) => {
+  const firstReal = week.find((d): d is ContributionDay => d !== null);
+  if (!firstReal) return;
+  const m = Number.parseInt(firstReal.date.slice(5, 7), 10) - 1;
+  if (m !== prevMonth) {
+    monthLabels.push({ colIndex, label: MONTHS[m] ?? '' });
+    prevMonth = m;
+  }
+});
+
+const peakDays = gh.days.filter((d) => d.level >= 3).length;
+const latestActive =
+  [...gh.days].reverse().find((d) => d.level > 0) ??
+  gh.days[gh.days.length - 1];
+const hasExactCounts = gh.source === 'github-graphql';
+
+const LEVEL_NAMES = ['QUIET', 'LOW', 'STEADY', 'HIGH', 'PEAK'];
+
+const stackDistribution = [
+  { name: 'TypeScript', pct: 42, color: 'var(--vermilion)' },
+  { name: 'Rust', pct: 26, color: 'var(--ink)' },
+  { name: 'Kotlin / Android', pct: 14, color: 'var(--pine)' },
+  { name: 'Python / CV', pct: 10, color: 'var(--brass)' },
+  { name: 'C / ESP32', pct: 8, color: 'var(--muted)' },
+];
+---
+
+<section
+  id="activity"
+  class="atelier-shell home-band"
+  data-chapter="04 · ACTIVITY"
+  aria-labelledby="github-heading"
+>
+  <div class="section-header-bar">
+    <div>
+      <p class="eyebrow">Build-Time Telemetry // Zero Client Fetch</p>
+      <h2 id="github-heading" class="section-title">
+        GitHub <em>Oscillograph.</em>
+      </h2>
+    </div>
+    <a
+      href={`https://github.com/${gh.username}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-machined is-secondary"
+      data-foley="detent"
+    >
+      <span>@{gh.username}</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <div class="gh-chassis">
+    <!-- Top Carbon Telemetry Header -->
+    <div class="gh-top-bar">
+      <div class="gh-top-left">
+        <span class="signal-led" aria-hidden="true"></span>
+        <span>CONTRIBUTION MATRIX // 53 WEEKS</span>
+      </div>
+      <div class="gh-top-right">
+        <span>SYNCED {gh.fetchedAt}</span>
+        <span class="telemetry-sep" aria-hidden="true">
+          /
+        </span>
+        <span style="color: var(--jade);">STATIC SNAPSHOT</span>
+      </div>
+    </div>
+
+    <!-- 4-Cell Precision KPI Strip -->
+    <div class="gh-kpi-grid">
+      <div class="gh-kpi">
+        <span class="gh-kpi-val">
+          {gh.total.toLocaleString()}
+          <span class="accent">+</span>
+        </span>
+        <span class="gh-kpi-lbl">Yearly Contributions</span>
+      </div>
+      <div class="gh-kpi">
+        <span class="gh-kpi-val">{gh.activeDays}</span>
+        <span class="gh-kpi-lbl">Active Days Logged</span>
+      </div>
+      <div class="gh-kpi">
+        <span class="gh-kpi-val">
+          {gh.longestStreak}
+          <span class="accent">d</span>
+        </span>
+        <span class="gh-kpi-lbl">Longest Active Streak</span>
+      </div>
+      <div class="gh-kpi">
+        <span class="gh-kpi-val">{peakDays}</span>
+        <span class="gh-kpi-lbl">High-Output Days</span>
+      </div>
+    </div>
+
+    <!-- Live Crosshair Inspector Bar -->
+    <div class="gh-inspector" aria-live="polite">
+      <div class="gh-inspector-left">
+        <span class="gh-inspector-tag">INSPECTOR</span>
+        <span id="ghInspectDate" class="gh-inspector-date">
+          {latestActive?.date ?? gh.fetchedAt}
+        </span>
+      </div>
+      <div class="gh-inspector-right">
+        <span id="ghInspectLevel" class="gh-inspector-level">
+          {hasExactCounts
+            ? `${latestActive?.count ?? 0} CONTRIBUTIONS · ${LEVEL_NAMES[latestActive?.level ?? 0]}`
+            : `INTENSITY · ${LEVEL_NAMES[latestActive?.level ?? 0]}`}
+        </span>
+        <span class="gh-legend" aria-hidden="true">
+          <span>LESS</span>
+          <i data-lv="0"></i>
+          <i data-lv="1"></i>
+          <i data-lv="2"></i>
+          <i data-lv="3"></i>
+          <i data-lv="4"></i>
+          <span>MORE</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- 53-Week Signal Vermilion Contribution Matrix (horizontally scrollable on narrow mobile) -->
+    <div
+      class="gh-matrix-scroll"
+      role="region"
+      aria-label="GitHub contribution heatmap across the past year"
+    >
+      <div class="gh-matrix-inner" style={`--gh-weeks: ${weeks.length};`}>
+        <div class="gh-months" aria-hidden="true">
+          {monthLabels.map((m) => (
+            <span
+              class="gh-month-label"
+              style={`grid-column-start: ${m.colIndex + 1};`}
+            >
+              {m.label}
+            </span>
+          ))}
+        </div>
+
+        <div class="gh-grid-wrap">
+          <div class="gh-days-axis" aria-hidden="true">
+            <span></span>
+            <span>MON</span>
+            <span></span>
+            <span>WED</span>
+            <span></span>
+            <span>FRI</span>
+            <span></span>
+          </div>
+
+          <div class="gh-cells">
+            {weeks.map((week) => (
+              <div class="gh-week-col">
+                {week.map((day) =>
+                  day ? (
+                    <button
+                      type="button"
+                      class="gh-cell"
+                      data-gh-day
+                      data-level={day.level}
+                      data-date={day.date}
+                      data-count={hasExactCounts ? day.count : ''}
+                      data-level-name={LEVEL_NAMES[day.level]}
+                      aria-label={
+                        hasExactCounts
+                          ? `${day.date}: ${day.count} contributions (${LEVEL_NAMES[day.level]})`
+                          : `${day.date}: ${LEVEL_NAMES[day.level]} activity`
+                      }
+                    />
+                  ) : (
+                    <span class="gh-cell is-pad" aria-hidden="true" />
+                  )
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Stack Distribution Bar -->
+    <div class="gh-stack-bar-wrap">
+      <div class="gh-stack-head">
+        <span>PRIMARY LANGUAGES ACROSS LYRA · MITRA · BLAB · RUSTLE</span>
+        <span>OPTION A · NIGHTLY STATIC SYNC</span>
+      </div>
+      <div class="gh-stack-track" aria-hidden="true">
+        {stackDistribution.map((item) => (
+          <span
+            class="gh-stack-seg"
+            style={`width: ${item.pct}%; background: ${item.color};`}
+          />
+        ))}
+      </div>
+      <div class="gh-stack-legend">
+        {stackDistribution.map((item) => (
+          <span class="gh-stack-item">
+            <i style={`background: ${item.color};`} aria-hidden="true" />
+            <span>{item.name}</span>
+            <strong>{item.pct}%</strong>
+          </span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

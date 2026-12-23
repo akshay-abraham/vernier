@@ -28,10 +28,26 @@ function loadEnv(filePath) {
 
 loadEnv(join(ROOT, '.env.local'));
 
+const SAFE_MODE = process.argv.includes('--safe');
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchViaGraphQL(token) {
+  // Query `viewer` so authenticated tokens with `read:user` include both
+  // personal private/public repos and organization (lyraedu) private/public contributions
+  // without exposing any private repo names, commit messages, or source code.
   const query = `
-    query($login: String!) {
-      user(login: $login) {
+    query {
+      viewer {
+        login
         contributionsCollection {
           contributionCalendar {
             totalContributions
@@ -47,18 +63,19 @@ async function fetchViaGraphQL(token) {
       }
     }
   `;
-  const res = await fetch('https://api.github.com/graphql', {
+  const res = await fetchWithTimeout('https://api.github.com/graphql', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
-      'User-Agent': 'akshay-abraham-atelier',
+      'User-Agent': 'vernier-akshay-abraham',
     },
-    body: JSON.stringify({ query, variables: { login: USERNAME } }),
+    body: JSON.stringify({ query }),
   });
   if (!res.ok) throw new Error(`GitHub GraphQL returned ${res.status}`);
   const json = await res.json();
-  const cal = json?.data?.user?.contributionsCollection?.contributionCalendar;
+  const viewer = json?.data?.viewer;
+  const cal = viewer?.contributionsCollection?.contributionCalendar;
   if (!cal) throw new Error('Missing contributionCalendar in GraphQL response');
 
   const levelMap = {
@@ -76,7 +93,7 @@ async function fetchViaGraphQL(token) {
     }))
   );
   return {
-    username: USERNAME,
+    username: viewer.login || USERNAME,
     total: cal.totalContributions,
     fetchedAt: new Date().toISOString().slice(0, 10),
     source: 'github-graphql',
@@ -85,10 +102,10 @@ async function fetchViaGraphQL(token) {
 }
 
 async function fetchViaPublicHtml() {
-  const res = await fetch(
+  const res = await fetchWithTimeout(
     `https://github.com/users/${USERNAME}/contributions`,
     {
-      headers: { 'User-Agent': 'akshay-abraham-atelier' },
+      headers: { 'User-Agent': 'vernier-akshay-abraham' },
     }
   );
   if (!res.ok) throw new Error(`GitHub HTML returned ${res.status}`);
@@ -135,6 +152,13 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error(err instanceof Error ? err.message : String(err));
+  const msg = err instanceof Error ? err.message : String(err);
+  if (SAFE_MODE && existsSync(OUT_FILE)) {
+    console.warn(
+      `GitHub live sync skipped (${msg}); keeping committed fallback cache.`
+    );
+    process.exit(0);
+  }
+  console.error(msg);
   process.exit(1);
 });

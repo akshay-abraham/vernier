@@ -9,6 +9,7 @@ import '@/styles/chrome.css';
 import { ClientRouter } from 'astro:transitions';
 import { getCollection } from 'astro:content';
 import Header from '@/components/chrome/Header.astro';
+import SiteFooter from '@/components/chrome/SiteFooter.astro';
 import VernierRuler from '@/components/chrome/VernierRuler.astro';
 import BrandMark from '@/components/icons/BrandMark.astro';
 import CommandPortal, {
@@ -198,6 +199,8 @@ const commandItems: CommandEntry[] = [
     <main id="main-content" class="relative z-[2]">
       <slot />
     </main>
+
+    <SiteFooter />
 
     <div
       id="vernier-companion-layer"

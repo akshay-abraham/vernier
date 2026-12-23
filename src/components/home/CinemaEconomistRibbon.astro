@@ -1,0 +1,151 @@
+---
+import { FILMS } from '@/lib/films';
+
+const FEATURED_SLUGS = [
+  'dune-part-two-2024',
+  'oppenheimer-2023',
+  'kishkindha-kaandam-2024',
+  'anora-2024',
+  'the-brutalist-2024',
+  'spider-man-across-the-spider-verse-2023',
+  'parasite-2019',
+  'manichitrathazhu-1993',
+  'interstellar-2014',
+  'whiplash-2014',
+  'spirited-away-2001',
+  'the-truman-show-1998',
+  'the-shawshank-redemption-1994',
+  'modern-times-1936',
+  'attack-on-titan-2013',
+  'squid-game-2021',
+];
+
+const reelFilms = FEATURED_SLUGS.map((slug) =>
+  FILMS.find((f) => f.slug === slug)
+).filter((f): f is (typeof FILMS)[number] => Boolean(f && f.poster));
+
+const totalFilms = FILMS.length;
+const earliestYear = FILMS[FILMS.length - 1]?.year ?? 1925;
+const latestYear = FILMS[0]?.year ?? 2026;
+---
+
+<section
+  id="field-notes"
+  class="atelier-shell home-band"
+  data-chapter="05 · FIELD NOTES"
+  aria-labelledby="field-notes-heading"
+>
+  <div class="section-header-bar">
+    <div>
+      <p class="eyebrow">Outside The Terminal // Quiet Habits</p>
+      <h2 id="field-notes-heading" class="section-title">
+        Cinema &amp; <em>Weekly Print.</em>
+      </h2>
+    </div>
+    <a href="/watch" class="btn-machined is-secondary" data-foley="detent">
+      <span>Screening Room ({totalFilms})</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <div class="field-notes-grid">
+    <!-- Left: Quiet 35mm Animated Cinema Reel -->
+    <article class="cinema-ribbon-card">
+      <div class="cinema-ribbon-head">
+        <div>
+          <span class="cinema-kicker">
+            <span class="signal-led" aria-hidden="true"></span>
+            <span>
+              PART-TIME FILM CRITIC · {earliestYear} TO {latestYear}
+            </span>
+          </span>
+          <h3 class="cinema-ribbon-title">
+            {totalFilms} films &amp; series, cataloged by release.
+          </h3>
+          <p class="cinema-ribbon-sub">
+            From 1920s silent Chaplin and Malayalam classics to contemporary
+            independent releases. Filterable by decade, genre, language, and
+            runtime inside the Screening Room.
+          </p>
+        </div>
+      </div>
+
+      <!-- Tasteful, Non-Screaming 35mm Optical Filmstrip Marquee -->
+      <div
+        class="filmstrip-viewport"
+        aria-label="Animated preview of watched films"
+      >
+        <div class="sprocket-row" aria-hidden="true"></div>
+        <div class="filmstrip-track">
+          {[...reelFilms, ...reelFilms].map((film, idx) => (
+            <a
+              href="/watch"
+              class="filmstrip-frame"
+              aria-hidden={idx >= reelFilms.length ? 'true' : undefined}
+              tabindex={idx >= reelFilms.length ? -1 : 0}
+              data-foley="tick"
+            >
+              <img
+                src={film.poster}
+                alt={
+                  idx >= reelFilms.length
+                    ? ''
+                    : `${film.title} (${film.year}) poster`
+                }
+                width="96"
+                height="144"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="filmstrip-yr">{film.year}</span>
+            </a>
+          ))}
+        </div>
+        <div class="sprocket-row" aria-hidden="true"></div>
+      </div>
+
+      <div class="cinema-ribbon-foot">
+        <span>REAL LOCAL WEBP COVERS · ZERO EXTERNAL CDN</span>
+        <a href="/watch" class="inline-action-link" data-foley="detent">
+          <span>Open full archive</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </article>
+
+    <!-- Right: Quiet Editorial Reading Card (The Economist & Print Habit) -->
+    <aside class="economist-card" aria-label="Reading habit">
+      <div class="economist-rule" aria-hidden="true"></div>
+      <div class="economist-inner">
+        <span class="economist-kicker">WEEKLY READING · ~3 YEARS</span>
+        <h3 class="economist-title">
+          Reading <em>The Economist.</em>
+        </h3>
+        <p class="economist-copy">
+          My longest-running habit outside code is reading{' '}
+          <strong>The Economist</strong> every week, about three years now after
+          reading <em>The Hindu</em> earlier. Following technology, policy,
+          science, and economics keeps my product thinking grounded in how the
+          world actually moves.
+        </p>
+
+        <div class="economist-ledger">
+          <div class="economist-row">
+            <span>CADENCE</span>
+            <strong>Weekly print &amp; audio</strong>
+          </div>
+          <div class="economist-row">
+            <span>SPAN</span>
+            <strong>~3 years (prev. The Hindu)</strong>
+          </div>
+          <div class="economist-row">
+            <span>READER TOOL</span>
+            <a href="/projects#rustle" data-foley="tick">
+              Rustle (offline GPUI) ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

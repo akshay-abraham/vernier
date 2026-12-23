@@ -1,0 +1,82 @@
+---
+import BrandMark from '@/components/icons/BrandMark.astro';
+import { IDENTITY } from '@/data/identity';
+import { NAV_LINKS } from '@/data/navigation';
+---
+
+<footer class="vernier-footer">
+  <div class="atelier-shell footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand-lockup" data-foley="detent">
+          <BrandMark size={24} variant="accent-dot" />
+          <div>
+            <strong>Akshay Abraham</strong>
+            <span>VERNIER // EDITION 04</span>
+          </div>
+        </a>
+        <p class="footer-note">
+          Built statically with Astro, Svelte 5, and TypeScript on Fedora KDE.
+          Dotfiles live in{' '}
+          <a
+            href="https://github.com/akshay-abraham/tachyon-dots"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            tachyon-dots ↗
+          </a>
+          .
+        </p>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <span class="footer-col-head">NAVIGATION</span>
+          <ul>
+            {NAV_LINKS.map((link) => (
+              <li>
+                <a href={link.href} data-foley="tick">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <span class="footer-col-head">MACHINE &amp; FEEDS</span>
+          <ul>
+            <li>
+              <a href="/llms.txt">llms.txt</a>
+            </li>
+            <li>
+              <a href="/llms-full.txt">llms-full.txt</a>
+            </li>
+            <li>
+              <a href="/rss.xml">rss.xml</a>
+            </li>
+            <li>
+              <a href="/sitemap-index.xml">sitemap-index.xml</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <span class="footer-col-head">COORDINATES</span>
+          <p class="footer-coords">
+            {IDENTITY.location.city}, {IDENTITY.location.region}
+            <br />
+            {IDENTITY.location.coordinates}
+            <br />
+            <a href={`mailto:${IDENTITY.email}`}>{IDENTITY.email}</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 {IDENTITY.alternateName}</span>
+      <span>SIGNAL VERMILION · SOLID MATTE ARCHIVAL STOCK · KOTTAYAM, IN</span>
+    </div>
+  </div>
+</footer>
