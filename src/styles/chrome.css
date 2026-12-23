@@ -541,7 +541,7 @@ main#main-content.is-entering {
   gap: 10px;
   pointer-events: none;
 }
-@media (max-width: 1220px) {
+@media (max-width: 1420px) {
   .vernier-ruler {
     display: none;
   }
