@@ -1,0 +1,31 @@
+---
+interface Props {
+  text?: string;
+}
+const name = 'Chris V Jacob';
+const { text = name } = Astro.props;
+---
+
+{text.split(name).map((part, i) => (
+  <>
+    {i > 0 && (
+      <a
+        href="https://www.linkedin.com/in/chris-v-jacob-65094344a"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-foley="tick"
+      >
+        {name}
+      </a>
+    )}
+    {part}
+  </>
+))}
+<style>
+  a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline solid var(--vermilion) 2px;
+    text-underline-offset: 3px;
+  }
+</style>

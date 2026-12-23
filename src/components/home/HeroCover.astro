@@ -1,4 +1,5 @@
 ---
+import Collaborator from '@/components/Collaborator.astro';
 import { Image } from 'astro:assets';
 import portraitImg from '@/assets/photos/akshay-abraham-aiboomi-portrait.webp';
 import { IDENTITY } from '@/data/identity';
@@ -151,13 +152,17 @@ const innerTicks = Array.from({ length: 24 }, (_, i) => {
           <span class="proof-sub">194 builders · $10k OpenAI · Solo</span>
         </a>
 
-        <a href="/journey" class="proof-cell" data-foley="tick">
+        <div class="proof-cell">
           <span class="proof-value">
             1st <span class="accent">PTS</span>
           </span>
-          <span class="proof-label">HackTVM Point</span>
-          <span class="proof-sub">Mitra &amp; MNEMO · with Chris V Jacob</span>
-        </a>
+          <a href="/journey" class="proof-label" data-foley="tick">
+            HackTVM Point
+          </a>
+          <span class="proof-sub">
+            Mitra &amp; MNEMO · with <Collaborator />
+          </span>
+        </div>
 
         <a
           href="https://lnkd.in/p/dJ3asZcv"

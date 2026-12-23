@@ -1,4 +1,5 @@
 ---
+import Collaborator from '@/components/Collaborator.astro';
 import '@/styles/home.css';
 import '@/styles/home-bottom.css';
 import '@/styles/journey.css';
@@ -189,7 +190,9 @@ const journeyJsonLd = [
                 <span>{m.data.tag}</span>
               </div>
               <h3 class="vf-ch-title">{m.data.title}</h3>
-              <p class="vf-ch-detail">{m.data.detail}</p>
+              <p class="vf-ch-detail">
+                <Collaborator text={m.data.detail} />
+              </p>
               {(m.data.eventUrl || m.data.postUrl) && (
                 <div class="vf-ch-links">
                   {m.data.eventUrl && (
@@ -489,7 +492,9 @@ const journeyJsonLd = [
             </span>
             <div>
               <h3 class="award-main-title">{award.title}</h3>
-              <p class="award-main-desc">{award.summary}</p>
+              <p class="award-main-desc">
+                <Collaborator text={award.summary} />
+              </p>
             </div>
             <div class="award-ref-cell">
               {award.url ? (
