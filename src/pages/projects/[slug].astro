@@ -1,0 +1,376 @@
+---
+import '@/styles/home.css';
+import '@/styles/projects.css';
+import { getCollection, render } from 'astro:content';
+import AtelierLayout from '@/layouts/AtelierLayout.astro';
+import ProjectSpecimen from '@/components/projects/ProjectSpecimen.astro';
+import { IDENTITY } from '@/data/identity';
+import { buildBreadcrumbNode, buildProjectNode } from '@/lib/seo';
+
+export async function getStaticPaths() {
+  const allProjects = (await getCollection('projects')).sort(
+    (a, b) => a.data.order - b.data.order
+  );
+
+  return allProjects.map((project, index) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      index,
+      total: allProjects.length,
+      prevProject: allProjects[index - 1] ?? null,
+      nextProject: allProjects[index + 1] ?? null,
+      relatedProjects: allProjects
+        .filter(
+          (other) =>
+            other.id !== project.id &&
+            (other.data.discipline === project.data.discipline ||
+              other.data.featured)
+        )
+        .slice(0, 3),
+    },
+  }));
+}
+
+const { project, index, total, prevProject, nextProject, relatedProjects } =
+  Astro.props;
+
+const { Content } = await render(project);
+const num = String(index + 1).padStart(2, '0');
+const totalStr = String(total).padStart(2, '0');
+
+const lyraAwards =
+  project.id === 'lyra'
+    ? IDENTITY.awards.filter((a) => a.project === 'Lyra')
+    : [];
+
+const extraJsonLd = [
+  buildProjectNode({
+    slug: project.id,
+    name: project.data.name,
+    tagline: project.data.tagline,
+    description: project.data.description,
+    website: project.data.website,
+    github: project.data.github,
+    license: project.data.license,
+    tags: project.data.tags,
+  }),
+  buildBreadcrumbNode([
+    { name: 'Home', path: '/' },
+    { name: 'Projects', path: '/projects' },
+    { name: project.data.name, path: `/projects/${project.id}` },
+  ]),
+];
+
+const DISCIPLINE_LABEL: Record<string, string> = {
+  ai: 'AI & Knowledge',
+  rust: 'Native Rust & Linux',
+  hardware: 'Hardware & Care',
+  apps: 'Android & Web',
+};
+---
+
+<AtelierLayout
+  title={`${project.data.name} | Projects | Akshay Abraham`}
+  description={`${project.data.name}: ${project.data.description}`}
+  canonicalPath={`/projects/${project.id}`}
+  extraJsonLd={extraJsonLd}
+>
+  <article class="atelier-shell case-shell" data-chapter={`DOSSIER · ${num}`}>
+    <nav class="case-breadcrumb" aria-label="Breadcrumb">
+      <a href="/projects" class="case-back-link" data-foley="detent">
+        <span aria-hidden="true">←</span>
+        <span>All Projects</span>
+      </a>
+      <div class="cover-telemetry-group">
+        <span>
+          DOSSIER {num} OF {totalStr}
+        </span>
+        <span class="telemetry-sep" aria-hidden="true">
+          /
+        </span>
+        <span>
+          {DISCIPLINE_LABEL[project.data.discipline] ?? project.data.discipline}
+        </span>
+        <span class="telemetry-sep" aria-hidden="true">
+          /
+        </span>
+        <span style="color: var(--vermilion); font-weight: 700;">
+          {project.data.status}
+        </span>
+      </div>
+    </nav>
+
+    <header class="case-hero">
+      <div>
+        <p class="eyebrow">{project.data.category}</p>
+        <div class="case-title-row">
+          {project.data.icon && (
+            <img
+              src={project.data.icon}
+              alt={`${project.data.name} emblem`}
+              width="44"
+              height="44"
+              class="case-icon"
+            />
+          )}
+          <h1 class="case-title">{project.data.name}</h1>
+        </div>
+        <p class="case-tagline">{project.data.tagline}</p>
+        <p class="case-summary">{project.data.description}</p>
+
+        <div class="case-cta-row">
+          {project.data.website && (
+            <a
+              href={project.data.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-machined is-primary"
+              data-foley="detent"
+            >
+              <span class="btn-dot" aria-hidden="true" />
+              <span>Visit Live Project</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          {project.data.github && (
+            <a
+              href={project.data.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              class:list={[
+                'btn-machined',
+                project.data.website ? 'is-secondary' : 'is-primary',
+              ]}
+              data-foley="detent"
+            >
+              {!project.data.website && (
+                <span class="btn-dot" aria-hidden="true" />
+              )}
+              <span>Inspect Source on GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          <a
+            href="/journey"
+            class="btn-machined is-secondary"
+            data-foley="tick"
+          >
+            <span>Related Journey</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <ProjectSpecimen id={project.id} name={project.data.name} eager />
+    </header>
+
+    <div class="case-content-grid" data-chapter="02 · MONOGRAPH">
+      <div class="flex flex-col gap-6">
+        <div class="case-prose">
+          <Content />
+        </div>
+
+        {/* Dedicated verified awards ledger on Lyra dossier */}
+        {lyraAwards.length > 0 && (
+          <section class="case-prose" aria-labelledby="lyra-awards-heading">
+            <p class="eyebrow">Verified Hackathon &amp; Buildathon Record</p>
+            <h2
+              id="lyra-awards-heading"
+              style="margin-top: 4px; padding-top: 0; border-top: 0;"
+            >
+              All {lyraAwards.length} Podiums for Lyra
+            </h2>
+            <div class="mt-4 flex flex-col gap-3">
+              {lyraAwards.map((award) => (
+                <div
+                  class="rounded-xl border p-4"
+                  style="border-color: var(--hairline-strong); background: var(--bg);"
+                >
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <strong style="font-family: var(--font-display); font-size: 16px;">
+                      {award.title}
+                    </strong>
+                    <span style="font-family: var(--font-mono); font-size: 10.5px; color: var(--vermilion); font-weight: 700;">
+                      {award.date}
+                    </span>
+                  </div>
+                  <p style="margin: 6px 0 0; font-size: 13.5px;">
+                    {award.summary}
+                  </p>
+                  {award.url && (
+                    <a
+                      href={award.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-action-link mt-2"
+                      style="font-family: var(--font-mono); font-size: 10.5px;"
+                    >
+                      <span>Reference Link</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Dedicated measured RSS table on Blab dossier */}
+        {project.id === 'blab' && (
+          <section
+            class="rounded-3xl border p-6"
+            style="background: #171513; color: var(--surface-elevated); border-color: rgba(246, 242, 233, 0.18);"
+            aria-label="Blab measured RSS comparison"
+          >
+            <p class="eyebrow" style="color: var(--brass);">
+              Measured Memory Telemetry (0.3.0 · Groq · Wayland)
+            </p>
+            <div class="ram-gauge mt-3">
+              <div class="ram-row">
+                <span>BLAB IDLE</span>
+                <div class="ram-track">
+                  <div class="ram-fill is-idle" />
+                </div>
+                <span style="color: var(--jade); text-align: right;">
+                  5.9 MiB
+                </span>
+              </div>
+              <div class="ram-row">
+                <span>BLAB PEAK</span>
+                <div class="ram-track">
+                  <div class="ram-fill is-peak" />
+                </div>
+                <span style="color: var(--brass); text-align: right;">
+                  24.2 MiB
+                </span>
+              </div>
+              <div class="ram-row">
+                <span>ELECTRON APP</span>
+                <div class="ram-track">
+                  <div class="ram-fill is-electron" />
+                </div>
+                <span style="opacity: 0.72; text-align: right;">~320 MiB</span>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+
+      <!-- Sticky Architectural Specs & Provenance Sheet -->
+      <aside class="specs-ledger" aria-label="Technical specifications">
+        <div class="specs-head">
+          <span>SPEC SHEET // {num}</span>
+          <span style="color: var(--jade);">{project.data.status}</span>
+        </div>
+        <div class="specs-body">
+          <div class="spec-row">
+            <span>Discipline</span>
+            <strong>
+              {DISCIPLINE_LABEL[project.data.discipline] ??
+                project.data.discipline}
+            </strong>
+          </div>
+
+          {project.data.license && (
+            <div class="spec-row">
+              <span>License</span>
+              <strong>{project.data.license}</strong>
+            </div>
+          )}
+
+          {project.data.collaborators &&
+            project.data.collaborators.length > 0 && (
+              <div class="spec-row">
+                <span>Built With</span>
+                <strong>{project.data.collaborators.join(', ')}</strong>
+              </div>
+            )}
+
+          {project.data.metrics &&
+            project.data.metrics.map((m) => (
+              <div class="spec-row">
+                <span>{m.label}</span>
+                <strong>{m.value}</strong>
+              </div>
+            ))}
+
+          <div>
+            <span style="display: block; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px;">
+              Stack &amp; Capabilities
+            </span>
+            <div class="spec-tags-wrap">
+              {project.data.tags.map((tag) => (
+                <a href="/skills" class="spec-tag-link" data-foley="tick">
+                  {tag}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {relatedProjects.length > 0 && (
+            <div style="padding-top: 12px; border-top: 1px solid var(--hairline);">
+              <span style="display: block; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px;">
+                Related Instruments
+              </span>
+              <div class="flex flex-col gap-2">
+                {relatedProjects.map((rel) => (
+                  <a
+                    href={`/projects/${rel.id}`}
+                    class="flex items-center justify-between rounded-lg border px-3 py-2 text-xs font-semibold no-underline"
+                    style="border-color: var(--hairline-strong); background: var(--surface-elevated); color: var(--ink);"
+                    data-foley="tick"
+                  >
+                    <span>{rel.data.name}</span>
+                    <span style="font-family: var(--font-mono); color: var(--vermilion);">
+                      ↗
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
+
+    <!-- Previous / Next Dossier Architectural Navigation -->
+    <nav class="dossier-pager" aria-label="Adjacent project dossiers">
+      {prevProject ? (
+        <a
+          href={`/projects/${prevProject.id}`}
+          class="pager-card"
+          data-foley="detent"
+        >
+          <span class="pager-kicker">← Previous Dossier</span>
+          <span class="pager-title">{prevProject.data.name}</span>
+          <span class="pager-sub">{prevProject.data.tagline}</span>
+        </a>
+      ) : (
+        <a href="/projects" class="pager-card" data-foley="detent">
+          <span class="pager-kicker">← Return</span>
+          <span class="pager-title">Full Project Archive</span>
+          <span class="pager-sub">All {total} indexed systems</span>
+        </a>
+      )}
+
+      {nextProject ? (
+        <a
+          href={`/projects/${nextProject.id}`}
+          class="pager-card is-next"
+          data-foley="detent"
+        >
+          <span class="pager-kicker">Next Dossier →</span>
+          <span class="pager-title">{nextProject.data.name}</span>
+          <span class="pager-sub">{nextProject.data.tagline}</span>
+        </a>
+      ) : (
+        <a href="/projects" class="pager-card is-next" data-foley="detent">
+          <span class="pager-kicker">Archive Index →</span>
+          <span class="pager-title">Back to All Projects</span>
+          <span class="pager-sub">Filter all {total} builds</span>
+        </a>
+      )}
+    </nav>
+  </article>
+</AtelierLayout>

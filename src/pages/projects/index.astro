@@ -1,26 +1,366 @@
 ---
+import '@/styles/home.css';
+import '@/styles/projects.css';
+import { getCollection } from 'astro:content';
 import AtelierLayout from '@/layouts/AtelierLayout.astro';
+import ProjectSpecimen from '@/components/projects/ProjectSpecimen.astro';
+import { absoluteUrl, buildBreadcrumbNode } from '@/lib/seo';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const DISCIPLINES = [
+  { id: 'all', label: 'All Systems' },
+  { id: 'ai', label: 'AI & Knowledge' },
+  { id: 'rust', label: 'Rust & Linux' },
+  { id: 'hardware', label: 'Hardware & Care' },
+  { id: 'apps', label: 'Android & Web' },
+] as const;
+
+const disciplineCounts: Record<string, number> = {
+  all: projects.length,
+};
+for (const p of projects) {
+  disciplineCounts[p.data.discipline] =
+    (disciplineCounts[p.data.discipline] ?? 0) + 1;
+}
+
+const openSourceCount = projects.filter((p) => Boolean(p.data.github)).length;
+
+const THEME_BY_ID: Record<string, string> = {
+  lyra: 'theme-alabaster',
+  mitra: 'theme-linen',
+  blab: 'theme-carbon',
+  rustle: 'theme-pine',
+  mnemo: 'theme-carbon',
+  m57: 'theme-linen',
+  'driver-guard': 'theme-carbon',
+  nephra: 'theme-pine',
+  'tachyon-dots': 'theme-carbon',
+  quantalink: 'theme-alabaster',
+};
+
+const catalogJsonLd = [
+  buildBreadcrumbNode([
+    { name: 'Home', path: '/' },
+    { name: 'Projects', path: '/projects' },
+  ]),
+  {
+    '@type': 'CollectionPage',
+    '@id': absoluteUrl('/projects#collection'),
+    url: absoluteUrl('/projects'),
+    name: 'Projects built by Akshay Abraham',
+    description:
+      'Complete archive of 10 systems built by Akshay Abraham across AI learning, native Rust Linux utilities, connected hardware, and Android.',
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: projects.length,
+      itemListElement: projects.map((p, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: p.data.name,
+        url: absoluteUrl(`/projects/${p.id}`),
+      })),
+    },
+  },
+];
 ---
 
 <AtelierLayout
   title="Projects | Akshay Abraham"
-  description="Shipped systems and prototypes built by Akshay Abraham, including Lyra, Mitra, Blab, Rustle, and MNEMO."
+  description="All 10 shipped systems and prototypes built by Akshay Abraham: Lyra, Mitra, Blab, Rustle, MNEMO, M57, Driver Guard, NEPHRA, Tachyon Dots, and Vernier."
   canonicalPath="/projects"
+  extraJsonLd={catalogJsonLd}
 >
   <section
-    class="atelier-shell flex min-h-svh flex-col justify-center pt-28 pb-20"
-    data-chapter="01 · PROJECTS"
+    class="atelier-shell proj-cover"
+    data-chapter="01 · CATALOG"
+    aria-labelledby="projects-heading"
   >
-    <p class="eyebrow">Slice 05 Target · 10 Shipped Systems</p>
-    <h1
-      class="m-0 text-5xl font-extrabold tracking-tight sm:text-7xl"
-      style="font-family: var(--font-display); line-height: 0.94;"
-    >
-      Projects<span style="color: var(--vermilion);">.</span>
-    </h1>
-    <p class="mt-5 max-w-lg text-base" style="color: var(--muted);">
-      Shell route active for Vernier navigation and view-transition testing.
-      Full catalog and individual case studies arrive in Slice 5.
-    </p>
+    <div class="cover-telemetry-bar">
+      <div class="cover-telemetry-group">
+        <span class="signal-led" aria-hidden="true"></span>
+        <span>SYSTEMS ARCHIVE // 01 TO 10</span>
+        <span class="telemetry-sep" aria-hidden="true">
+          /
+        </span>
+        <span>4 DISCIPLINES</span>
+      </div>
+      <div class="cover-telemetry-group cover-telemetry-extra">
+        <span>VERNIER // CATALOG</span>
+        <span class="telemetry-sep" aria-hidden="true">
+          /
+        </span>
+        <span style="color: var(--ink); font-weight: 700;">
+          {openSourceCount} OPEN SOURCE
+        </span>
+      </div>
+    </div>
+
+    <div class="proj-cover-grid">
+      <div>
+        <p class="eyebrow">Shipped Software, Hardware &amp; Native Tools</p>
+        <h1 id="projects-heading" class="proj-title">
+          Project <em>Archive</em>
+          <span class="dot">.</span>
+        </h1>
+        <p class="proj-lead">
+          Led by <strong>Lyra</strong> (four hackathon podiums), alongside
+          connected care hardware (<strong>Mitra</strong>), native Rust Linux
+          tools (<strong>Blab</strong> and <strong>Rustle</strong>), and focused
+          companion systems. Every dossier below opens a full architecture and
+          provenance record.
+        </p>
+      </div>
+
+      <div class="proj-summary-rail" aria-label="Archive telemetry summary">
+        <div class="proj-stat">
+          <span class="proj-stat-val">
+            {projects.length}
+            <span class="accent">.</span>
+          </span>
+          <span class="proj-stat-lbl">Indexed Builds</span>
+        </div>
+        <div class="proj-stat">
+          <span class="proj-stat-val">
+            4<span class="accent">x</span>
+          </span>
+          <span class="proj-stat-lbl">Lyra Podiums</span>
+        </div>
+        <div class="proj-stat">
+          <span class="proj-stat-val">
+            5.9 <span class="accent">MiB</span>
+          </span>
+          <span class="proj-stat-lbl">Blab Idle RSS</span>
+        </div>
+        <div class="proj-stat">
+          <span class="proj-stat-val">{openSourceCount}</span>
+          <span class="proj-stat-lbl">Public Repos</span>
+        </div>
+      </div>
+    </div>
   </section>
+
+  <section
+    class="atelier-shell catalog-section"
+    data-chapter="02 · ARCHIVE"
+    aria-label="Filterable project catalog"
+  >
+    <!-- Tactile Mechanical Discipline Filter Console -->
+    <div class="filter-console" role="region" aria-label="Filter by discipline">
+      <div class="filter-switches">
+        {DISCIPLINES.map((disc, idx) => (
+          <button
+            type="button"
+            class="filter-btn"
+            data-discipline-filter={disc.id}
+            aria-pressed={disc.id === 'all' ? 'true' : 'false'}
+          >
+            <span style="color: var(--vermilion);">
+              {String(idx).padStart(2, '0')}
+            </span>
+            <span>{disc.label}</span>
+            <span class="filter-count">({disciplineCounts[disc.id] ?? 0})</span>
+          </button>
+        ))}
+      </div>
+      <div class="filter-readout" aria-live="polite">
+        <span class="signal-led is-jade" aria-hidden="true"></span>
+        <span id="projectsVisibleCount">
+          SHOWING {String(projects.length).padStart(2, '0')} OF{' '}
+          {String(projects.length).padStart(2, '0')} SYSTEMS
+        </span>
+      </div>
+    </div>
+
+    <div class="catalog-grid">
+      {projects.map((project, idx) => {
+        const isLead = project.id === 'lyra';
+        const theme = THEME_BY_ID[project.id] ?? 'theme-alabaster';
+        const num = String(idx + 1).padStart(2, '0');
+        const primaryExt = project.data.website ?? project.data.github;
+
+        return (
+          <article
+            id={project.id}
+            class:list={['catalog-card', theme, isLead ? 'is-lead' : '']}
+            data-project-card
+            data-discipline={project.data.discipline}
+          >
+            <div class="catalog-card-head">
+              <div class="catalog-idx-group">
+                <span class="catalog-num">{num}</span>
+                <span>{project.data.category}</span>
+              </div>
+              <span class="catalog-status">
+                <span
+                  class:list={[
+                    'signal-led',
+                    project.data.status === 'shipped' ||
+                    project.data.status === 'active'
+                      ? 'is-jade'
+                      : 'is-brass',
+                  ]}
+                  aria-hidden="true"
+                />
+                <span>{project.data.status}</span>
+              </span>
+            </div>
+
+            {isLead ? (
+              <div class="catalog-lead-inner">
+                <div>
+                  <div class="catalog-name-row">
+                    {project.data.icon && (
+                      <img
+                        src={project.data.icon}
+                        alt={`${project.data.name} mark`}
+                        width="34"
+                        height="34"
+                        class="dossier-mark"
+                      />
+                    )}
+                    <h2 class="catalog-name">{project.data.name}</h2>
+                  </div>
+                  <p class="catalog-tagline">{project.data.tagline}</p>
+                  <p class="catalog-desc">{project.data.description}</p>
+
+                  <div class="wins-strip">
+                    <div class="wins-strip-head">
+                      <span>VERIFIED LYRA PODIUMS</span>
+                      <span style="color: var(--vermilion); font-weight: 700;">
+                        4 OF 4 AWARDS
+                      </span>
+                    </div>
+                    <div class="wins-pills">
+                      <span class="win-badge">
+                        <strong>1ST</strong> AIBoomi Kochi (81 Teams)
+                      </span>
+                      <span class="win-badge">
+                        <strong>1ST</strong> SAMEEKSHA
+                      </span>
+                      <span class="win-badge">
+                        <strong>1ST</strong> Hackfinity
+                      </span>
+                      <span class="win-badge">
+                        <strong>2ND</strong> Hack4Future
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="catalog-tags mt-4">
+                    {project.data.tags.map((tag) => (
+                      <span class="catalog-tag">{tag}</span>
+                    ))}
+                  </div>
+
+                  <div class="catalog-actions mt-5">
+                    <a
+                      href={`/projects/${project.id}`}
+                      class="dossier-link is-solid"
+                      data-foley="detent"
+                    >
+                      <span>Read Full Dossier</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    {primaryExt && (
+                      <a
+                        href={primaryExt}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="dossier-link"
+                        data-foley="tick"
+                      >
+                        <span>Visit lyraedu.app</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <ProjectSpecimen
+                  id={project.id}
+                  name={project.data.name}
+                  eager
+                />
+              </div>
+            ) : (
+              <>
+                <ProjectSpecimen id={project.id} name={project.data.name} />
+
+                <div>
+                  <div class="catalog-name-row">
+                    {project.data.icon && (
+                      <img
+                        src={project.data.icon}
+                        alt={`${project.data.name} mark`}
+                        width="28"
+                        height="28"
+                        loading="lazy"
+                        class="dossier-mark"
+                      />
+                    )}
+                    <h2 class="catalog-name">{project.data.name}</h2>
+                  </div>
+                  <p class="catalog-tagline">{project.data.tagline}</p>
+                  <p class="catalog-desc">{project.data.description}</p>
+
+                  {project.data.collaborators &&
+                    project.data.collaborators.length > 0 && (
+                      <p class="catalog-collab">
+                        BUILT WITH:{' '}
+                        <strong>{project.data.collaborators.join(', ')}</strong>
+                      </p>
+                    )}
+                </div>
+
+                <div class="catalog-tags">
+                  {project.data.tags.map((tag) => (
+                    <span class="catalog-tag">{tag}</span>
+                  ))}
+                </div>
+
+                <div class="catalog-footer">
+                  <div class="catalog-actions">
+                    <a
+                      href={`/projects/${project.id}`}
+                      class="dossier-link is-solid"
+                      data-foley="detent"
+                    >
+                      <span>Inspect Dossier</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    {primaryExt && (
+                      <a
+                        href={primaryExt}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="dossier-link"
+                        data-foley="tick"
+                      >
+                        <span>{project.data.website ? 'Visit' : 'GitHub'}</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </div>
+                  {project.data.license && (
+                    <span style="font-family: var(--font-mono); font-size: 9.5px; opacity: 0.72;">
+                      {project.data.license}
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <script>
+    import { bootProjectsCatalog } from '@/lib/projects-interactions';
+    document.addEventListener('astro:page-load', bootProjectsCatalog);
+    bootProjectsCatalog();
+  </script>
 </AtelierLayout>
