@@ -2,8 +2,8 @@
   import { onMount } from 'svelte';
   import { collection, togglePet, type Pet as Name } from '@/lib/companion';
   import { getFoley } from '@/lib/foley';
-  import { flight, shuffleCycle } from '@/lib/pet-motion';
-  let effect = $state<'stars' | 'chute' | ''>('');
+  import { catchUp, entryFrames, flight, shuffleCycle } from '@/lib/pet-motion';
+  let effect = $state<'jet' | 'chute' | ''>('');
   import { landing, speech, type Mood } from '@/lib/pet-scenes';
   import { followLayout, leave, neighbor, reserve } from '@/lib/pet-stage';
   import Pet from './Pet.svelte';
@@ -63,7 +63,6 @@
       gesture: Animation | undefined;
     let point = { x: innerWidth / 2, y: innerHeight / 2 };
     let lastScroll = scrollY,
-      distance = 0,
       lastPointer = -Infinity,
       lastTouch = -Infinity,
       lastNear = -Infinity;
@@ -84,6 +83,11 @@
           rect.top > innerHeight - 6
         ) {
           anchor = undefined;
+          if (scrolling)
+            dock.style.transform = at(
+              pos.x,
+              clamp(worldY - scrollY, -size() * 2, innerHeight + size())
+            );
           if (!scrolling) later(explore, 350);
         } else {
           const x = clamp(
@@ -92,6 +96,7 @@
             rect.right - size() - 4
           );
           const y = rect.top - size() * 0.93;
+          if (scrolling) worldY = y + scrollY;
           if (Math.abs(pos.y - y) > 1 || Math.abs(pos.x - x) > 1)
             position(x, y);
           return;
@@ -141,6 +146,7 @@
       dock.style.transform = at(pos.x, pos.y);
     }
     function stop() {
+      clearTimeout(settle);
       clearTimeout(action);
       effect = '';
       clearTimeout(message);
@@ -185,7 +191,7 @@
     function plan() {
       later(
         explore,
-        ghost ? 4100 + Math.random() * 5800 : 4000 + Math.random() * 3700
+        ghost ? 1200 + Math.random() * 2600 : 7800 + Math.random() * 9200
       );
     }
     function settleHere() {
@@ -348,9 +354,12 @@
               : 'ease-in-out',
         }
       );
+      if (kind === 'climb') effect = 'jet';
+      else effect = '';
       express(kind, tile);
       rushing = false;
       later(() => {
+        effect = '';
         anchor = tile;
         if (tile) {
           offset = pos.x - tile.getBoundingClientRect().left;
@@ -375,7 +384,7 @@
         return;
       }
       const now = performance.now();
-      if (now - lastInput > 45000) {
+      if (!ghost && now - lastInput > 45000) {
         if (mood !== 'sleep') express('sleep');
         later(explore, 12000);
         return;
@@ -459,130 +468,105 @@
         );
       }
     }
-    let direction = 0;
-    function rideScroll(down: boolean) {
-      interruptTravel();
-      anchor = undefined;
-      const from = pos;
-      const edge = pos.x < innerWidth / 2 ? 8 : innerWidth - size() - 8;
-      gesture?.cancel();
-      const chute =
-        !ghost && down && from.y < innerHeight * 0.63 && Math.random() < 0.35;
-      effect = chute ? 'chute' : '';
-      mood = ghost ? 'swoop' : down ? 'fall' : 'climb';
-      const buddy = neighbor(name);
-      const y = down ? innerHeight - size() - 16 : 95;
-      position(
-        ghost
-          ? buddy && innerWidth < 600
-            ? buddy.x < innerWidth / 2
-              ? innerWidth - size() - 12
-              : 12
-            : innerWidth * (0.12 + Math.random() * 0.7)
-          : down
-            ? pos.x
-            : edge,
-        ghost ? pos.y + (down ? 1 : -1) * innerHeight * 0.27 : y
-      );
+    let worldY = 0;
+    const passes = shuffleCycle(['rush', 'vanish', 'drift'] as const);
+    function returnToPage() {
+      const h = innerHeight,
+        w = innerWidth,
+        n = size();
+      const trip = catchUp(worldY, scrollY, h, n, ghost);
+      const ledge = landing(point.x, point.y);
+      const side = pos.x < w / 2 ? 10 : w - n - 10;
+      const x = ledge
+        ? clamp(pos.x, ledge.r.left + 6, ledge.r.right - n - 6)
+        : side;
+      const y = ledge ? ledge.r.top - n * 0.93 : h - n - 20;
       const style = ghost
-        ? roamScroll()
-        : down
-          ? chute
+        ? passes()
+        : trip.down
+          ? trip.far
             ? 'chute'
             : 'drop'
           : 'jump';
-      const path = flight(from, pos, style);
-      if (!ghost && !down) {
-        for (let i = 0; i < path.length; i++) {
-          const t = i / (path.length - 1);
-          const x = from.x + (pos.x - from.x) * Math.min(1, t * 3);
-          const y = from.y + (pos.y - from.y) * t;
-          path[i].transform =
-            at(x, y) + ' rotate(' + Math.sin(t * 20) * 9 + 'deg)';
-        }
-      }
+      const start = { x: ghost ? w - pos.x - n : side, y: trip.entry };
+      position(
+        ghost && !ledge ? w - side - n : x,
+        ghost && !ledge ? h * (0.22 + Math.random() * 0.46) : y
+      );
+      const path = entryFrames(start, pos, style, w);
+      mood = ghost ? 'swoop' : trip.down ? 'fall' : 'climb';
+      effect = ghost ? '' : trip.down ? (trip.far ? 'chute' : '') : 'jet';
       travel = dock.animate(path, {
-        duration: chute ? 1250 : ghost ? 840 : 650,
-        easing: down ? 'linear' : 'ease-out',
+        duration: trip.duration,
+        delay: trip.delay,
+        fill: 'backwards',
       });
       travel.onfinish = () => {
         effect = '';
-        if (!ghost && (chute || !down) && !scrolling && !blocked()) {
-          const ledge = landing(pos.x, pos.y);
-          if (ledge) {
-            travelTo(
-              clamp(pos.x, ledge.r.left, ledge.r.right - size()),
-              ledge.r.top - size() * 0.93,
-              'leap',
-              ledge.tile
-            );
-            return;
-          }
+        if (ledge && ledge.tile.isConnected) {
+          anchor = ledge.tile;
+          offset = pos.x - ledge.r.left;
+          follow();
         }
-        if (!ghost && down && !chute && Math.abs(pos.y - from.y) > 150) {
-          effect = 'stars';
-          mood = 'tired';
+        if (!ghost)
           gesture = trigger.animate(
             [
-              'scaleY(.6)',
-              'rotate(-65deg)',
-              'rotate(-65deg)',
-              'rotate(9deg)',
-              'none',
-            ].map((transform) => ({ transform })),
-            { duration: 1700 }
+              { transform: 'scale(1.12,.82)' },
+              { transform: 'scale(.97,1.04)' },
+              { transform: 'none' },
+            ],
+            { duration: 270 }
           );
-          gesture.onfinish = () => {
-            effect = '';
-            if (!scrolling) settleHere();
-          };
-        } else if (!scrolling) {
-          if (!ghost && !down) later(explore, 120);
-          else settleHere();
-        }
+        settleHere();
       };
     }
-    const roamScroll = shuffleCycle(['drift', 'vanish', 'rush'] as const);
     function scroll() {
       const delta = scrollY - lastScroll;
       lastScroll = scrollY;
-      if (!delta || motion.matches) return;
-      if (menu) close();
+      if (!delta || motion.matches || document.hidden) return;
       lastInput = performance.now();
-      if (Math.sign(distance) !== Math.sign(delta)) distance = 0;
-      distance += delta;
       if (!scrolling) {
-        scrolling = true;
+        if (menu) close();
+        if (blocked()) return;
         cancelHold();
-        direction = 0;
-        effect = '';
-        gesture?.cancel();
         interruptTravel();
-        clearTimeout(action);
-
-        trick?.cancel();
-        if (mood !== 'love' && mood !== 'annoyed') mood = 'sit';
+        stop();
+        effect = '';
+        mood = 'sit';
+        scrolling = true;
+        worldY = pos.y + scrollY - delta;
       }
-      if (
-        Math.abs(distance) > innerHeight * 0.18 &&
-        (direction !== Math.sign(distance) ||
-          (ghost && travel?.playState !== 'running')) &&
-        !blocked()
-      ) {
-        direction = Math.sign(distance);
-        distance = 0;
-        rideScroll(direction > 0);
+      // Track the original platform until it leaves the visible page.
+      if (!anchor) {
+        const y = worldY - scrollY;
+        dock.style.transform = at(
+          pos.x,
+          clamp(y, -size() * 2, innerHeight + size())
+        );
       }
       clearTimeout(settle);
       settle = window.setTimeout(() => {
-        distance = 0;
-        near = false;
         scrolling = false;
+        near = false;
         follow();
-        if (effect || travel?.playState === 'running') return;
-        if (!anchor && !ghost && !blocked()) later(explore, 350);
-        else settleHere();
-      }, 230);
+        if (anchor) {
+          settleHere();
+          return;
+        }
+        const y = worldY - scrollY;
+        if (blocked()) {
+          home();
+          plan();
+          return;
+        }
+        if (y < 65 || y > innerHeight - size()) {
+          returnToPage();
+          return;
+        }
+        position(pos.x, y);
+        if (ghost) plan();
+        else later(explore, 400);
+      }, 180);
     }
     function watch(e: PointerEvent) {
       const now = performance.now();
@@ -646,7 +630,7 @@
     }
     function reset() {
       clearTimeout(settle);
-      distance = 0;
+
       lastScroll = scrollY;
       actorSize = dock.offsetWidth;
       near = false;
@@ -783,9 +767,9 @@
     }}
   >
     <span class:ghost class:walk={mood === 'walk'}>
-      {#if effect === 'stars'}<b aria-hidden="true" class="stars">
-          ✦ ⋆ ✦
-        </b>{:else if effect === 'chute'}<b aria-hidden="true" class="chute"
+      {#if effect === 'jet'}<span class="jet" aria-hidden="true">
+          <i></i><i></i>
+        </span>{:else if effect === 'chute'}<b aria-hidden="true" class="chute"
         ></b>{/if}
       <Pet {name} {mood} {look} />
     </span>
@@ -808,25 +792,63 @@
 />
 
 <style>
-  .stars,
+  .jet,
   .chute {
     position: absolute;
-    top: -30%;
-    left: 10%;
-    width: 80%;
     pointer-events: none;
   }
-  .stars {
-    color: #ec541b;
-    text-shadow: 0 1px white;
-    animation: dizzy 0.4s alternate infinite;
+  .pet .jet {
+    display: flex;
+    justify-content: space-between;
+    inset: 47% -4% auto;
+    width: 108%;
+    height: 36%;
   }
-  @keyframes dizzy {
-    from {
-      transform: translateX(-12%) rotate(-12deg);
-    }
+  .jet i {
+    position: relative;
+    width: 21%;
+    border: 1.5px solid #402410;
+    border-radius: 44% 44% 18% 18%;
+    background: linear-gradient(
+      90deg,
+      #9a311b,
+      #ffac64 32%,
+      #ea5526 65%,
+      #9a311b
+    );
+    box-shadow:
+      inset 0 -5px #433f36,
+      inset 0 -7px #ffe9b9;
+  }
+  .jet i:before,
+  .jet i:after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    inset-inline: 8%;
+    height: 155%;
+    border-radius: 45% 45% 75% 75%;
+    background: linear-gradient(
+      #fffce3 12%,
+      #ffd148 35%,
+      #ff5829 65%,
+      transparent
+    );
+    transform-origin: top;
+    animation: burn 0.12s alternate infinite;
+  }
+  .jet i:after {
+    background: radial-gradient(ellipse, #ff8b32aa, transparent 69%);
+    inset-inline: -90%;
+    height: 210%;
+    animation-duration: 0.21s;
+  }
+  .jet i:last-child:before {
+    animation-delay: -0.08s;
+  }
+  @keyframes burn {
     to {
-      transform: translateX(12%) rotate(12deg);
+      transform: scale(0.82, 0.64) rotate(6deg);
     }
   }
   .chute {
@@ -929,8 +951,19 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    @keyframes hoverFlight {
+      0% {
+        transform: translate(0, -3px) rotate(-3deg);
+      }
+      50% {
+        transform: translate(5px, -10px) rotate(4deg);
+      }
+      100% {
+        transform: translate(-5px, 1px) rotate(-4deg);
+      }
+    }
     .ghost {
-      animation: bob 2.7s ease-in-out alternate infinite;
+      animation: hoverFlight 3.4s ease-in-out alternate infinite;
     }
     .walk {
       animation: bob 0.18s ease-in-out alternate infinite;

@@ -14,7 +14,7 @@
 
 <svg
   viewBox="0 0 112 108"
-  class:walking={mood === 'walk' || mood === 'climb'}
+  class:walking={mood === 'walk'}
   class:reaching={reach}
   class:sleepy
   aria-hidden="true"
@@ -139,11 +139,6 @@
         {/if}
         {#if mood === 'annoyed'}<path
             d={i ? 'M-6-5L6-10' : 'M-6-10L6-5'}
-          />{/if}
-        {#if mood === 'fall'}<path
-            d="M0 6q-7 11 0 12q7-1 0-12"
-            fill="#72c6e8"
-            stroke-width="1.5"
           />{/if}
       </g>
     {/each}
