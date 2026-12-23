@@ -210,7 +210,7 @@ export function bootHomeCover(): void {
         nextSeat !== seated &&
         bounds[nextSeat].bottom > 0
       )
-        foley.folderSeat(nextSeat);
+        foley.folderSeat(nextSeat, nextSeat < seated);
       seated = nextSeat;
       playSeat = false;
       for (let i = 0; i < dossierCards.length; i++) {

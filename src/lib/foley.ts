@@ -53,6 +53,7 @@ class AtelierFoleyEngine {
   private transportLevel = 0;
   private lastHoleAt = -Infinity;
   private lastSeatAt = -Infinity;
+  private lastKeyAt = -Infinity;
   private lastCellAt = -Infinity;
   private noteEnds: number[] = [];
   private lastRippleAt = 0;
@@ -542,6 +543,11 @@ class AtelierFoleyEngine {
       | 'settle'
       | 'folder'
       | 'frame'
+      | 'rewind'
+      | 'unstack'
+      | 'key'
+      | 'return'
+      | 'erase'
       | 'film'
       | 'hole'
       | 'sheet'
@@ -646,9 +652,29 @@ class AtelierFoleyEngine {
         rub(0.045, 1300, 650, 0.003, 0.036, 0.15);
         contact(0.046, 330, 0.028, 0.017);
         break;
+      case 'unstack':
+        rub(0, 330, 790, 0.033, 0.16, 0.23);
+        rub(0.039, 580, 1030, 0.016, 0.088, 0.12);
+        break;
+      case 'key':
+        rub(0, 1380, 770, 0.003, 0.027, 0.14);
+        contact(0.003, 238, 0.038, 0.044);
+        break;
+      case 'return':
+        rub(0, 1180, 580, 0.004, 0.042, 0.19);
+        contact(0.004, 180, 0.068, 0.073);
+        rub(0.041, 850, 1040, 0.006, 0.04, 0.115);
+        break;
+      case 'erase':
+        rub(0, 630, 1250, 0.005, 0.039, 0.15);
+        contact(0.002, 290, 0.032, 0.032);
+        break;
+      case 'rewind':
       case 'frame':
-        rub(0, 1850, 960, 0.004, 0.042, 0.23);
-        contact(0.021, 590, 0.048, 0.056);
+        if (kind === 'rewind') rub(0, 1350, 510, 0.01, 0.056, 0.15);
+        else rub(0, 510, 1350, 0.012, 0.056, 0.15);
+        rub(0.024, 1720, 950, 0.004, 0.042, 0.2);
+        contact(0.043, kind === 'rewind' ? 470 : 565, 0.048, 0.052);
         break;
       case 'tab':
         rub(0, 950, 610, 0.008, 0.067, 0.16);
@@ -657,12 +683,20 @@ class AtelierFoleyEngine {
     }
   }
 
-  public shutterTick(index: number, passive: boolean): void {
-    this.material('frame', 1 + (index % 7) * 0.018, passive);
+  public shutterTick(index: number, passive: boolean, reverse: boolean): void {
+    this.material(
+      reverse ? 'rewind' : 'frame',
+      1 + (index % 7) * 0.018,
+      passive
+    );
   }
 
-  public folderSeat(index: number): void {
-    this.material('folder', 1 - (index % 5) * 0.035, true);
+  public folderSeat(index: number, lifting: boolean): void {
+    this.material(
+      lifting ? 'unstack' : 'folder',
+      1 - (index % 5) * 0.035,
+      true
+    );
   }
 
   public brush(pitch = 1): void {
@@ -865,73 +899,34 @@ class AtelierFoleyEngine {
   public keystroke(
     kind: 'char' | 'enter' | 'backspace' | 'error' = 'char'
   ): void {
+    if (kind !== 'error') {
+      const stamp = performance.now();
+      if (kind !== 'enter' && stamp - this.lastKeyAt < 28) return;
+      this.lastKeyAt = stamp;
+      this.material(
+        kind === 'enter' ? 'return' : kind === 'backspace' ? 'erase' : 'key',
+        jitter(0.046),
+        false
+      );
+      return;
+    }
     const engine = this.ensureContext();
     if (!engine) return;
     const { ac, out } = engine;
-    const now = ac.currentTime;
+    const now = ac.currentTime + 0.075;
 
-    if (kind === 'error') {
-      [230, 172].forEach((freq, idx) => {
-        const start = now + idx * 0.068;
-        const osc = ac.createOscillator();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, start);
-        const g = ac.createGain();
-        g.gain.setValueAtTime(0.16, start);
-        g.gain.exponentialRampToValueAtTime(0.001, start + 0.07);
-        osc.connect(g).connect(out);
-        osc.start(start);
-        osc.stop(start + 0.075);
-      });
-      return;
-    }
-
-    if (kind === 'enter') {
-      this.detent(0.84);
-      return;
-    }
-
-    if (kind === 'backspace') {
-      const src = ac.createBufferSource();
-      src.buffer = this.getWhiteNoise(ac);
-      const bp = ac.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(1680 * jitter(0.04), now);
-      bp.Q.setValueAtTime(2.0, now);
+    [230, 172].forEach((freq, idx) => {
+      const start = now + idx * 0.068;
+      const osc = ac.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
       const g = ac.createGain();
-      g.gain.setValueAtTime(0.19, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.009);
-      src.connect(bp).connect(g).connect(out);
-      src.start(now);
-      src.stop(now + 0.011);
-      return;
-    }
-
-    // Crisp low-profile mechanical keycap thock
-    const p = jitter(0.065);
-    const src = ac.createBufferSource();
-    src.buffer = this.getWhiteNoise(ac);
-    const bp = ac.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(2850 * p, now);
-    bp.Q.setValueAtTime(2.2, now);
-    const g = ac.createGain();
-    g.gain.setValueAtTime(0.16, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.007);
-    src.connect(bp).connect(g).connect(out);
-    src.start(now);
-    src.stop(now + 0.009);
-
-    const thock = ac.createOscillator();
-    thock.type = 'triangle';
-    thock.frequency.setValueAtTime(165 * p, now);
-    thock.frequency.exponentialRampToValueAtTime(76 * p, now + 0.02);
-    const tg = ac.createGain();
-    tg.gain.setValueAtTime(0.14, now);
-    tg.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
-    thock.connect(tg).connect(out);
-    thock.start(now);
-    thock.stop(now + 0.028);
+      g.gain.setValueAtTime(0.16, start);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.07);
+      osc.connect(g).connect(out);
+      osc.start(start);
+      osc.stop(start + 0.075);
+    });
   }
 
   /**

@@ -91,6 +91,11 @@ export function bootJourneyViewfinder(): void {
     const clamped = (nextIdx + slides.length) % slides.length;
     if (clamped === activeIndex) return;
 
+    const reverse =
+      source === 'scroll'
+        ? clamped < activeIndex
+        : (clamped - activeIndex + slides.length) % slides.length >
+          slides.length / 2;
     activeIndex = clamped;
     if (aperture) aperture.dataset.activeIndex = String(activeIndex);
 
@@ -127,7 +132,7 @@ export function bootJourneyViewfinder(): void {
     if (capTitle) capTitle.textContent = activeSlide.dataset.title ?? '';
 
     if (source !== 'sync') {
-      foley.shutterTick(activeIndex, source === 'scroll');
+      foley.shutterTick(activeIndex, source === 'scroll', reverse);
     }
   };
 

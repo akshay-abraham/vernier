@@ -306,7 +306,7 @@
     const onToggle = () => toggleWindow();
     const onOpen = () => openWindow();
     const onKey = (e: KeyboardEvent) => {
-      if (!isDesktopCapable()) return;
+      if (e.defaultPrevented || !isDesktopCapable()) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         toggleWindow();
