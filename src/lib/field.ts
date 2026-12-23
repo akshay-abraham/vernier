@@ -1,3 +1,4 @@
+import { FrameClock } from './frame-clock';
 /**
  * Vernier Full-Viewport Orbital Field (1:1 Raw WebGL2 RGBA16F Ping-Pong FBO)
  *
@@ -604,7 +605,7 @@ function mountFallback2D(canvas: HTMLCanvasElement): () => void {
   let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   let rafId = 0;
   let time = 0;
-  let lastFrame = 0;
+  const clock = new FrameClock();
 
   const isMobile = () => width < 768;
   let points = generatePoissonPoints(
@@ -678,10 +679,8 @@ function mountFallback2D(canvas: HTMLCanvasElement): () => void {
   const loop = (now: number) => {
     rafId = requestAnimationFrame(loop);
     if (document.hidden) return;
-    const elapsed = now - lastFrame;
-    if (elapsed < 28) return;
-    lastFrame = now;
-    draw(Math.min(0.05, elapsed / 1000));
+    const dt = clock.step(now, 30);
+    if (dt) draw(dt);
   };
 
   const onMove = (e: PointerEvent) => {
@@ -697,7 +696,7 @@ function mountFallback2D(canvas: HTMLCanvasElement): () => void {
 
   resize();
   if (!motionQuery.matches) {
-    lastFrame = performance.now();
+    clock.reset(performance.now());
     rafId = requestAnimationFrame(loop);
   }
   window.addEventListener('resize', resize);
@@ -713,6 +712,25 @@ function mountFallback2D(canvas: HTMLCanvasElement): () => void {
 }
 
 export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
+  let dispose = createField(canvas);
+  const onLost = (event: Event) => {
+    event.preventDefault();
+    dispose();
+    dispose = () => {};
+  };
+  const onRestored = () => {
+    dispose = createField(canvas);
+  };
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onRestored);
+  return () => {
+    canvas.removeEventListener('webglcontextlost', onLost);
+    canvas.removeEventListener('webglcontextrestored', onRestored);
+    dispose();
+  };
+}
+
+function createField(canvas: HTMLCanvasElement): () => void {
   const gl = canvas.getContext('webgl2', {
     alpha: true,
     antialias: true,
@@ -897,7 +915,7 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
   let particleCount = 0;
   let rafId = 0;
   let time = 0;
-  let lastFrame = 0;
+  const clock = new FrameClock();
   let ping = 0;
   let firstFrame = 1;
 
@@ -965,7 +983,7 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
       tapWeight *= Math.pow(0.46, dt);
     }
 
-    const follow = pointerActive ? 0.032 : 0.016;
+    const follow = 1 - Math.pow(1 - (pointerActive ? 0.032 : 0.016), dt * 60);
     ringPos.x += (goalX - ringPos.x) * follow;
     ringPos.y += (goalY - ringPos.y) * follow;
 
@@ -1093,20 +1111,17 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
   const loop = (now: number) => {
     rafId = requestAnimationFrame(loop);
     if (document.hidden) return;
-    const minInterval = width <= 768 ? 1000 / 38 : 1000 / 60;
-    const elapsed = now - lastFrame;
-    if (elapsed < minInterval) return;
-    lastFrame = now;
-    render(Math.min(0.05, elapsed / 1000));
+    const dt = clock.step(now, width <= 768 ? 30 : 60);
+    if (dt) render(dt);
   };
 
   const start = () => {
     if (motionQuery.matches) {
-      warmup(10);
+      render(0);
       return;
     }
     if (!rafId) {
-      lastFrame = performance.now();
+      clock.reset(performance.now());
       rafId = requestAnimationFrame(loop);
     }
   };

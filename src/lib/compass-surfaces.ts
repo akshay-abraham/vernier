@@ -1,3 +1,4 @@
+import { FrameClock } from './frame-clock';
 /**
  * Interactive Stage 2 Magnetic Drafting Compass Field for Architectural Surfaces
  *
@@ -47,7 +48,7 @@ export class CompassSurfaceController {
   private resizeObserver: ResizeObserver | null = null;
   private rafId = 0;
   private time = 0;
-  private lastFrame = 0;
+  private readonly clock = new FrameClock();
   private pointerX = -9999;
   private pointerY = -9999;
   private pointerActive = false;
@@ -60,9 +61,17 @@ export class CompassSurfaceController {
   private readonly onVisibility: () => void;
 
   constructor() {
-    this.reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotion = motion.matches;
+    motion.addEventListener('change', () => {
+      this.reducedMotion = motion.matches;
+      if (!motion.matches) return this.onVisibility();
+      this.stopLoop();
+      for (const surface of this.surfaces.values()) {
+        surface.pulses.length = 0;
+        if (surface.visible) this.drawSurface(surface);
+      }
+    });
     this.desktopHover = window.matchMedia('(any-hover: hover)').matches;
 
     this.observer = new IntersectionObserver(
@@ -107,7 +116,7 @@ export class CompassSurfaceController {
     };
 
     this.onPointerDown = (e: PointerEvent) => {
-      if (isInteractiveControl(e.target)) return;
+      if (this.reducedMotion || isInteractiveControl(e.target)) return;
       for (const s of this.surfaces.values()) {
         if (!s.visible) continue;
         const rect = s.el.getBoundingClientRect();
@@ -236,21 +245,19 @@ export class CompassSurfaceController {
 
   private startLoop(): void {
     if (this.rafId) return;
-    this.lastFrame = performance.now();
+    this.clock.reset(performance.now());
     const step = (now: number) => {
       this.rafId = requestAnimationFrame(step);
       if (document.hidden) return;
       const isNarrow = window.innerWidth <= 768;
-      const minMs = isNarrow ? 1000 / 34 : 1000 / 55;
-      const dt = now - this.lastFrame;
-      if (dt < minMs) return;
-      this.lastFrame = now;
-      this.time += Math.min(0.05, dt / 1000) * 0.95;
+      const dt = this.clock.step(now, isNarrow ? 30 : 60);
+      if (!dt) return;
+      this.time += dt * 0.95;
 
       for (const s of this.surfaces.values()) {
         if (!s.visible) continue;
         if (s.width < 2 || s.height < 2) this.sizeSurface(s);
-        this.drawSurface(s);
+        this.drawSurface(s, dt);
       }
     };
     this.rafId = requestAnimationFrame(step);
@@ -263,7 +270,7 @@ export class CompassSurfaceController {
     }
   }
 
-  private drawSurface(s: CompassSurface): void {
+  private drawSurface(s: CompassSurface, dt = 0): void {
     const { ctx, width, height, tone, pulses } = s;
     ctx.clearRect(0, 0, width, height);
 
@@ -282,8 +289,8 @@ export class CompassSurfaceController {
     // Update & render subtle expanding Vermilion pulse rings
     for (let i = pulses.length - 1; i >= 0; i--) {
       const p = pulses[i];
-      p.r += 4.2;
-      p.alpha *= 0.935;
+      p.r += 126 * dt;
+      p.alpha *= Math.pow(0.935, dt * 30);
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(230, 59, 30, ${(p.alpha * 0.58).toFixed(3)})`;
