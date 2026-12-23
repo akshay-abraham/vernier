@@ -271,11 +271,42 @@ export function bootHomeCover(): void {
   }
 
   // 5. GitHub Oscillograph Crosshair Inspector, Mobile Matrix Scroll-to-Latest & Mobile Org Tap Popups
+  const segments =
+    document.querySelectorAll<HTMLButtonElement>('.gh-stack-seg');
+  segments.forEach((segment, index) => {
+    if (segment.dataset.bound) return;
+    segment.dataset.bound = 'true';
+    const hide = () => segment.classList.remove('is-showing');
+    const show = () => {
+      if (segment.classList.contains('is-showing')) return;
+      segments.forEach((other) =>
+        other.classList.toggle('is-showing', other === segment)
+      );
+      foley.cell(index);
+    };
+    segment.addEventListener('pointerenter', (event) => {
+      if (finePointer && event.pointerType !== 'touch') show();
+    });
+    segment.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'touch') hide();
+    });
+    segment.addEventListener('focus', () => {
+      if (segment.matches(':focus-visible')) show();
+    });
+    segment.addEventListener('click', () => {
+      segment.focus({ preventScroll: true });
+      show();
+    });
+    segment.addEventListener('blur', hide);
+    segment.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') hide();
+    });
+  });
   const matrixScroll = document.querySelector<HTMLElement>('.gh-matrix-scroll');
   if (
     matrixScroll &&
     matrixScroll.dataset.aligned !== 'true' &&
-    window.innerWidth <= 980
+    matrixScroll.scrollWidth > matrixScroll.clientWidth
   ) {
     matrixScroll.dataset.aligned = 'true';
     matrixScroll.scrollLeft = matrixScroll.scrollWidth;

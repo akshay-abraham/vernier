@@ -209,21 +209,24 @@
   overscroll-behavior-x: contain;
   padding: 18px 20px 16px;
   scrollbar-width: thin;
-  --gh-cell: 12px;
+  container-type: inline-size;
   --gh-gap: 3px;
 }
 
 .gh-matrix-inner {
-  width: max-content;
-  min-width: 100%;
+  /* Deduct the weekday axis and one fewer gap than weeks. */
+  --gh-cell: max(
+    11px,
+    calc((100cqw - 34px + var(--gh-gap)) / var(--gh-weeks) - var(--gh-gap))
+  );
+  width: calc(
+    34px + (var(--gh-cell) + var(--gh-gap)) * var(--gh-weeks) - var(--gh-gap)
+  );
 }
 
 .gh-months {
   display: grid;
-  grid-template-columns: repeat(
-    var(--gh-weeks, 53),
-    minmax(var(--gh-cell), 1fr)
-  );
+  grid-template-columns: repeat(var(--gh-weeks, 53), var(--gh-cell));
   gap: var(--gh-gap);
   padding-left: 34px;
   margin-bottom: 7px;
@@ -257,10 +260,7 @@
 
 .gh-cells {
   display: grid;
-  grid-template-columns: repeat(
-    var(--gh-weeks, 53),
-    minmax(var(--gh-cell), 1fr)
-  );
+  grid-template-columns: repeat(var(--gh-weeks, 53), var(--gh-cell));
   gap: var(--gh-gap);
 }
 
@@ -350,16 +350,55 @@
 
 .gh-stack-track {
   display: flex;
-  height: 9px;
-  border-radius: 999px;
-  overflow: hidden;
+  position: relative;
+  height: 28px;
+  margin-block: -9px;
   gap: 2px;
-  background: var(--bg-deep);
 }
 
 .gh-stack-seg {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.gh-stack-seg::before {
+  content: '';
   display: block;
-  height: 100%;
+  height: 9px;
+  background: var(--segment);
+}
+.gh-stack-seg:first-child::before {
+  border-radius: 9px 0 0 9px;
+}
+.gh-stack-seg:last-child::before {
+  border-radius: 0 9px 9px 0;
+}
+.gh-stack-seg::after {
+  content: attr(aria-label);
+  position: absolute;
+  bottom: 100%;
+  left: clamp(70px, var(--center), 100% - 70px);
+  width: 140px;
+  padding: 7px 0;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 11px var(--font-mono);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gh-stack-seg::after {
+    transition:
+      opacity 120ms,
+      transform 150ms var(--ease-mechanical);
+  }
+}
+.gh-stack-seg.is-showing::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .gh-stack-legend {
@@ -1400,17 +1439,12 @@
 
   .gh-matrix-scroll {
     padding: 14px 14px 14px;
-    --gh-cell: 13px;
+
     --gh-gap: 4px;
   }
 
-  .gh-months {
-    grid-template-columns: repeat(var(--gh-weeks, 53), var(--gh-cell));
-    padding-left: 34px;
-  }
-
-  .gh-cells {
-    grid-template-columns: repeat(var(--gh-weeks, 53), var(--gh-cell));
+  .gh-matrix-inner {
+    --gh-cell: 13px;
   }
 
   .gh-org-item {
