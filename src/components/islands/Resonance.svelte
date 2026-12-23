@@ -147,28 +147,27 @@
   aria-labelledby="gameTitle"
 >
   <div class="machine" data-sound-bound>
+    <div class="fasteners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="info">
-      <div class="badge"><i></i> Memory synth</div>
+      <div class="badge"><i></i> Vernier <span>RS–05</span></div>
       <h2 id="gameTitle">Resonance<span>.</span></h2>
-      <p>Echo five notes to meet a companion. Take as long as you like.</p>
+      <p>Play back five notes to wake a companion. There’s no time limit.</p>
       <div class="shelf">
         {#each pets as name (name)}
           {@const owned = $collection.owned.includes(name)}
           {@const active = $collection.active.includes(name)}
           <button
             class="friend"
-            disabled={!owned}
+            disabled={!owned || active}
             aria-pressed={active}
             onclick={() => {
               togglePet(name);
-              if (active)
-                getFoley().companion('rest', name === 'Wisp', 0, true);
             }}
           >
             <span><Pet {name} mood={owned ? 'sit' : 'sleep'} /></span>
             <strong>
               {name}<small>
-                {!owned ? 'Asleep' : active ? 'Rest' : 'Call'}
+                {!owned ? 'Asleep' : active ? 'Awake' : 'Call'}
               </small>
             </strong>
           </button>
@@ -261,18 +260,74 @@
     scroll-margin-top: 84px;
   }
   .machine {
+    position: relative;
+    perspective: 1100px;
     display: grid;
     grid-template-columns: 4fr 5fr;
     align-items: center;
     gap: clamp(24px, 5vw, 76px);
-    background: #efece2;
+    background:
+      repeating-linear-gradient(92deg, #ffffff06 0 1px, transparent 1px 3px),
+      linear-gradient(148deg, #f6f4ed 0%, #dfded6 62%, #d5d4cb 100%);
     color: #211f1d;
-    border-radius: 26px;
-    padding: clamp(18px, 4vw, 52px);
+    border-radius: 18px;
+    padding: clamp(28px, 4vw, 52px);
     box-shadow:
-      inset 0 2px #fff,
-      0 5px #bcb7ab,
-      0 22px 40px -28px #30261988;
+      inset 1px 2px 2px #fff,
+      inset -2px -3px 3px #aaa99e,
+      0 3px #9e9c92,
+      0 5px #514e45,
+      0 10px #858076,
+      0 12px #444139,
+      0 19px 14px -9px #211c1680,
+      0 38px 44px -21px #30261960;
+  }
+  .fasteners {
+    position: absolute;
+    inset: 12px;
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: space-between;
+  }
+  .fasteners i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background:
+      linear-gradient(
+        134deg,
+        transparent 41%,
+        #58544a 42% 55%,
+        transparent 56%
+      ),
+      linear-gradient(#eee, #aca99f);
+    box-shadow:
+      0 1px #fff,
+      0 -1px 2px #46443d,
+      inset 0 0 2px #342a22;
+  }
+  .fasteners i:nth-child(even) {
+    transform: rotate(70deg);
+  }
+  .info {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  .badge span {
+    background: #292922;
+    color: #f7f5ee;
+    padding: 4px 7px;
+    border-radius: 3px;
+  }
+  .badge i,
+  .speed i {
+    box-shadow:
+      inset 0 2px 3px #54261077,
+      0 1px white;
   }
   .badge,
   .tip,
@@ -334,8 +389,11 @@
     gap: 14px;
   }
   .shelf {
-    margin-top: 26px;
-    gap: 24px;
+    margin-top: 28px;
+    gap: 18px;
+    border-top: 1px solid #ada99e;
+    box-shadow: inset 0 1px #fffc;
+    padding-top: 18px;
   }
   .friend {
     gap: 6px;
@@ -354,20 +412,22 @@
   }
   .instrument {
     min-width: 0;
-    background: #dedcd3;
-    padding: clamp(14px, 2vw, 26px);
-    border-radius: 20px;
-    box-shadow:
-      inset 0 2px 5px #342e2226,
-      0 2px #fff;
   }
   .screen {
     flex: 1;
-    background: #202421;
-    color: #fffcdd;
-    padding: 14px 16px;
-    border-radius: 10px;
-    box-shadow: inset 0 4px 8px #0005;
+    min-width: 0;
+    background:
+      repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 3px),
+      linear-gradient(165deg, #302d29, #171614 52%, #24211f);
+    color: #ff764e;
+    text-shadow: 0 0 7px #ff613785;
+    padding: 16px 18px;
+    border-radius: 7px;
+    box-shadow:
+      0 1px 1px #fff,
+      0 -2px 1px #686459,
+      inset 0 4px 7px #000a,
+      inset 0 0 0 3px #252320;
   }
   output {
     font-size: clamp(13px, 1.45vw, 18px);
@@ -387,23 +447,40 @@
     border-radius: 2px;
   }
   .speaker {
-    width: 24%;
-    height: 56px;
-    background: radial-gradient(circle, #514e48 1.7px, transparent 2px) 0 0/8px
-      8px;
+    width: 30%;
+    height: 76px;
+    background:
+      radial-gradient(
+          ellipse at 50% 46%,
+          #181715 0 23%,
+          #4e4c45 28%,
+          #8a877e 34%,
+          transparent 41%
+        )
+        0 0/9px 9px,
+      radial-gradient(ellipse at 50% 59%, #fffdf3 0 32%, transparent 44%) 0
+        0/9px 9px;
+    mask-image: linear-gradient(90deg, transparent, #000 5% 95%, transparent);
   }
   .pads {
-    grid-template-columns: repeat(4, 1fr);
-    margin: 20px 0 26px;
+    padding: 6px 6px 11px;
+    gap: 6px;
+    background: #302f2a;
+    border-radius: 12px;
+    box-shadow:
+      0 2px 1px #fff9,
+      inset 0 4px 6px #000b;
+    margin: 24px 0 21px;
   }
   .pads button {
     position: relative;
     background: linear-gradient(145deg, #eae8e2, #dad8d2);
     height: clamp(104px, 11vw, 155px);
-    border-radius: 9px;
+    border-radius: 6px;
     box-shadow:
       inset 0 2px #fff9,
-      0 5px #bab7b0,
+      0 2px #b5b1a6,
+      0 5px #918f84,
       0 7px 7px #24160838;
     isolation: isolate;
   }
@@ -466,28 +543,39 @@
     mix-blend-mode: multiply;
   }
   .controls button {
-    border-radius: 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
     padding: 0 18px;
     box-shadow: 0 3px #958e82;
   }
   .start {
-    background: #c32f17;
+    background: linear-gradient(#ec4d25, #c53211);
     color: #fff;
     flex: 1;
-    box-shadow: 0 4px #7f2414;
+    box-shadow:
+      inset 0 2px 2px #ff916f,
+      0 4px #802b14,
+      0 6px 5px #33231755;
   }
   .controls button:active {
     transform: translateY(2px);
     box-shadow: 0 1px #958e82;
   }
   .speed {
-    background: #f9f7ee;
+    background: linear-gradient(#fcfbf7, #d6d3cb);
   }
   .speed i {
-    background: #a7a59c;
+    width: 20px;
+    height: 11px;
+    vertical-align: middle;
+    background:
+      radial-gradient(circle at 5px 5px, #eee 0 3px, transparent 4px), #58554e;
   }
   .speed[aria-pressed='true'] i {
-    background: var(--vermilion);
+    background:
+      radial-gradient(circle at 15px 5px, #fff 0 3px, transparent 4px),
+      var(--vermilion);
   }
   .tip {
     display: block;
@@ -505,6 +593,7 @@
     }
     .shelf {
       margin-top: 14px;
+      padding-top: 10px;
     }
     .friend span {
       width: 52px;
@@ -522,13 +611,14 @@
       display: inline;
     }
     .speaker {
-      width: 15%;
+      width: 20%;
+      height: 60px;
     }
     .machine {
-      padding: 16px;
+      padding: 28px 16px 23px;
     }
     .instrument {
-      padding: 12px;
+      padding: 0;
     }
     .shelf {
       justify-content: space-around;
@@ -541,6 +631,32 @@
     }
     .controls button {
       padding: 0 10px;
+    }
+  }
+  @media (max-width: 540px) {
+    .fasteners {
+      inset: 9px;
+    }
+    .fasteners i {
+      width: 7px;
+      height: 7px;
+    }
+    .pads {
+      margin: 14px 0;
+      gap: 4px;
+      padding: 4px 4px 9px;
+    }
+    .badge {
+      font-size: 10px;
+    }
+    h2 {
+      margin: 8px 0;
+    }
+    p {
+      font-size: 14px;
+    }
+    .tip {
+      font-size: 10px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
