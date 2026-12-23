@@ -2,14 +2,18 @@
 import BrandMark from '@/components/icons/BrandMark.astro';
 import { IDENTITY } from '@/data/identity';
 import { NAV_LINKS } from '@/data/navigation';
+
+const socialLinks = IDENTITY.officialProfiles.filter((p) =>
+  ['github', 'linkedin', 'x', 'instagram'].includes(p.id)
+);
 ---
 
-<footer class="vernier-footer">
+<footer class="vernier-footer" data-compass-surface="dark">
   <div class="atelier-shell footer-inner">
     <div class="footer-top">
       <div class="footer-brand-col">
         <a href="/" class="footer-brand-lockup" data-foley="detent">
-          <BrandMark size={24} variant="accent-dot" />
+          <BrandMark size={26} variant="accent-dot" />
           <div>
             <strong>Akshay Abraham</strong>
             <span>PRODUCT BUILDER · LYRA</span>
@@ -20,7 +24,7 @@ import { NAV_LINKS } from '@/data/navigation';
 
       <div class="footer-cols">
         <div class="footer-col">
-          <span class="footer-col-head">NAVIGATION</span>
+          <span class="footer-col-head">SITE</span>
           <ul>
             {NAV_LINKS.map((link) => (
               <li>
@@ -38,29 +42,44 @@ import { NAV_LINKS } from '@/data/navigation';
         </div>
 
         <div class="footer-col">
-          <span class="footer-col-head">FEEDS</span>
+          <span class="footer-col-head">ELSEWHERE</span>
           <ul>
-            <li>
-              <a href="/rss.xml">RSS Feed</a>
-            </li>
-            <li>
-              <a href="/llms.txt">llms.txt</a>
-            </li>
-            <li>
-              <a href="/sitemap-index.xml">Sitemap</a>
-            </li>
+            {socialLinks.map((profile) => (
+              <li>
+                <a
+                  href={profile.url}
+                  target="_blank"
+                  rel={
+                    profile.relMe
+                      ? 'me noopener noreferrer'
+                      : 'noopener noreferrer'
+                  }
+                  data-foley="tick"
+                >
+                  {profile.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
 
         <div class="footer-col">
-          <span class="footer-col-head">CONTACT</span>
+          <span class="footer-col-head">DIRECT</span>
           <p class="footer-coords">
-            {IDENTITY.location.city}, {IDENTITY.location.region}
+            <a href={`mailto:${IDENTITY.email}`} data-foley="tick">
+              {IDENTITY.email}
+            </a>
             <br />
-            <a href={`mailto:${IDENTITY.email}`}>{IDENTITY.email}</a>
+            <span>
+              {IDENTITY.location.city}, {IDENTITY.location.region}
+            </span>
           </p>
         </div>
       </div>
+    </div>
+
+    <div class="footer-watermark" aria-hidden="true">
+      AKSHAY ABRAHAM<span class="footer-watermark-dot">.</span>
     </div>
 
     <div class="footer-bottom">

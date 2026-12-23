@@ -198,14 +198,11 @@
 }
 
 .vf-chassis {
+  position: relative;
+  overflow: hidden;
   border-radius: 26px;
   border: 1px solid rgba(246, 242, 233, 0.2);
   background-color: #161412;
-  background-image: radial-gradient(
-    rgba(246, 242, 233, 0.07) 1px,
-    transparent 1px
-  );
-  background-size: 16px 16px;
   color: var(--surface-elevated);
   padding: 14px;
   max-width: 100%;
@@ -631,18 +628,7 @@
   border-top: 2px solid var(--vermilion);
   padding-block: clamp(44px, 6vw, 76px);
   position: relative;
-}
-
-.workshop-band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    rgba(246, 242, 233, 0.08) 1px,
-    transparent 1px
-  );
-  background-size: 18px 18px;
-  pointer-events: none;
+  overflow: hidden;
 }
 
 .workshop-grid {

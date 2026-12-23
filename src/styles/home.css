@@ -564,18 +564,6 @@
   padding-block: clamp(60px, 8vw, 112px);
 }
 
-.manifesto-band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    rgba(246, 242, 233, 0.085) 1px,
-    transparent 1px
-  );
-  background-size: 18px 18px;
-  pointer-events: none;
-}
-
 .manifesto-inner {
   position: relative;
   z-index: 2;
@@ -763,7 +751,7 @@
   gap: clamp(22px, 3.4vw, 38px);
 }
 
-/* Sticky folio stacking active on ALL devices (desktop + mobile) with clean dot-matrix */
+/* Sticky folio stacking active on ALL devices (desktop + mobile) with Stage 2 Magnetic Drafting Compass */
 .dossier-card {
   position: sticky;
   top: calc(var(--header-height) + 14px + (var(--stack-i, 0) * 18px));
@@ -771,11 +759,6 @@
   border-radius: 24px;
   border: 1px solid var(--hairline-strong);
   background-color: var(--surface-elevated);
-  background-image: radial-gradient(
-    rgba(22, 20, 18, 0.065) 1px,
-    transparent 1px
-  );
-  background-size: 16px 16px;
   color: var(--ink);
   padding: clamp(18px, 2.8vw, 32px);
   box-shadow:
@@ -796,25 +779,16 @@
   right: 0;
   height: 3px;
   background: var(--dossier-accent, var(--vermilion));
+  z-index: 3;
 }
 
 .dossier-card.theme-linen {
   background-color: #f5efe2;
-  background-image: radial-gradient(
-    rgba(22, 74, 65, 0.085) 1px,
-    transparent 1px
-  );
-  background-size: 16px 16px;
   --dossier-accent: var(--pine);
 }
 
 .dossier-card.theme-carbon {
   background-color: #171513;
-  background-image: radial-gradient(
-    rgba(246, 242, 233, 0.08) 1px,
-    transparent 1px
-  );
-  background-size: 16px 16px;
   color: var(--surface-elevated);
   border-color: rgba(246, 242, 233, 0.18);
   --dossier-accent: var(--vermilion);
@@ -822,11 +796,6 @@
 
 .dossier-card.theme-pine {
   background-color: #12332d;
-  background-image: radial-gradient(
-    rgba(230, 177, 67, 0.095) 1px,
-    transparent 1px
-  );
-  background-size: 16px 16px;
   color: var(--surface-elevated);
   border-color: rgba(230, 177, 67, 0.3);
   --dossier-accent: var(--brass);
@@ -1298,21 +1267,15 @@
 
 .specimen-panel.is-mitra {
   background-color: #152b27;
-  background-image: radial-gradient(
-    rgba(246, 242, 233, 0.08) 1px,
-    transparent 1px
-  );
-  background-size: 14px 14px;
+  background-image: var(--pattern-needle-dark);
+  background-size: 32px 32px;
   color: var(--surface-elevated);
 }
 
 .specimen-panel.is-blab {
   background-color: #100f0e;
-  background-image: radial-gradient(
-    rgba(246, 242, 233, 0.07) 1px,
-    transparent 1px
-  );
-  background-size: 14px 14px;
+  background-image: var(--pattern-needle-dark);
+  background-size: 32px 32px;
   color: var(--surface-elevated);
 }
 

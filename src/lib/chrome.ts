@@ -1,4 +1,5 @@
 import { isNavActive } from '@/data/navigation';
+import { syncCompassSurfaces } from '@/lib/compass-surfaces';
 import { mountAtelierField } from '@/lib/field';
 import { getFoley } from '@/lib/foley';
 
@@ -348,13 +349,14 @@ export function bootVernierChrome(): void {
     passive: true,
   });
 
-  // 1. Mount persistent orchestrated field canvas
+  // 1. Mount persistent orchestrated field canvas & Stage 2 interactive compass surfaces
   const canvas = document.getElementById(
     'atelier-field-canvas'
   ) as HTMLCanvasElement | null;
   if (canvas) {
     mountAtelierField(canvas);
   }
+  syncCompassSurfaces();
 
   // 2. Vernier scroll ruler + resize sync
   window.addEventListener('scroll', updateVernierRuler, { passive: true });
@@ -529,6 +531,7 @@ export function bootVernierChrome(): void {
     const nextPath = window.location.pathname;
     syncActiveLinks(nextPath);
     updateVernierRuler();
+    syncCompassSurfaces();
     if (nextPath !== lastPathname) {
       lastPathname = nextPath;
       window.dispatchEvent(

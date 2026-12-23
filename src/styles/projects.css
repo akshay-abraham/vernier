@@ -451,11 +451,8 @@
   font-family: var(--font-mono);
   color: var(--surface-elevated);
   background-color: #151311;
-  background-image: radial-gradient(
-    rgba(246, 242, 233, 0.08) 1px,
-    transparent 1px
-  );
-  background-size: 14px 14px;
+  background-image: var(--pattern-needle-dark);
+  background-size: 32px 32px;
 }
 
 .pspec-panel.tone-pine {
@@ -464,10 +461,8 @@
 
 .pspec-panel.tone-paper {
   background-color: #f6f2e9;
-  background-image: radial-gradient(
-    rgba(22, 20, 18, 0.09) 1px,
-    transparent 1px
-  );
+  background-image: var(--pattern-needle-light);
+  background-size: 32px 32px;
   color: var(--ink);
 }
 

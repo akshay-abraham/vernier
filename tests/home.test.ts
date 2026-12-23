@@ -152,13 +152,25 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
     expect(ghComp).not.toContain('Zero Client Fetch');
   });
 
-  it('protects sticky cascading Flagship Dossiers, dot-matrix card surfaces, SFX button label, and new-tab PDF links', () => {
+  it('protects sticky cascading Flagship Dossiers, Stage 2 interactive compass surfaces, monumental v3 footer, tilted moments, SFX label, and new-tab PDF links', () => {
     const atelierCss = fs.readFileSync(
       path.join(ROOT, 'src/styles/atelier.css'),
       'utf8'
     );
     const homeCss = fs.readFileSync(
       path.join(ROOT, 'src/styles/home.css'),
+      'utf8'
+    );
+    const homeBottomCss = fs.readFileSync(
+      path.join(ROOT, 'src/styles/home-bottom.css'),
+      'utf8'
+    );
+    const footer = fs.readFileSync(
+      path.join(ROOT, 'src/components/chrome/SiteFooter.astro'),
+      'utf8'
+    );
+    const dossiers = fs.readFileSync(
+      path.join(ROOT, 'src/components/home/FlagshipDossiers.astro'),
       'utf8'
     );
     const layout = fs.readFileSync(
@@ -178,10 +190,24 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
       'utf8'
     );
 
-    // Sticky dossiers must never be broken by a [data-magnetic-surface] position:relative override
-    expect(atelierCss).not.toContain('[data-magnetic-surface]');
+    // Sticky dossiers must never be broken by a position:relative override on compass surfaces
+    expect(atelierCss).not.toMatch(
+      /\[data-compass-surface\]\s*\{[^}]*position:\s*relative/
+    );
     expect(homeCss).toMatch(/\.dossier-card\s*\{[\s\S]*?position:\s*sticky;/);
-    expect(homeCss).toMatch(/\.dossier-card\s*\{[\s\S]*?radial-gradient\(/);
+    expect(dossiers).toContain('data-compass-surface=');
+
+    // Monumental v3 footer with no crawler feeds cluttering human UI
+    expect(footer).toContain('AKSHAY ABRAHAM');
+    expect(footer).toContain('data-compass-surface="dark"');
+    expect(footer).not.toContain('llms.txt');
+    expect(footer).not.toContain('RSS Feed');
+    expect(footer).not.toContain('Sitemap');
+
+    // Tilted archival photo prints in Moments section
+    expect(homeBottomCss).toMatch(
+      /\.print-card:nth-child\(1\)[\s\S]*?rotate\(/
+    );
 
     // Corner button uses SFX on / SFX off (never Sound on)
     expect(layout).toContain('>SFX on<');

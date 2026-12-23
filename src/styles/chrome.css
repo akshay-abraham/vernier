@@ -40,8 +40,8 @@ html[data-vernier-boot='armed'] .vernier-shutter,
   right: 0;
   height: 50.5%;
   background-color: var(--ink);
-  background-image: var(--pattern-dot-dark);
-  background-size: 18px 18px;
+  background-image: var(--pattern-needle-dark);
+  background-size: 32px 32px;
   transition: transform 320ms var(--ease-flourish);
   will-change: transform;
 }
@@ -632,23 +632,29 @@ main#main-content.is-entering {
 }
 
 /* ============================================================================
-   MONUMENTAL VERNIER ARCHITECTURAL FOOTER (ALL ROUTES)
+   MONUMENTAL VERNIER ARCHITECTURAL FOOTER (V3 CHARACTER + STAGE 2 COMPASS)
    ============================================================================ */
 .vernier-footer {
   position: relative;
   z-index: 2;
-  background: var(--bg-deep);
-  border-top: 1px solid var(--hairline-strong);
-  color: var(--ink);
-  padding-block: clamp(40px, 5vw, 64px) clamp(26px, 3vw, 38px);
+  background: var(--ink);
+  border-top: 2px solid var(--vermilion);
+  color: var(--bg);
+  padding-block: clamp(48px, 6vw, 72px) clamp(26px, 3vw, 38px);
+  overflow: hidden;
+}
+
+.footer-inner {
+  position: relative;
+  z-index: 2;
 }
 
 .footer-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   gap: 32px;
-  padding-bottom: 28px;
-  border-bottom: 1px solid var(--hairline-strong);
+  padding-bottom: 26px;
+  border-bottom: 1px solid rgba(246, 242, 233, 0.14);
 }
 
 .footer-brand-lockup {
@@ -656,15 +662,16 @@ main#main-content.is-entering {
   align-items: center;
   gap: 12px;
   text-decoration: none;
-  color: var(--ink);
+  color: var(--surface-elevated);
 }
 
 .footer-brand-lockup strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 800;
   line-height: 1.1;
+  color: var(--surface-elevated);
 }
 
 .footer-brand-lockup span {
@@ -672,7 +679,7 @@ main#main-content.is-entering {
   margin-top: 2px;
   font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.12em;
   color: var(--vermilion);
   font-weight: 700;
 }
@@ -682,14 +689,7 @@ main#main-content.is-entering {
   max-width: 40ch;
   font-size: 13.5px;
   line-height: 1.55;
-  color: var(--muted);
-}
-
-.footer-note a {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: rgba(246, 242, 233, 0.68);
 }
 
 .footer-cols {
@@ -703,7 +703,7 @@ main#main-content.is-entering {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.14em;
   color: var(--vermilion);
   margin-bottom: 10px;
 }
@@ -719,8 +719,9 @@ main#main-content.is-entering {
 
 .footer-col a {
   font-size: 13.5px;
-  color: var(--ink-soft);
+  color: rgba(246, 242, 233, 0.84);
   text-decoration: none;
+  transition: color 150ms ease;
 }
 
 @media (any-hover: hover) {
@@ -733,21 +734,43 @@ main#main-content.is-entering {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 11.5px;
-  line-height: 1.75;
-  color: var(--muted);
+  line-height: 1.8;
+  color: rgba(246, 242, 233, 0.64);
+}
+
+.footer-coords a {
+  color: var(--surface-elevated);
+  border-bottom: 1px solid rgba(246, 242, 233, 0.25);
+}
+
+.footer-watermark {
+  margin: clamp(28px, 4vw, 44px) 0 clamp(14px, 2vw, 22px);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 10.6vw, 9.2rem);
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  color: rgba(246, 242, 233, 0.085);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.footer-watermark-dot {
+  color: rgba(230, 59, 30, 0.55);
 }
 
 .footer-bottom {
-  padding-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(246, 242, 233, 0.12);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 16px;
   font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: rgba(246, 242, 233, 0.55);
 }
 
 @media (max-width: 980px) {

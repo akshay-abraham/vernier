@@ -607,28 +607,49 @@
   }
 }
 
-/* ---------- 06 · JOURNEY ARCHIVAL CONTACT SHEET & LIGHTBOX ---------- */
+/* ---------- 06 · JOURNEY ARCHIVAL CONTACT SHEET & ORGANIC TILT ---------- */
 .contact-sheet-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 20px;
+  padding-block: 10px;
 }
 
 .print-card {
+  position: relative;
   border-radius: 18px;
   border: 1px solid var(--hairline-strong);
   background: var(--surface-elevated);
   overflow: hidden;
-  box-shadow: 0 14px 32px -22px rgba(22, 20, 18, 0.24);
+  box-shadow: 0 16px 34px -20px rgba(22, 20, 18, 0.24);
   transition:
-    transform 220ms var(--ease-mechanical),
-    border-color 180ms ease;
+    transform 260ms var(--ease-mechanical),
+    border-color 200ms ease,
+    box-shadow 260ms ease;
+}
+
+.print-card:nth-child(1) {
+  transform: rotate(-1.7deg) translateY(4px);
+}
+
+.print-card:nth-child(2) {
+  transform: rotate(1.4deg) translateY(-6px);
+}
+
+.print-card:nth-child(3) {
+  transform: rotate(-1.3deg) translateY(5px);
+}
+
+.print-card:nth-child(4) {
+  transform: rotate(1.6deg) translateY(-4px);
 }
 
 @media (any-hover: hover) {
   .print-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--ink);
+    transform: rotate(0deg) translateY(-7px);
+    border-color: var(--vermilion);
+    box-shadow: 0 24px 44px -20px rgba(22, 20, 18, 0.32);
+    z-index: 4;
   }
 }
 
@@ -714,7 +735,7 @@
   color: var(--ink);
 }
 
-/* ---------- 07 · MINIMAL PORTAL SECTION (CLEAN DOT-MATRIX) ---------- */
+/* ---------- 07 · MINIMAL PORTAL SECTION (STAGE 2 MAGNETIC COMPASS) ---------- */
 .contact-portal-band {
   position: relative;
   background: var(--ink);
@@ -722,18 +743,6 @@
   border-top: 2px solid var(--vermilion);
   padding-block: clamp(56px, 7.5vw, 102px);
   overflow: hidden;
-}
-
-.contact-portal-band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    rgba(246, 242, 233, 0.08) 1px,
-    transparent 1px
-  );
-  background-size: 18px 18px;
-  pointer-events: none;
 }
 
 .portal-shell {
@@ -1025,6 +1034,13 @@
 @media (max-width: 600px) {
   .contact-sheet-grid {
     grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .print-card:nth-child(odd) {
+    transform: rotate(-1.1deg);
+  }
+  .print-card:nth-child(even) {
+    transform: rotate(1.1deg);
   }
   .portal-handle {
     display: none;

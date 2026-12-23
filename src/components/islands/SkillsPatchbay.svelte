@@ -197,6 +197,7 @@
   <!-- Anodized Carbon Master Patch Console -->
   <section
     class="patch-console"
+    data-compass-surface="dark"
     aria-label="Interactive signal patchbay console"
   >
     <div class="patch-console-top">

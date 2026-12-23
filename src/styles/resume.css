@@ -10,6 +10,8 @@
 }
 
 .resume-toolbar {
+  position: relative;
+  overflow: hidden;
   max-width: 980px;
   margin-inline: auto;
   display: flex;
@@ -22,8 +24,6 @@
   border-radius: 18px;
   border: 1px solid rgba(246, 242, 233, 0.16);
   background-color: var(--ink);
-  background-image: var(--pattern-dot-subtle);
-  background-size: 16px 16px;
   color: var(--surface-elevated);
 }
 

@@ -14,7 +14,12 @@ const flagshipProjects = flagshipIds
 
 const DOSSIER_META: Record<
   string,
-  { theme: string; surface: 'light' | 'dark'; serial: string; freq: number }
+  {
+    theme: string;
+    surface: 'light' | 'linen' | 'dark' | 'pine';
+    serial: string;
+    freq: number;
+  }
 > = {
   lyra: {
     theme: 'theme-alabaster',
@@ -24,7 +29,7 @@ const DOSSIER_META: Record<
   },
   mitra: {
     theme: 'theme-linen',
-    surface: 'light',
+    surface: 'linen',
     serial: '02 // ESP32-S3 CARE TELEMETRY',
     freq: 594,
   },
@@ -36,7 +41,7 @@ const DOSSIER_META: Record<
   },
   rustle: {
     theme: 'theme-pine',
-    surface: 'dark',
+    surface: 'pine',
     serial: '04 // GPUI + LIBMPV READER',
     freq: 440,
   },
@@ -76,6 +81,7 @@ const blabWaveformBars = [
       return (
         <article
           class:list={['dossier-card', meta?.theme]}
+          data-compass-surface={meta?.surface ?? 'light'}
           style={`--stack-i: ${index};`}
         >
           <div class="dossier-top-strip">
