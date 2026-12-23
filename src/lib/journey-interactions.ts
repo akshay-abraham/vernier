@@ -59,7 +59,9 @@ export function bootJourneyViewfinder(): void {
             0,
             Math.min(view - card, window.innerHeight * 0.42 - top - card / 2)
           );
-      const fits = top + offset + card <= window.innerHeight - 8;
+      const fits =
+        getComputedStyle(chassisWrap).position === 'sticky' &&
+        top + offset + card <= window.innerHeight - 8;
       stage.toggleAttribute('data-hold', fits);
       stage.style.setProperty('--last-top', top + offset + 'px');
       stage.style.setProperty(
@@ -142,7 +144,9 @@ export function bootJourneyViewfinder(): void {
     programmaticLockUntil = performance.now() + 700;
     const isMobile = window.innerWidth <= 980;
     if (isMobile && chassisWrap) {
-      const vfBottom = chassisWrap.getBoundingClientRect().bottom;
+      const style = getComputedStyle(chassisWrap);
+      if (style.position !== 'sticky') return;
+      const vfBottom = parseFloat(style.top) + chassisWrap.offsetHeight;
       const top =
         window.scrollY + target.getBoundingClientRect().top - vfBottom - 14;
       window.scrollTo({
@@ -214,6 +218,13 @@ export function bootJourneyViewfinder(): void {
     { signal }
   );
 
+  // A finger taking over a programmatic jump should regain control immediately.
+  const releaseJump = () => {
+    programmaticLockUntil = 0;
+  };
+  window.addEventListener('touchstart', releaseJump, { passive: true, signal });
+  window.addEventListener('wheel', releaseJump, { passive: true, signal });
+
   // Unified Desktop + Mobile scroll-driven chapter synchronization
   let rafId = 0;
 
@@ -229,7 +240,7 @@ export function bootJourneyViewfinder(): void {
 
     // On mobile, focal line sits just below the sticky top optical viewfinder
     const focalY =
-      isMobile && chassisWrap
+      isMobile && chassisWrap && window.innerHeight > 500
         ? Math.min(vh * 0.72, chassisWrap.getBoundingClientRect().bottom + 56)
         : vh * 0.42;
 
