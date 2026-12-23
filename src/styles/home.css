@@ -406,10 +406,17 @@
   }
 }
 
-.specimen-card {
+/* The hit area never tilts. A stationary pointer cannot leave and re-enter
+   just because the presentation layer moved away from the edge. */
+.specimen-hit-area {
   position: relative;
   z-index: 2;
   width: min(100%, 386px);
+  border-radius: 22px;
+}
+.specimen-card {
+  position: relative;
+  pointer-events: none;
   background: var(--surface-elevated);
   border: 1px solid var(--hairline-strong);
   border-radius: 22px;
@@ -445,14 +452,14 @@
 }
 
 @media (any-hover: hover) {
-  .specimen-card:hover {
+  .specimen-hit-area:hover .specimen-card {
     border-color: rgba(230, 59, 30, 0.45);
     box-shadow:
       0 34px 68px -26px rgba(22, 20, 18, 0.42),
       0 6px 18px -8px rgba(230, 59, 30, 0.18),
       0 1px 0 rgba(255, 255, 255, 0.95) inset;
   }
-  .specimen-card:hover::after {
+  .specimen-hit-area:hover .specimen-card::after {
     opacity: 1;
   }
 }
@@ -496,7 +503,7 @@
 }
 
 @media (any-hover: hover) {
-  .specimen-card:hover .specimen-photo {
+  .specimen-hit-area:hover .specimen-card .specimen-photo {
     transform: scale(1.035);
   }
 }

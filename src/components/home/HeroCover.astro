@@ -362,44 +362,46 @@ const innerTicks = Array.from({ length: 24 }, (_, i) => {
         </g>
       </svg>
 
-      <div id="specimenCard" class="specimen-card">
-        <div class="specimen-top-bar">
-          <span>PLATE 00 // PORTRAIT</span>
-          <span style="color: var(--vermilion); font-weight: 700;">
-            REC · KOCHI
-          </span>
-        </div>
-
-        <div class="specimen-aperture">
-          <Image
-            src={portraitImg}
-            alt={IDENTITY.portrait.alt}
-            widths={[360, 540, 640]}
-            sizes="386px"
-            loading="eager"
-            fetchpriority="high"
-            class="specimen-photo"
-          />
-          <div class="specimen-reticle" aria-hidden="true"></div>
-          <div class="specimen-scan-strip">
-            <span>AIBOOMI STARTUP WEEKEND</span>
-            <span style="color: var(--jade);">1ST · 81 TEAMS</span>
+      <div id="specimenCard" class="specimen-hit-area">
+        <div class="specimen-card">
+          <div class="specimen-top-bar">
+            <span>PLATE 00 // PORTRAIT</span>
+            <span style="color: var(--vermilion); font-weight: 700;">
+              REC · KOCHI
+            </span>
           </div>
-        </div>
 
-        <div class="specimen-footer">
-          <span>AKSHAY K ROOBEN ABRAHAM</span>
-          <span id="specimenAzimuth" class="specimen-az">
-            AZ 095° · EL +12°
-          </span>
-        </div>
+          <div class="specimen-aperture">
+            <Image
+              src={portraitImg}
+              alt={IDENTITY.portrait.alt}
+              widths={[360, 540, 640]}
+              sizes="386px"
+              loading="eager"
+              fetchpriority="high"
+              class="specimen-photo"
+            />
+            <div class="specimen-reticle" aria-hidden="true"></div>
+            <div class="specimen-scan-strip">
+              <span>AIBOOMI STARTUP WEEKEND</span>
+              <span style="color: var(--jade);">1ST · 81 TEAMS</span>
+            </div>
+          </div>
 
-        <div class="specimen-stack-rail">
-          <span class="specimen-stack-rail-left">
-            <span class="signal-led is-jade" aria-hidden="true"></span>
-            <span>FEDORA KDE · RUST · TS</span>
-          </span>
-          <span style="color: var(--brass);">LYRA · BLAB · RUSTLE</span>
+          <div class="specimen-footer">
+            <span>AKSHAY K ROOBEN ABRAHAM</span>
+            <span id="specimenAzimuth" class="specimen-az">
+              AZ 095° · EL +12°
+            </span>
+          </div>
+
+          <div class="specimen-stack-rail">
+            <span class="specimen-stack-rail-left">
+              <span class="signal-led is-jade" aria-hidden="true"></span>
+              <span>FEDORA KDE · RUST · TS</span>
+            </span>
+            <span style="color: var(--brass);">LYRA · BLAB · RUSTLE</span>
+          </div>
         </div>
       </div>
     </div>

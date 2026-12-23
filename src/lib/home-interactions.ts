@@ -27,7 +27,8 @@ let orgPopoverCleanup: (() => void) | null = null;
 function bindCardTilt(
   card: HTMLElement,
   update: (x: number, y: number) => void,
-  reset?: () => void
+  reset?: () => void,
+  face = card
 ) {
   let frame = 0;
   let x = 0;
@@ -51,7 +52,7 @@ function bindCardTilt(
   const clear = () => {
     cancelAnimationFrame(frame);
     frame = 0;
-    card.style.transform = '';
+    face.style.transform = '';
     reset?.();
   };
   card.addEventListener('pointerleave', clear);
@@ -119,7 +120,14 @@ export function bootHomeCover(): void {
   const card = document.getElementById('specimenCard');
   const azEl = document.getElementById('specimenAzimuth');
   if (card) bindCardSound(card, 0.94);
-  if (card && finePointer && !reduced && card.dataset.bound !== 'true') {
+  const face = card?.querySelector<HTMLElement>('.specimen-card');
+  if (
+    card &&
+    face &&
+    finePointer &&
+    !reduced &&
+    card.dataset.bound !== 'true'
+  ) {
     card.dataset.bound = 'true';
 
     bindCardTilt(
@@ -129,7 +137,7 @@ export function bootHomeCover(): void {
         const ny = (py - 0.5) * 2;
         const rotY = nx * 7.5;
         const rotX = -ny * 7.5;
-        card.style.transform = `perspective(950px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-2px)`;
+        face.style.transform = `perspective(950px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-2px)`;
 
         if (azEl) {
           const az = Math.round((nx + 1) * 0.5 * 360)
@@ -141,7 +149,8 @@ export function bootHomeCover(): void {
       },
       () => {
         if (azEl) azEl.textContent = 'AZ 095° · EL +12°';
-      }
+      },
+      face
     );
 
     card.addEventListener('click', (e) => {
