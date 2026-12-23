@@ -12,11 +12,12 @@
   } from '@/lib/terminal-engine';
 
   interface Props {
-    snapshot: TerminalSnapshot;
     fedoraIconPath: string;
   }
 
-  let { snapshot, fedoraIconPath }: Props = $props();
+  let { fedoraIconPath }: Props = $props();
+  let snapshot = $state.raw<TerminalSnapshot>();
+  let pending: AbortController | undefined;
 
   interface HistoryEntry {
     id: number;
@@ -43,7 +44,7 @@
   let scrollEl = $state<HTMLDivElement | null>(null);
 
   const inlineSuggestion = $derived(
-    getInlineGhostSuggestion(input, cmdHistory, snapshot, cwd)
+    snapshot ? getInlineGhostSuggestion(input, cmdHistory, snapshot, cwd) : ''
   );
   const ghostSuffix = $derived(
     inlineSuggestion && inlineSuggestion.length > input.length
@@ -66,8 +67,27 @@
     inputEl?.focus();
   }
 
-  function openWindow() {
-    if (!isDesktopCapable()) return;
+  async function openWindow() {
+    if (!isDesktopCapable() || pending) return;
+    if (!snapshot) {
+      const controller = new AbortController();
+      pending = controller;
+      try {
+        const response = await fetch('/terminal.json', {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Terminal data unavailable');
+        const data: TerminalSnapshot = await response.json();
+        if (controller.signal.aborted || !isDesktopCapable()) return;
+        snapshot = data;
+      } catch {
+        if (!controller.signal.aborted)
+          window.__vernierToast?.('Unable to load terminal. Try again.');
+        return;
+      } finally {
+        if (pending === controller) pending = undefined;
+      }
+    }
     if (!hasLaunched) {
       hasLaunched = true;
       const bootFetch = executeTerminalCommand('fastfetch', snapshot, cwd);
@@ -96,17 +116,20 @@
   }
 
   function closeWindow() {
+    pending?.abort();
+    pending = undefined;
     if (!isOpen) return;
     isOpen = false;
     getFoley().drawer(false);
   }
 
   function toggleWindow() {
-    if (isOpen) closeWindow();
+    if (isOpen || pending) closeWindow();
     else openWindow();
   }
 
   function runCommand(raw: string) {
+    if (!snapshot) return;
     const trimmed = raw.trim();
     if (!trimmed) return;
 
@@ -194,6 +217,7 @@
   }
 
   function handleKeydown(e: KeyboardEvent) {
+    if (!snapshot) return;
     if (e.key === 'Enter') {
       e.preventDefault();
       runCommand(input);
@@ -316,7 +340,7 @@
       ) {
         e.preventDefault();
         toggleWindow();
-      } else if (e.key === 'Escape' && isOpen) {
+      } else if (e.key === 'Escape' && (isOpen || pending)) {
         e.preventDefault();
         closeWindow();
       }
@@ -328,6 +352,7 @@
     document.addEventListener('astro:before-preparation', closeWindow);
 
     return () => {
+      pending?.abort();
       window.removeEventListener('vernier:terminal-toggle', onToggle);
       window.removeEventListener('vernier:terminal-open', onOpen);
       window.removeEventListener('keydown', onKey);

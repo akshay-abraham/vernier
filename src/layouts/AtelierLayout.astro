@@ -8,7 +8,6 @@ import '@/styles/atelier.css';
 import '@/styles/chrome.css';
 import '@/styles/terminal.css';
 import { ClientRouter } from 'astro:transitions';
-import { getCollection } from 'astro:content';
 import Header from '@/components/chrome/Header.astro';
 import PhotoLightbox from '@/components/chrome/PhotoLightbox.astro';
 import SiteFooter from '@/components/chrome/SiteFooter.astro';
@@ -18,7 +17,6 @@ import TerminalConsole from '@/components/islands/TerminalConsole.svelte';
 import { GOOGLE_SITE_VERIFICATION, IDENTITY } from '@/data/identity';
 import { getBrandIconPath } from '@/lib/brand-icons';
 import { buildJsonLdGraph, buildPageMeta, buildWebPageNode } from '@/lib/seo';
-import { buildTerminalSnapshot } from '@/lib/terminal-data';
 
 interface Props {
   title: string;
@@ -54,10 +52,6 @@ const meta = buildPageMeta({
 const jsonLd = buildJsonLdGraph([buildWebPageNode(meta), ...extraJsonLd]);
 const relMeLinks = IDENTITY.officialProfiles.filter((p) => p.relMe);
 
-const projectEntries = (await getCollection('projects')).sort(
-  (a, b) => a.data.order - b.data.order
-);
-const terminalDrawerSnapshot = buildTerminalSnapshot(projectEntries, false);
 const fedoraIconPath = getBrandIconPath('fedora') ?? '';
 ---
 
@@ -244,7 +238,6 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
     <TerminalConsole
       client:media="(min-width: 901px)"
       transition:persist="vernier-terminal"
-      snapshot={terminalDrawerSnapshot}
       fedoraIconPath={fedoraIconPath}
     />
 

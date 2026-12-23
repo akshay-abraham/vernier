@@ -11,6 +11,18 @@ import {
 } from '@/lib/films';
 import '@/styles/watch.css';
 
+// Keep sync metadata and unused ratings out of the hydrated archive.
+const archive = FILMS.map((film) => {
+  const record = { ...film };
+  delete record.syncedAt;
+  delete record.voteAverage;
+  delete record.runtimeMinutes;
+  delete record.runtime;
+  delete record.seasons;
+  delete record.featured;
+  return record;
+});
+
 const { decades, genres, languages } = getFilmFacets(FILMS);
 
 const languageCounts = new Map<string, number>();
@@ -152,7 +164,7 @@ const watchJsonLd = {
   >
     <ScreeningRoom
       client:load
-      films={FILMS}
+      films={archive}
       decades={decades}
       genres={genres}
       languages={languageOptions}
