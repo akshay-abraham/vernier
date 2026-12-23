@@ -56,11 +56,12 @@ const resumeJsonLd = {
         </button>
         <a
           href={IDENTITY.resumePdf}
-          download="Akshay-Abraham-Resume.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
           class="resume-action-btn"
           data-foley="tick"
         >
-          <span>Download Portfolio.pdf ↓</span>
+          <span>Open Portfolio.pdf ↗</span>
         </a>
         <button
           type="button"
@@ -94,7 +95,9 @@ const resumeJsonLd = {
 
           <div class="resume-coords-block">
             <a href={`mailto:${IDENTITY.email}`}>{IDENTITY.email}</a>
-            <a href={SITE_URL}>{SITE_URL.replace(/^https?:\/\//, '')}</a>
+            <a href={SITE_URL} target="_blank" rel="noopener noreferrer">
+              {SITE_URL.replace(/^https?:\/\//, '')}
+            </a>
             <a
               href="https://github.com/akshay-abraham"
               target="_blank"

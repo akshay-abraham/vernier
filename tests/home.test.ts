@@ -151,4 +151,50 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
     expect(ghComp).not.toContain('STATIC SNAPSHOT');
     expect(ghComp).not.toContain('Zero Client Fetch');
   });
+
+  it('protects sticky cascading Flagship Dossiers, dot-matrix card surfaces, SFX button label, and new-tab PDF links', () => {
+    const atelierCss = fs.readFileSync(
+      path.join(ROOT, 'src/styles/atelier.css'),
+      'utf8'
+    );
+    const homeCss = fs.readFileSync(
+      path.join(ROOT, 'src/styles/home.css'),
+      'utf8'
+    );
+    const layout = fs.readFileSync(
+      path.join(ROOT, 'src/layouts/AtelierLayout.astro'),
+      'utf8'
+    );
+    const chrome = fs.readFileSync(
+      path.join(ROOT, 'src/lib/chrome.ts'),
+      'utf8'
+    );
+    const resumePage = fs.readFileSync(
+      path.join(ROOT, 'src/pages/resume.astro'),
+      'utf8'
+    );
+    const skillsPage = fs.readFileSync(
+      path.join(ROOT, 'src/pages/skills.astro'),
+      'utf8'
+    );
+
+    // Sticky dossiers must never be broken by a [data-magnetic-surface] position:relative override
+    expect(atelierCss).not.toContain('[data-magnetic-surface]');
+    expect(homeCss).toMatch(/\.dossier-card\s*\{[\s\S]*?position:\s*sticky;/);
+    expect(homeCss).toMatch(/\.dossier-card\s*\{[\s\S]*?radial-gradient\(/);
+
+    // Corner button uses SFX on / SFX off (never Sound on)
+    expect(layout).toContain('>SFX on<');
+    expect(chrome).toContain("'SFX on'");
+    expect(chrome).toContain("'SFX off'");
+    expect(chrome).not.toContain("'Sound on'");
+
+    // PDF links always open in a new tab
+    expect(resumePage).toMatch(
+      /href=\{IDENTITY\.resumePdf\}[\s\S]*?target="_blank"/
+    );
+    expect(skillsPage).toMatch(
+      /href=\{IDENTITY\.resumePdf\}[\s\S]*?target="_blank"/
+    );
+  });
 });

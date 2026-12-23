@@ -20,8 +20,8 @@
   border-radius: 18px;
   border: 1px solid rgba(246, 242, 233, 0.16);
   background-color: var(--ink);
-  background-image: var(--pattern-compass-subtle);
-  background-size: 56px 56px;
+  background-image: var(--pattern-dot-subtle);
+  background-size: 16px 16px;
   color: var(--surface-elevated);
 }
 

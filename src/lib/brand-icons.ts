@@ -18,8 +18,10 @@ import {
   siKotlin,
   siLangchain,
   siMediapipe,
+  siMpv,
   siNextdotjs,
   siNodedotjs,
+  siObsidian,
   siOpencv,
   siPostgresql,
   siPython,
@@ -37,63 +39,91 @@ import {
   siX,
 } from 'simple-icons';
 
-/**
- * Official monochrome 24x24 SVG path data baked strictly at build time
- * (zero external CDN requests, zero runtime JS weight).
- */
-const SIMPLE_ICON_PATHS: Record<string, string> = {
-  android: siAndroid.path,
-  archlinux: siArchlinux.path,
-  arduino: siArduino.path,
-  astro: siAstro.path,
-  c: siC.path,
-  css: siCss.path,
-  docker: siDocker.path,
-  espressif: siEspressif.path,
-  fastapi: siFastapi.path,
-  fedora: siFedora.path,
-  copr: siFedora.path,
-  git: siGit.path,
-  github: siGithub.path,
-  html5: siHtml5.path,
-  instagram: siInstagram.path,
-  javascript: siJavascript.path,
-  kdeplasma: siKdeplasma.path,
-  kotlin: siKotlin.path,
-  langchain: siLangchain.path,
-  mediapipe: siMediapipe.path,
-  nextdotjs: siNextdotjs.path,
-  nodedotjs: siNodedotjs.path,
-  opencv: siOpencv.path,
-  postgresql: siPostgresql.path,
-  python: siPython.path,
-  react: siReact.path,
-  rust: siRust.path,
-  crates: siRust.path,
-  sqlite: siSqlite.path,
-  supabase: siSupabase.path,
-  svelte: siSvelte.path,
-  tailwindcss: siTailwindcss.path,
-  typescript: siTypescript.path,
-  vercel: siVercel.path,
-  vite: siVite.path,
-  wayland: siWayland.path,
-  whatsapp: siWhatsapp.path,
-  x: siX.path,
-  // Official LinkedIn geometric mark (removed from simple-icons v14+, clean 24x24 path)
-  linkedin:
-    'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
-  // Bespoke 24x24 monochrome technical marks for native Rust / Linux stack tools
-  gpui: 'M3 4.5A1.5 1.5 0 0 1 4.5 3h15A1.5 1.5 0 0 1 21 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-15Zm2 1.5v3h14V6H5Zm0 5v8h6v-8H5Zm8 0v3.5h6V11h-6Zm0 5.5V19h6v-2.5h-6Z',
-  ratatui:
-    'M2.5 4A1.5 1.5 0 0 0 1 5.5v13A1.5 1.5 0 0 0 2.5 20h19a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 21.5 4h-19ZM3 6h18v12H3V6Zm2.5 2.2 3.2 2.8-3.2 2.8 1.2 1.3L11.2 11 6.7 6.9 5.5 8.2ZM12 14h6.5v1.8H12V14Zm2-5h4.5v1.6H14V9Z',
-  tokio:
-    'M12 2a10 10 0 1 0 9.65 12.6l-2.06-.58A7.85 7.85 0 1 1 12 4.15c2.2 0 4.2.9 5.62 2.38L15 9.15h6.5V2.65l-2.34 2.34A9.96 9.96 0 0 0 12 2Zm-1.2 5.4v5.2l4.4 2.6 1-1.7-3.4-2V7.4h-2Z',
-  libmpv:
-    'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 2.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6Zm-2.2 4.1v7.4L16.4 12 9.8 8.3Z',
+export interface BrandIconData {
+  path: string;
+  viewBox: string;
+}
+
+const DEFAULT_VB = '0 0 24 24';
+
+// Official GPUI 2x2 mark extracted directly from gpui.rs/favicon.svg
+const GPUI_OFFICIAL_PATH =
+  'M8.96762 14.4382V13.4226H10.3525V10.4682H9.01378V9.45266H11.4604V13.4226H12.8453V14.4382H8.96762Z ' +
+  'M7.06007 12.7763C7.06007 13.2472 7.08777 13.8565 7.1247 14.4382H6.06296C6.03527 14.2074 6.0168 13.995 5.99834 13.7827H5.96141C5.7029 14.2628 5.25974 14.5305 4.68733 14.5305C3.77331 14.5305 3.18243 13.8565 3.18243 12.8225V9.45266H4.29033V12.7302C4.29033 13.2749 4.55807 13.6073 5.00123 13.6073C5.55518 13.6073 5.95217 13.0903 5.95217 12.3609V9.45266H7.06007V12.7763Z ' +
+  'M8.71835 1.56181H9.78009V2.37427H9.82625C10.1032 1.78339 10.5741 1.46949 11.2019 1.46949C12.3744 1.46949 13.2053 2.54969 13.2053 4.05458C13.2053 5.55947 12.3744 6.63967 11.2019 6.63967C10.611 6.63967 10.1586 6.3627 9.87241 5.82721H9.82625V8.39384H8.71835V1.56181ZM10.9526 2.48506C10.2786 2.48506 9.80778 3.13133 9.80778 4.05458C9.80778 4.97783 10.2786 5.6241 10.9526 5.6241C11.6266 5.6241 12.0974 4.97783 12.0974 4.05458C12.0974 3.13133 11.6266 2.48506 10.9526 2.48506Z ' +
+  'M3.11784 3.20519C3.11784 2.19885 3.89337 1.46949 4.96434 1.46949C5.18592 1.46949 5.39826 1.49719 5.59215 1.56181H7.31862V2.48506H6.68158V2.53122C6.76467 2.73434 6.81083 2.96515 6.81083 3.20519C6.81083 4.21153 6.0353 4.9409 4.96434 4.9409C4.68736 4.9409 4.43809 4.89474 4.21651 4.80241C4.12418 4.8855 4.06879 4.98706 4.06879 5.10708C4.06879 5.29173 4.19804 5.42099 4.39192 5.42099H5.66601C6.70004 5.42099 7.36478 5.94724 7.36478 6.77816C7.36478 7.7845 6.39537 8.48616 4.99204 8.48616C3.70872 8.48616 2.79471 7.87682 2.79471 7.0182C2.79471 6.55658 3.05322 6.19651 3.48714 5.98417V5.94724C3.2748 5.76259 3.14554 5.49485 3.14554 5.19017C3.14554 4.84857 3.30249 4.5716 3.57024 4.38695C3.28403 4.08228 3.11784 3.67605 3.11784 3.20519ZM4.39192 6.43656C4.05032 6.43656 3.81028 6.63967 3.81028 6.91665C3.81028 7.30441 4.29037 7.56292 5.0105 7.56292C5.75833 7.56292 6.25688 7.28594 6.25688 6.88895C6.25688 6.60274 5.98914 6.43656 5.52752 6.43656H4.39192ZM4.96434 4.01765C5.43519 4.01765 5.7491 3.69451 5.7491 3.22366C5.7491 2.7528 5.43519 2.42967 4.96434 2.42967C4.49348 2.42967 4.17958 2.7528 4.17958 3.22366C4.17958 3.69451 4.49348 4.01765 4.96434 4.01765Z';
+
+// Official Ratatui simple mark extracted directly from ratatui/ratatui assets/logo-simple.svg
+const RATATUI_OFFICIAL_PATH =
+  'M17 29h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H5v-1H4v-1H3v-1H2v-1H1v-1H0v-2h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h2zm-2 14h1v1h1v1h1v-2h-1v-1h-1v-1h-1zm0-6h-3v1h1v1h4v-4h-1v-1h-1zm35-21h-1v4h-1v1h-1v1h-1v1h-2v1h-1v1h-1v1h-1v1h-2v9h5v1h1v9h-1v1h-1v2h-1v1h-1v-1h-1v-1h-1v-1h1v-1h1v-1h1v-5h-1v1h-3v1h-1v3h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-2h1v-2h1v-1h-2v1h-4v-1h-1v-1h-1v-1h-1v-2h1v-1h1v-1h2v-1h7v-1h1v-1h1v-1h1v-1h1v-1h1v-1h4v-1h3v-1h10zm-17 2h-1v2h1v1h2v-1h1v-2h-1v-1h-2zM29 1h1v9h1v1h1v2h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-3v-1h-1v-1h-2v-1h-1v-1h-1v-1h-6v-1h-1V9h1V8h1V7h1V6h1V5h1V4h1V3h1V2h1V1h2V0h6z';
+
+// Official Tokio reactor mark extracted directly from tokio.rs/img/tokio-horizontal.svg
+const TOKIO_OFFICIAL_PATH =
+  'M12.6048 40.6949C13.4501 40.6949 14.1353 40.0096 14.1353 39.1643C14.1353 38.319 13.4501 37.6338 12.6048 37.6338C11.7595 37.6338 11.0742 38.319 11.0742 39.1643C11.0742 40.0096 11.7595 40.6949 12.6048 40.6949Z ' +
+  'M31.512 48.6172C30.6117 48.6172 29.9814 49.3374 29.9814 50.1477C29.9814 51.0481 30.7017 51.6783 31.512 51.6783C32.4123 51.6783 33.0425 50.958 33.0425 50.1477C33.0425 49.2474 32.3223 48.6172 31.512 48.6172Z ' +
+  'M31.512 7.65308C32.4123 7.65308 33.0425 6.93282 33.0425 6.12253C33.0425 5.31224 32.3223 4.50195 31.512 4.50195C30.6117 4.50195 29.9814 5.22221 29.9814 6.0325C29.9814 6.84279 30.6117 7.65308 31.512 7.65308Z ' +
+  'M50.4182 18.6373C51.3186 18.6373 51.9488 17.917 51.9488 17.1067C51.9488 16.2964 51.2285 15.5762 50.4182 15.5762C49.608 15.5762 48.8877 16.2964 48.8877 17.1067C48.8877 17.917 49.5179 18.6373 50.4182 18.6373Z ' +
+  'M12.6048 18.6365C13.5051 18.6365 14.1353 17.9162 14.1353 17.1059C14.1353 16.2956 13.5051 15.4854 12.6048 15.4854C11.7044 15.4854 11.0742 16.2056 11.0742 17.0159C11.0742 17.8262 11.7044 18.6365 12.6048 18.6365Z ' +
+  'M50.4182 40.6949C51.2635 40.6949 51.9488 40.0096 51.9488 39.1643C51.9488 38.319 51.2635 37.6338 50.4182 37.6338C49.5729 37.6338 48.8877 38.319 48.8877 39.1643C48.8877 40.0096 49.5729 40.6949 50.4182 40.6949Z ' +
+  'M31.512 26.5596C30.6117 26.5596 29.9814 27.2798 29.9814 28.0901C29.9814 28.9004 30.7017 29.6207 31.512 29.6207C32.4123 29.6207 33.0425 28.9004 33.0425 28.0901C33.0425 27.2798 32.3223 26.5596 31.512 26.5596Z ' +
+  'M61.9421 27.0997H41.955H41.865C41.7749 26.0193 41.5048 24.9389 41.0547 23.9486L47.2669 20.3473L48.1672 19.8071L47.0868 18.0064L46.1865 18.5466L40.0643 22.1479C39.3441 21.1576 38.4437 20.2572 37.3633 19.537L37.5434 19.2669L47.627 1.98071L48.1672 1.08039L46.3666 0L45.8264 0.900322L35.7428 18.0965L35.5627 18.3666C34.5723 18.0064 33.582 17.7363 32.5016 17.5563V10.6238V9.63344H30.4309V10.6238V17.5563C29.3505 17.6463 28.2701 17.9164 27.3698 18.3666L27.0997 18.0965L17.1061 0.900322L16.5659 0L14.7653 1.08039L15.3055 1.98071L25.299 19.1769L25.4791 19.4469C24.4887 20.1672 23.5884 21.0675 22.8682 22.0579L16.746 18.4566L15.8457 17.9164L14.7653 19.717L15.6656 20.2572L21.8778 23.8585C21.4277 24.8489 21.1576 25.9293 21.0675 27.0096H20.9775H1.08039H0V29.0804H1.08039H20.9775H21.0675C21.1576 30.1608 21.4277 31.2412 21.8778 32.2315L15.6656 35.8328L14.7653 36.373L15.8457 38.1736L16.746 37.6334L22.8682 34.0322C23.4984 34.9325 24.2187 35.6527 25.0289 36.283L24.7588 36.6431L14.8553 54.0193L14.3151 54.9196L16.1158 56L16.656 55.0997L26.6495 37.9035L26.8296 37.5434C27.91 38.0836 29.0804 38.4437 30.4309 38.5338V45.3762V46.4566H32.5016V45.3762V38.5338C33.8521 38.4437 35.0225 37.9936 36.1929 37.4534L36.373 37.7235L46.4566 55.0096L46.9968 55.91L48.7974 54.8296L48.2572 53.9293L38.2637 36.7331L38.0836 36.373C38.8939 35.7428 39.6142 35.0225 40.1543 34.2122L46.2765 37.8135L47.1769 38.3537L48.2572 36.5531L47.3569 36.0129L41.1447 32.4116C41.5949 31.4212 41.865 30.3408 41.955 29.2605H42.045H61.9421H63.0225V27.0997H61.9421ZM31.5113 36.373C26.9196 36.373 23.2283 32.6817 23.2283 28.09C23.2283 23.4984 26.9196 19.8071 31.5113 19.8071C36.1029 19.8071 39.7942 23.4984 39.7942 28.09C39.7942 32.6817 36.0129 36.373 31.5113 36.373Z';
+
+const BRAND_ICONS: Record<string, BrandIconData> = {
+  android: { path: siAndroid.path, viewBox: DEFAULT_VB },
+  archlinux: { path: siArchlinux.path, viewBox: DEFAULT_VB },
+  arduino: { path: siArduino.path, viewBox: DEFAULT_VB },
+  astro: { path: siAstro.path, viewBox: DEFAULT_VB },
+  c: { path: siC.path, viewBox: DEFAULT_VB },
+  css: { path: siCss.path, viewBox: DEFAULT_VB },
+  docker: { path: siDocker.path, viewBox: DEFAULT_VB },
+  espressif: { path: siEspressif.path, viewBox: DEFAULT_VB },
+  fastapi: { path: siFastapi.path, viewBox: DEFAULT_VB },
+  fedora: { path: siFedora.path, viewBox: DEFAULT_VB },
+  copr: { path: siFedora.path, viewBox: DEFAULT_VB },
+  git: { path: siGit.path, viewBox: DEFAULT_VB },
+  github: { path: siGithub.path, viewBox: DEFAULT_VB },
+  gpui: { path: GPUI_OFFICIAL_PATH, viewBox: '0 0 16 16' },
+  html5: { path: siHtml5.path, viewBox: DEFAULT_VB },
+  instagram: { path: siInstagram.path, viewBox: DEFAULT_VB },
+  javascript: { path: siJavascript.path, viewBox: DEFAULT_VB },
+  kdeplasma: { path: siKdeplasma.path, viewBox: DEFAULT_VB },
+  kotlin: { path: siKotlin.path, viewBox: DEFAULT_VB },
+  langchain: { path: siLangchain.path, viewBox: DEFAULT_VB },
+  libmpv: { path: siMpv.path, viewBox: DEFAULT_VB },
+  mpv: { path: siMpv.path, viewBox: DEFAULT_VB },
+  mediapipe: { path: siMediapipe.path, viewBox: DEFAULT_VB },
+  nextdotjs: { path: siNextdotjs.path, viewBox: DEFAULT_VB },
+  nodedotjs: { path: siNodedotjs.path, viewBox: DEFAULT_VB },
+  obsidian: { path: siObsidian.path, viewBox: DEFAULT_VB },
+  opencv: { path: siOpencv.path, viewBox: DEFAULT_VB },
+  postgresql: { path: siPostgresql.path, viewBox: DEFAULT_VB },
+  python: { path: siPython.path, viewBox: DEFAULT_VB },
+  ratatui: { path: RATATUI_OFFICIAL_PATH, viewBox: '0 0 50 50' },
+  react: { path: siReact.path, viewBox: DEFAULT_VB },
+  rust: { path: siRust.path, viewBox: DEFAULT_VB },
+  crates: { path: siRust.path, viewBox: DEFAULT_VB },
+  sqlite: { path: siSqlite.path, viewBox: DEFAULT_VB },
+  supabase: { path: siSupabase.path, viewBox: DEFAULT_VB },
+  svelte: { path: siSvelte.path, viewBox: DEFAULT_VB },
+  tailwindcss: { path: siTailwindcss.path, viewBox: DEFAULT_VB },
+  tokio: { path: TOKIO_OFFICIAL_PATH, viewBox: '0 0 63 56' },
+  typescript: { path: siTypescript.path, viewBox: DEFAULT_VB },
+  vercel: { path: siVercel.path, viewBox: DEFAULT_VB },
+  vite: { path: siVite.path, viewBox: DEFAULT_VB },
+  wayland: { path: siWayland.path, viewBox: DEFAULT_VB },
+  whatsapp: { path: siWhatsapp.path, viewBox: DEFAULT_VB },
+  x: { path: siX.path, viewBox: DEFAULT_VB },
+  linkedin: {
+    path: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
+    viewBox: DEFAULT_VB,
+  },
 };
 
-export function getBrandIconPath(slug?: string): string | undefined {
+export function getBrandIcon(slug?: string): BrandIconData | undefined {
   if (!slug) return undefined;
-  return SIMPLE_ICON_PATHS[slug.toLowerCase()];
+  return BRAND_ICONS[slug.toLowerCase()];
+}
+
+export function getBrandIconPath(slug?: string): string | undefined {
+  return getBrandIcon(slug)?.path;
 }

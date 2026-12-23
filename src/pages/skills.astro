@@ -7,7 +7,7 @@ import SkillsPatchbay, {
 } from '@/components/islands/SkillsPatchbay.svelte';
 import { IDENTITY, SITE_URL } from '@/data/identity';
 import { ALL_SKILLS, SKILL_BANKS } from '@/data/skills';
-import { getBrandIconPath } from '@/lib/brand-icons';
+import { getBrandIcon } from '@/lib/brand-icons';
 import '@/styles/skills.css';
 
 const projectEntries = (await getCollection('projects')).sort(
@@ -32,11 +32,15 @@ const patchBanks: PatchBank[] = SKILL_BANKS.map((bank, idx) => ({
   index: String(idx + 1).padStart(2, '0'),
   title: bank.title,
   subtitle: bank.subtitle,
-  skills: bank.skills.map((skill) => ({
-    name: skill.name,
-    iconPath: getBrandIconPath(skill.iconSlug) ?? fallbackIconPath,
-    projects: skill.projects,
-  })),
+  skills: bank.skills.map((skill) => {
+    const icon = getBrandIcon(skill.iconSlug);
+    return {
+      name: skill.name,
+      iconPath: icon?.path ?? fallbackIconPath,
+      iconViewBox: icon?.viewBox ?? '0 0 24 24',
+      projects: skill.projects,
+    };
+  }),
 }));
 
 const skillsJsonLd = {
@@ -130,9 +134,15 @@ const skillsJsonLd = {
           <span>Explore All {patchProjects.length} Builds</span>
           <span aria-hidden="true">↗</span>
         </a>
-        <a href={IDENTITY.resumePdf} class="skills-btn" data-foley="tick">
+        <a
+          href={IDENTITY.resumePdf}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="skills-btn"
+          data-foley="tick"
+        >
           <span>Portfolio.pdf</span>
-          <span aria-hidden="true">↓</span>
+          <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>

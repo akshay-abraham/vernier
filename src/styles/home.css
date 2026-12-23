@@ -564,6 +564,18 @@
   padding-block: clamp(60px, 8vw, 112px);
 }
 
+.manifesto-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgba(246, 242, 233, 0.085) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+  pointer-events: none;
+}
+
 .manifesto-inner {
   position: relative;
   z-index: 2;
@@ -751,14 +763,19 @@
   gap: clamp(22px, 3.4vw, 38px);
 }
 
-/* Sticky folio stacking active on ALL devices (desktop + mobile) */
+/* Sticky folio stacking active on ALL devices (desktop + mobile) with clean dot-matrix */
 .dossier-card {
   position: sticky;
   top: calc(var(--header-height) + 14px + (var(--stack-i, 0) * 18px));
   z-index: calc(10 + var(--stack-i, 0));
   border-radius: 24px;
   border: 1px solid var(--hairline-strong);
-  background: var(--surface-elevated);
+  background-color: var(--surface-elevated);
+  background-image: radial-gradient(
+    rgba(22, 20, 18, 0.065) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
   color: var(--ink);
   padding: clamp(18px, 2.8vw, 32px);
   box-shadow:
@@ -782,19 +799,34 @@
 }
 
 .dossier-card.theme-linen {
-  background: #f5efe2;
+  background-color: #f5efe2;
+  background-image: radial-gradient(
+    rgba(22, 74, 65, 0.085) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
   --dossier-accent: var(--pine);
 }
 
 .dossier-card.theme-carbon {
-  background: #171513;
+  background-color: #171513;
+  background-image: radial-gradient(
+    rgba(246, 242, 233, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
   color: var(--surface-elevated);
   border-color: rgba(246, 242, 233, 0.18);
   --dossier-accent: var(--vermilion);
 }
 
 .dossier-card.theme-pine {
-  background: #12332d;
+  background-color: #12332d;
+  background-image: radial-gradient(
+    rgba(230, 177, 67, 0.095) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
   color: var(--surface-elevated);
   border-color: rgba(230, 177, 67, 0.3);
   --dossier-accent: var(--brass);

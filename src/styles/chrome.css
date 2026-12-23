@@ -40,9 +40,8 @@ html[data-vernier-boot='armed'] .vernier-shutter,
   right: 0;
   height: 50.5%;
   background-color: var(--ink);
-  /* Engraved Magnetic Compass Field pattern echoing the live canvas field */
-  background-image: var(--pattern-compass-dark);
-  background-size: 52px 52px;
+  background-image: var(--pattern-dot-dark);
+  background-size: 18px 18px;
   transition: transform 320ms var(--ease-flourish);
   will-change: transform;
 }

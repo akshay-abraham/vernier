@@ -714,7 +714,7 @@
   color: var(--ink);
 }
 
-/* ---------- 07 · MINIMAL PORTAL SECTION (LIVE MAGNETIC SURFACE) ---------- */
+/* ---------- 07 · MINIMAL PORTAL SECTION (CLEAN DOT-MATRIX) ---------- */
 .contact-portal-band {
   position: relative;
   background: var(--ink);
@@ -722,6 +722,18 @@
   border-top: 2px solid var(--vermilion);
   padding-block: clamp(56px, 7.5vw, 102px);
   overflow: hidden;
+}
+
+.contact-portal-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgba(246, 242, 233, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+  pointer-events: none;
 }
 
 .portal-shell {

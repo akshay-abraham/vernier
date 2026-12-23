@@ -24,8 +24,8 @@
   position: relative;
   padding: clamp(22px, 3.4vw, 32px);
   background-color: var(--ink);
-  background-image: var(--pattern-compass-subtle);
-  background-size: 56px 56px;
+  background-image: var(--pattern-dot-subtle);
+  background-size: 16px 16px;
   color: var(--surface-elevated);
   border-bottom: 2px solid var(--vermilion);
 }

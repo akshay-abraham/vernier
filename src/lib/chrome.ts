@@ -368,7 +368,7 @@ export function bootVernierChrome(): void {
   const sfxLabel = document.getElementById('vernierSfxLabel');
   foley.subscribe((enabled) => {
     if (sfxBtn) sfxBtn.setAttribute('aria-pressed', String(enabled));
-    if (sfxLabel) sfxLabel.textContent = enabled ? 'Sound on' : 'Sound off';
+    if (sfxLabel) sfxLabel.textContent = enabled ? 'SFX on' : 'SFX off';
   });
   sfxBtn?.addEventListener('click', () => {
     const enabled = foley.toggle();

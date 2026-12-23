@@ -60,7 +60,13 @@
   --radius-panel: 18px;
   --radius-pill: 999px;
 
-  /* Engraved Magnetic Compass Field patterns (echoing the live canvas field) */
-  --pattern-compass-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cline x1='17' y1='22' x2='35' y2='30' stroke='%23F6F2E9' stroke-opacity='0.14' stroke-width='1.2'/%3E%3Ccircle cx='35' cy='30' r='1.35' fill='%23E63B1E' fill-opacity='0.58'/%3E%3Cline x1='43' y1='8' x2='52' y2='4' stroke='%23F6F2E9' stroke-opacity='0.09' stroke-width='1'/%3E%3Cline x1='0' y1='48' x2='9' y2='44' stroke='%23F6F2E9' stroke-opacity='0.09' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
-  --pattern-compass-subtle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cline x1='20' y1='24' x2='36' y2='32' stroke='%23F6F2E9' stroke-opacity='0.085' stroke-width='1.05'/%3E%3Ccircle cx='36' cy='32' r='1.15' fill='%23E63B1E' fill-opacity='0.34'/%3E%3C/g%3E%3C/svg%3E");
+  /* Architectural Dot-Matrix surface tokens (Nothing / Teenage Engineering cue) */
+  --pattern-dot-dark: radial-gradient(
+    rgba(246, 242, 233, 0.09) 1px,
+    transparent 1px
+  );
+  --pattern-dot-subtle: radial-gradient(
+    rgba(246, 242, 233, 0.07) 1px,
+    transparent 1px
+  );
 }
