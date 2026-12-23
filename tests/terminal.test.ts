@@ -116,10 +116,12 @@ describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt',
       expect(/(purple|violet|indigo)/i.test(stripped), `Hue in ${rel}`).toBe(
         false
       );
-      expect(
-        /backdrop-filter\s*:/i.test(stripped),
-        `Frosted blur in ${rel}`
-      ).toBe(false);
+      if (rel !== 'src/styles/terminal.css') {
+        expect(
+          /backdrop-filter\s*:/i.test(stripped),
+          `Frosted blur in ${rel}`
+        ).toBe(false);
+      }
     }
 
     const css = fs.readFileSync(
@@ -135,10 +137,11 @@ describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt',
       'utf8'
     );
 
-    // Quality Pass 2 guarantees: Vernier-native palette (no foot.ini green), thin 28px titlebar,
-    // official Fedora SVG prop, no bottom suggestion panel, inline ghost autocomplete
+    // Floating terminal guarantees: Vernier-native palette (no foot.ini green), thin 28px titlebar,
+    // subtle Foot translucency on terminal only, official Fedora SVG prop, inline ghost autocomplete
     expect(css).not.toContain('pattern-compass');
-    expect(css).toContain('#141210');
+    expect(css).toContain('rgba(20, 18, 16, 0.88)');
+    expect(css).toContain('backdrop-filter: blur(10px)');
     expect(css).toContain('height: 28px');
     expect(css).not.toContain('#5acb76');
     expect(css).not.toContain('#56d364');
@@ -149,17 +152,47 @@ describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt',
     expect(layout).toContain("getBrandIconPath('fedora')");
   });
 
-  it('supports both fastfetch and neofetch plus credible Fedora and KDE Plasma commands', () => {
+  it('supports custom ak. monogram fetch, stateful cd + eza ls, and credible Fedora/KDE commands', () => {
     const snap = makeSnapshot();
 
     const ff = executeTerminalCommand('fastfetch', snap);
     expect(ff.exitCode).toBe(0);
     expect(ff.lines.some((l) => l.text.includes('Fedora Linux'))).toBe(true);
     expect(ff.lines.some((l) => l.text.includes('foot 1.28.0'))).toBe(true);
+    expect(
+      ff.lines.some((l) => l.segments?.some((s) => s.tone === 'vermilion'))
+    ).toBe(true);
 
     const nf = executeTerminalCommand('neofetch', snap);
     expect(nf.exitCode).toBe(0);
     expect(nf.lines.some((l) => l.text.includes('Plasma 6.3'))).toBe(true);
+
+    // Stateful cd & pwd & eza-style ls
+    const cdProj = executeTerminalCommand('cd projects', snap);
+    expect(cdProj.exitCode).toBe(0);
+    expect(cdProj.cwd).toBe('~/vernier/projects');
+
+    const lsProj = executeTerminalCommand('eza -la', snap, cdProj.cwd);
+    expect(lsProj.exitCode).toBe(0);
+    expect(lsProj.lines.some((l) => l.text.includes('lyra/'))).toBe(true);
+    expect(lsProj.lines.some((l) => l.text.includes('drwxr-xr-x'))).toBe(true);
+
+    const cdLyra = executeTerminalCommand('cd lyra', snap, cdProj.cwd);
+    expect(cdLyra.exitCode).toBe(0);
+    expect(cdLyra.cwd).toBe('~/vernier/projects/lyra');
+
+    const pwdLyra = executeTerminalCommand('pwd', snap, cdLyra.cwd);
+    expect(pwdLyra.lines[0]?.text).toBe('/home/akshay/vernier/projects/lyra');
+
+    const catReadme = executeTerminalCommand('cat README.md', snap, cdLyra.cwd);
+    expect(catReadme.exitCode).toBe(0);
+    expect(catReadme.lines.some((l) => l.text.includes('Lyra'))).toBe(true);
+
+    const cdUp = executeTerminalCommand('cd ..', snap, cdLyra.cwd);
+    expect(cdUp.cwd).toBe('~/vernier/projects');
+
+    const cdHome = executeTerminalCommand('cd ~', snap, cdLyra.cwd);
+    expect(cdHome.cwd).toBe('~/vernier');
 
     const kinfo = executeTerminalCommand('kinfo', snap);
     expect(kinfo.lines.some((l) => l.text.includes('Wayland'))).toBe(true);
@@ -184,6 +217,10 @@ describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt',
     expect(getTerminalCompletions('fast', snap)).toEqual(['fastfetch']);
     expect(getTerminalCompletions('ki', snap)).toEqual(['kinfo']);
     expect(getInlineGhostSuggestion('fast', [], snap)).toBe('fastfetch');
+    expect(getInlineGhostSuggestion('cd p', [], snap)).toBe('cd projects');
+    expect(
+      getInlineGhostSuggestion('cd l', [], snap, '~/vernier/projects')
+    ).toBe('cd lyra');
     expect(getInlineGhostSuggestion('sys', [], snap)).toBe(
       'systemctl --user status blab'
     );

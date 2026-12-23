@@ -69,6 +69,14 @@ export interface TerminalSnapshot {
   };
 }
 
+export type TerminalTone =
+  'ivory' | 'vermilion' | 'brass' | 'muted' | 'fedora' | 'pine' | 'dim';
+
+export interface TerminalSegment {
+  text: string;
+  tone: TerminalTone;
+}
+
 export interface TerminalLine {
   kind:
     | 'text'
@@ -80,6 +88,7 @@ export interface TerminalLine {
     | 'link'
     | 'fedora';
   text: string;
+  segments?: TerminalSegment[];
   href?: string;
   external?: boolean;
 }
@@ -87,6 +96,7 @@ export interface TerminalLine {
 export interface TerminalResult {
   lines: TerminalLine[];
   exitCode: 0 | 1;
+  cwd?: string;
   clear?: boolean;
   close?: boolean;
   navigate?: string;
@@ -95,10 +105,31 @@ export interface TerminalResult {
   companion?: string;
 }
 
+interface VfsEntry {
+  name: string;
+  type: 'dir' | 'file';
+  size: string;
+  perms: string;
+  modified: string;
+  href?: string;
+  external?: boolean;
+  note?: string;
+}
+
+const ROOT_CWD = '~/vernier';
+
 const BASE_COMMANDS = [
   'help',
   'fastfetch',
   'neofetch',
+  'cd',
+  'ls',
+  'eza',
+  'll',
+  'la',
+  'pwd',
+  'cat',
+  'open',
   'kinfo',
   'plasmashell',
   'kscreen-doctor',
@@ -106,9 +137,6 @@ const BASE_COMMANDS = [
   'systemctl',
   'whoami',
   'projects',
-  'ls',
-  'open',
-  'cat',
   'awards',
   'skills',
   'watch',
@@ -119,7 +147,6 @@ const BASE_COMMANDS = [
   'pulse',
   'companion',
   'uname',
-  'pwd',
   'date',
   'echo',
   'clear',
@@ -145,9 +172,524 @@ const ROUTE_MAP: Record<string, string> = {
   portal: '/links',
 };
 
+const ROOT_DIRS = [
+  'projects',
+  'journey',
+  'skills',
+  'watch',
+  'resume',
+  'links',
+] as const;
+
+function normalizeCwd(rawCwd?: string): string {
+  if (!rawCwd || rawCwd === '~' || rawCwd === '/' || rawCwd === ROOT_CWD) {
+    return ROOT_CWD;
+  }
+  const clean = rawCwd.replace(/\/+$/, '');
+  return clean.startsWith(ROOT_CWD) ? clean : ROOT_CWD;
+}
+
+function getRelativeSegments(cwd: string): string[] {
+  const norm = normalizeCwd(cwd);
+  if (norm === ROOT_CWD) return [];
+  return norm
+    .slice(ROOT_CWD.length + 1)
+    .split('/')
+    .filter(Boolean);
+}
+
+function isValidDir(segs: string[], snapshot: TerminalSnapshot): boolean {
+  if (segs.length === 0) return true;
+  if (segs.length === 1) {
+    return (ROOT_DIRS as readonly string[]).includes(segs[0]);
+  }
+  if (segs.length === 2 && segs[0] === 'projects') {
+    return snapshot.projects.some((p) => p.id === segs[1]);
+  }
+  return false;
+}
+
+export function resolveVirtualPath(
+  cwd: string,
+  target: string,
+  snapshot: TerminalSnapshot
+):
+  { ok: true; cwd: string; segments: string[] } | { ok: false; error: string } {
+  const trimmed = target.trim();
+  if (
+    !trimmed ||
+    trimmed === '~' ||
+    trimmed === '~/vernier' ||
+    trimmed === '/'
+  ) {
+    return { ok: true, cwd: ROOT_CWD, segments: [] };
+  }
+
+  const base =
+    trimmed.startsWith('~/vernier/') || trimmed.startsWith('/')
+      ? []
+      : getRelativeSegments(cwd);
+
+  const stripped = trimmed
+    .replace(/^~\/vernier\/?/, '')
+    .replace(/^~\/?/, '')
+    .replace(/^\//, '');
+
+  const parts = stripped.split('/').filter(Boolean);
+  const stack = [...base];
+
+  for (const part of parts) {
+    if (part === '.') continue;
+    if (part === '..') {
+      if (stack.length > 0) stack.pop();
+      continue;
+    }
+    stack.push(part.toLowerCase());
+  }
+
+  if (!isValidDir(stack, snapshot)) {
+    return {
+      ok: false,
+      error: `cd: no such directory: ${trimmed}`,
+    };
+  }
+
+  return {
+    ok: true,
+    cwd: stack.length === 0 ? ROOT_CWD : `${ROOT_CWD}/${stack.join('/')}`,
+    segments: stack,
+  };
+}
+
+function getDirectoryEntries(
+  segs: string[],
+  snapshot: TerminalSnapshot
+): VfsEntry[] {
+  if (segs.length === 0) {
+    return [
+      {
+        name: 'projects',
+        type: 'dir',
+        size: `${snapshot.projects.length} items`,
+        perms: 'drwxr-xr-x',
+        modified: 'Dec 23 15:20',
+        href: '/projects',
+        note: '10 shipped builds',
+      },
+      {
+        name: 'journey',
+        type: 'dir',
+        size: '7 items',
+        perms: 'drwxr-xr-x',
+        modified: 'Dec 22 18:40',
+        href: '/journey',
+        note: 'timeline & awards',
+      },
+      {
+        name: 'skills',
+        type: 'dir',
+        size: '36 items',
+        perms: 'drwxr-xr-x',
+        modified: 'Dec 22 14:15',
+        href: '/skills',
+        note: 'interactive patchbay',
+      },
+      {
+        name: 'watch',
+        type: 'dir',
+        size: `${snapshot.cinema.total} items`,
+        perms: 'drwxr-xr-x',
+        modified: 'Dec 23 11:05',
+        href: '/watch',
+        note: 'screening room archive',
+      },
+      {
+        name: 'resume',
+        type: 'dir',
+        size: '2 items',
+        perms: 'drwxr-xr-x',
+        modified: 'Dec 23 12:30',
+        href: '/resume',
+        note: 'monograph & PDF',
+      },
+      {
+        name: 'links',
+        type: 'dir',
+        size: `${snapshot.profiles.length} items`,
+        perms: 'drwxr-xr-x',
+        modified: 'Dec 22 19:00',
+        href: '/links',
+        note: 'verified identity portal',
+      },
+      {
+        name: 'README.md',
+        type: 'file',
+        size: '1.8K',
+        perms: '.rw-r--r--',
+        modified: 'Dec 23 15:24',
+        note: 'brand & identity overview',
+      },
+      {
+        name: 'akshay.omp.json',
+        type: 'file',
+        size: '2.4K',
+        perms: '.rw-r--r--',
+        modified: 'Dec 20 09:12',
+        note: 'oh-my-posh prompt config',
+      },
+      {
+        name: 'Portfolio.pdf',
+        type: 'file',
+        size: '259K',
+        perms: '.rw-r--r--',
+        modified: 'Dec 23 12:30',
+        href: '/Portfolio.pdf',
+        external: true,
+        note: '1-page A4 resume',
+      },
+    ];
+  }
+
+  if (segs.length === 1 && segs[0] === 'projects') {
+    return snapshot.projects.map((p) => ({
+      name: p.id,
+      type: 'dir',
+      size: `${p.tags.length} tags`,
+      perms: 'drwxr-xr-x',
+      modified: 'Dec 23 14:00',
+      href: p.href,
+      note: p.tagline,
+    }));
+  }
+
+  if (segs.length === 2 && segs[0] === 'projects') {
+    const project = snapshot.projects.find((p) => p.id === segs[1]);
+    if (!project) return [];
+    const list: VfsEntry[] = [
+      {
+        name: 'README.md',
+        type: 'file',
+        size: '2.1K',
+        perms: '.rw-r--r--',
+        modified: 'Dec 23 14:00',
+        href: project.href,
+        note: project.tagline,
+      },
+      {
+        name: 'specs.toml',
+        type: 'file',
+        size: '640B',
+        perms: '.rw-r--r--',
+        modified: 'Dec 23 14:00',
+        note: project.tags.slice(0, 3).join(', '),
+      },
+    ];
+    if (project.website) {
+      list.push({
+        name: 'live.url',
+        type: 'file',
+        size: '92B',
+        perms: '.rwxr-xr-x',
+        modified: 'Dec 23 14:00',
+        href: project.website,
+        external: true,
+        note: project.website,
+      });
+    }
+    if (project.github) {
+      list.push({
+        name: 'repo.url',
+        type: 'file',
+        size: '96B',
+        perms: '.rwxr-xr-x',
+        modified: 'Dec 23 14:00',
+        href: project.github,
+        external: true,
+        note: project.github,
+      });
+    }
+    return list;
+  }
+
+  if (segs.length === 1 && segs[0] === 'journey') {
+    return [
+      {
+        name: 'awards.md',
+        type: 'file',
+        size: '1.9K',
+        perms: '.rw-r--r--',
+        modified: 'Dec 22 18:40',
+        href: '/journey',
+        note: `${snapshot.awards.length} verified records`,
+      },
+      {
+        name: 'timeline.log',
+        type: 'file',
+        size: '1.2K',
+        perms: '.rw-r--r--',
+        modified: 'Dec 22 18:40',
+        note: '2025 to 2026 milestones',
+      },
+    ];
+  }
+
+  if (segs.length === 1 && segs[0] === 'skills') {
+    return [
+      {
+        name: 'patchbay.toml',
+        type: 'file',
+        size: '3.4K',
+        perms: '.rw-r--r--',
+        modified: 'Dec 22 14:15',
+        href: '/skills',
+        note: `${snapshot.skillBanks.length} banks · 36 tools`,
+      },
+    ];
+  }
+
+  if (segs.length === 1 && segs[0] === 'watch') {
+    return [
+      {
+        name: 'standouts.log',
+        type: 'file',
+        size: '2.8K',
+        perms: '.rw-r--r--',
+        modified: 'Dec 23 11:05',
+        href: '/watch',
+        note: `${snapshot.cinema.featuredCount} favorite standouts`,
+      },
+      {
+        name: 'archive.json',
+        type: 'file',
+        size: '142K',
+        perms: '.rw-r--r--',
+        modified: 'Dec 23 11:05',
+        note: `${snapshot.cinema.total} watched titles`,
+      },
+    ];
+  }
+
+  if (segs.length === 1 && segs[0] === 'resume') {
+    return [
+      {
+        name: 'Portfolio.pdf',
+        type: 'file',
+        size: '259K',
+        perms: '.rw-r--r--',
+        modified: 'Dec 23 12:30',
+        href: '/Portfolio.pdf',
+        external: true,
+        note: 'A4 Swiss monograph PDF',
+      },
+      {
+        name: 'summary.txt',
+        type: 'file',
+        size: '980B',
+        perms: '.rw-r--r--',
+        modified: 'Dec 23 12:30',
+        href: '/resume',
+        note: 'interactive web resume',
+      },
+    ];
+  }
+
+  if (segs.length === 1 && segs[0] === 'links') {
+    return [
+      {
+        name: 'profiles.toml',
+        type: 'file',
+        size: '1.1K',
+        perms: '.rw-r--r--',
+        modified: 'Dec 22 19:00',
+        href: '/links',
+        note: `${snapshot.profiles.length} verified profiles`,
+      },
+    ];
+  }
+
+  return [];
+}
+
+function formatEzaLines(
+  entries: VfsEntry[],
+  longMode: boolean,
+  pathLabel: string
+): TerminalLine[] {
+  if (entries.length === 0) {
+    return [{ kind: 'muted', text: `${pathLabel}: empty directory` }];
+  }
+
+  if (!longMode) {
+    const out: TerminalLine[] = [];
+    for (let i = 0; i < entries.length; i += 3) {
+      const slice = entries.slice(i, i + 3);
+      const segments: TerminalSegment[] = [];
+      let raw = '';
+      for (const entry of slice) {
+        const icon = entry.type === 'dir' ? '▸ ' : '· ';
+        const label = entry.type === 'dir' ? `${entry.name}/` : entry.name;
+        const padded = label.padEnd(18);
+        const tone: TerminalTone =
+          entry.type === 'dir'
+            ? 'brass'
+            : entry.name.endsWith('.pdf') || entry.name.endsWith('.url')
+              ? 'vermilion'
+              : 'ivory';
+        segments.push({
+          text: icon,
+          tone: entry.type === 'dir' ? 'vermilion' : 'dim',
+        });
+        segments.push({ text: padded, tone });
+        raw += `${icon}${padded}`;
+      }
+      out.push({ kind: 'text', text: raw.trimEnd(), segments });
+    }
+    return out;
+  }
+
+  const lines: TerminalLine[] = [
+    {
+      kind: 'muted',
+      text: `Permissions  Size      Date Modified  Name`,
+      segments: [
+        {
+          text: 'Permissions  Size      Date Modified  Name',
+          tone: 'dim',
+        },
+      ],
+    },
+  ];
+
+  for (const entry of entries) {
+    const isDir = entry.type === 'dir';
+    const icon = isDir ? '▸ ' : '· ';
+    const displayName = isDir ? `${entry.name}/` : entry.name;
+    const sizePad = entry.size.padEnd(9);
+    const namePad = displayName.padEnd(18);
+    const noteText = entry.note ? `  # ${entry.note}` : '';
+    const segments: TerminalSegment[] = [
+      { text: `${entry.perms}  `, tone: 'dim' },
+      { text: `${sizePad} `, tone: 'muted' },
+      { text: `${entry.modified}   `, tone: 'dim' },
+      { text: icon, tone: isDir ? 'vermilion' : 'fedora' },
+      {
+        text: namePad,
+        tone: isDir
+          ? 'brass'
+          : entry.name.endsWith('.pdf') || entry.name.endsWith('.url')
+            ? 'vermilion'
+            : 'ivory',
+      },
+      ...(noteText ? [{ text: noteText, tone: 'dim' as const }] : []),
+    ];
+
+    lines.push({
+      kind: entry.href ? 'link' : 'text',
+      text: `${entry.perms}  ${sizePad} ${entry.modified}   ${icon}${namePad}${noteText}`.trimEnd(),
+      segments,
+      href: entry.href,
+      external: entry.external,
+    });
+  }
+
+  return lines;
+}
+
+function buildAkMonogramFetch(
+  snapshot: TerminalSnapshot,
+  compact: boolean
+): TerminalLine[] {
+  const art: Array<{ glyph: string; dot?: string }> = [
+    { glyph: '             ██             ' },
+    { glyph: '             ██             ' },
+    { glyph: '  ▄████▄     ██   ▄██       ' },
+    { glyph: ' ▀▀   ▀██    ██ ▄██▀        ' },
+    { glyph: '  ▄██████    █████▄         ' },
+    { glyph: ' ██▀  ▀██    ██  ▀██▄   ', dot: '▄▄ ' },
+    { glyph: ' ▀███████    ██    ▀██  ', dot: '██ ' },
+    { glyph: '                            ' },
+  ];
+
+  const meta: Array<{ key?: string; val: string; valTone?: TerminalTone }> =
+    compact
+      ? [
+          { val: 'akshay@fedora', valTone: 'vermilion' },
+          { val: '──────────────────────', valTone: 'dim' },
+          { key: 'OS', val: 'Fedora Linux 43 (KDE Plasma)' },
+          { key: 'DE', val: 'Plasma 6.3 · kwin_wayland' },
+          { key: 'Shell', val: 'zsh + oh-my-posh' },
+          { key: 'Terminal', val: 'foot 1.28.0 · JetBrains Mono' },
+          { key: 'Focus', val: snapshot.role, valTone: 'brass' },
+          {
+            key: 'Builds',
+            val: `${snapshot.projects.length} shipped · Lyra · Mitra · Blab`,
+          },
+        ]
+      : [
+          { val: 'akshay@fedora · vernier', valTone: 'vermilion' },
+          { val: '─────────────────────────────', valTone: 'dim' },
+          { key: 'OS', val: 'Fedora Linux 43 (KDE Plasma Desktop) x86_64' },
+          { key: 'DE', val: 'KDE Plasma 6.3 (KWin Wayland)' },
+          { key: 'Shell', val: 'zsh + oh-my-posh (akshay.omp.json)' },
+          { key: 'Term', val: 'foot 1.28.0 (JetBrains Mono)' },
+          {
+            key: 'Builds',
+            val: `${snapshot.projects.length} shipped · Lyra · Mitra · Blab · Rustle`,
+            valTone: 'brass',
+          },
+          {
+            key: 'Stats',
+            val: `${snapshot.github.total.toLocaleString()}+ GH contribs · ${snapshot.cinema.total} titles logged`,
+          },
+        ];
+
+  const lines: TerminalLine[] = art.map((row, idx) => {
+    const info = meta[idx];
+    const segments: TerminalSegment[] = [
+      { text: row.glyph, tone: 'ivory' },
+      ...(row.dot ? [{ text: row.dot, tone: 'vermilion' as const }] : []),
+      { text: '  ', tone: 'dim' },
+    ];
+    let raw = `${row.glyph}${row.dot ?? ''}  `;
+    if (info) {
+      if (info.key) {
+        const k = `${info.key.padEnd(8)} `;
+        segments.push({ text: k, tone: 'brass' });
+        segments.push({ text: info.val, tone: info.valTone ?? 'ivory' });
+        raw += `${k}${info.val}`;
+      } else {
+        segments.push({ text: info.val, tone: info.valTone ?? 'ivory' });
+        raw += info.val;
+      }
+    }
+    return {
+      kind: idx === 0 ? 'ascii' : 'text',
+      text: raw,
+      segments,
+    };
+  });
+
+  // 5-chip Vernier brand palette swatch row
+  lines.push({
+    kind: 'text',
+    text: '                              ███ ███ ███ ███ ███',
+    segments: [
+      { text: '                              ', tone: 'dim' },
+      { text: '███ ', tone: 'vermilion' },
+      { text: '███ ', tone: 'brass' },
+      { text: '███ ', tone: 'pine' },
+      { text: '███ ', tone: 'fedora' },
+      { text: '███', tone: 'ivory' },
+    ],
+  });
+
+  return lines;
+}
+
 export function getTerminalCompletions(
   rawInput: string,
-  snapshot: TerminalSnapshot
+  snapshot: TerminalSnapshot,
+  cwd: string = ROOT_CWD
 ): string[] {
   const trimmed = rawInput.trimStart();
   if (!trimmed) return [...BASE_COMMANDS];
@@ -156,8 +698,8 @@ export function getTerminalCompletions(
   if (parts.length === 1 && !rawInput.endsWith(' ')) {
     const prefix = parts[0].toLowerCase();
     const projectSlugs = snapshot.projects.map((p) => p.id);
-    return [...BASE_COMMANDS, ...projectSlugs].filter((cmd) =>
-      cmd.startsWith(prefix)
+    return Array.from(new Set([...BASE_COMMANDS, ...projectSlugs])).filter(
+      (cmd) => cmd.startsWith(prefix)
     );
   }
 
@@ -165,15 +707,45 @@ export function getTerminalCompletions(
   const argPrefix = rawInput.endsWith(' ')
     ? ''
     : (parts[parts.length - 1] ?? '').toLowerCase();
+  const segs = getRelativeSegments(cwd);
+  const currentEntries = getDirectoryEntries(segs, snapshot);
+
+  if (head === 'cd') {
+    const dirs = currentEntries
+      .filter((e) => e.type === 'dir')
+      .map((e) => e.name);
+    const extras = segs.length > 0 ? ['..', '~'] : [];
+    const nestedProjects =
+      segs.length === 0 ? snapshot.projects.map((p) => `projects/${p.id}`) : [];
+    return Array.from(new Set([...dirs, ...extras, ...nestedProjects]))
+      .filter((c) => c.startsWith(argPrefix))
+      .map((c) => `cd ${c}`);
+  }
+
+  if (head === 'ls' || head === 'eza') {
+    const opts = [
+      '-la',
+      '-l',
+      ...currentEntries.filter((e) => e.type === 'dir').map((e) => e.name),
+    ];
+    return Array.from(new Set(opts))
+      .filter((c) => c.startsWith(argPrefix))
+      .map((c) => `${head} ${c}`);
+  }
 
   if (head === 'open' || head === 'cat') {
+    const localFiles = currentEntries
+      .filter((e) => e.type === 'file')
+      .map((e) => e.name);
     const candidates = [
+      ...localFiles,
+      ...(head === 'open' ? ['.'] : []),
       ...Object.keys(ROUTE_MAP).filter((k) => k !== '/'),
       ...snapshot.projects.map((p) => p.id),
       ...(head === 'cat' ? ['/etc/os-release'] : []),
     ];
     return Array.from(new Set(candidates))
-      .filter((c) => c.startsWith(argPrefix))
+      .filter((c) => c.toLowerCase().startsWith(argPrefix))
       .map((c) => `${head} ${c}`);
   }
 
@@ -219,13 +791,13 @@ export function getTerminalCompletions(
 
 /**
  * Returns a single zsh-autosuggestions style inline completion candidate
- * for the current raw input, prioritizing recent history before built-in
- * commands and common multi-token Fedora/KDE invocations.
+ * for the current raw input, aware of recent history and current cwd.
  */
 export function getInlineGhostSuggestion(
   rawInput: string,
   history: readonly string[],
-  snapshot: TerminalSnapshot
+  snapshot: TerminalSnapshot,
+  cwd: string = ROOT_CWD
 ): string {
   if (!rawInput || rawInput.startsWith(' ')) return '';
   const lower = rawInput.toLowerCase();
@@ -236,7 +808,16 @@ export function getInlineGhostSuggestion(
     }
   }
 
+  const segs = getRelativeSegments(cwd);
+  const contextualPhrases =
+    segs.length === 1 && segs[0] === 'projects'
+      ? ['cd lyra', 'cd blab', 'cd rustle', 'cd mitra', 'eza -la', 'cd ..']
+      : segs.length === 2 && segs[0] === 'projects'
+        ? ['cat README.md', 'cat specs.toml', 'open .', 'cd ..']
+        : ['cd projects', 'eza -la', 'ls -la', 'cat README.md'];
+
   const compoundSuggestions = [
+    ...contextualPhrases,
     'fastfetch',
     'neofetch',
     'kinfo',
@@ -263,12 +844,15 @@ export function getInlineGhostSuggestion(
   ];
 
   for (const phrase of compoundSuggestions) {
-    if (phrase.startsWith(lower) && phrase.length > rawInput.length) {
+    if (
+      phrase.toLowerCase().startsWith(lower) &&
+      phrase.length > rawInput.length
+    ) {
       return phrase;
     }
   }
 
-  const completions = getTerminalCompletions(rawInput, snapshot);
+  const completions = getTerminalCompletions(rawInput, snapshot, cwd);
   const first = completions.find(
     (c) => c.toLowerCase().startsWith(lower) && c.length > rawInput.length
   );
@@ -328,18 +912,22 @@ function formatProjectDossier(project: TerminalProjectItem): TerminalLine[] {
 
 export function executeTerminalCommand(
   rawInput: string,
-  snapshot: TerminalSnapshot
+  snapshot: TerminalSnapshot,
+  cwd: string = ROOT_CWD
 ): TerminalResult {
+  const currentCwd = normalizeCwd(cwd);
+  const currentSegs = getRelativeSegments(currentCwd);
   const input = rawInput.trim();
-  if (!input) return { lines: [], exitCode: 0 };
+  if (!input) return { lines: [], exitCode: 0, cwd: currentCwd };
 
   const tokens = input.split(/\s+/);
   const cmd = tokens[0].toLowerCase();
-  const argStr = tokens.slice(1).join(' ').trim();
+  const argTokens = tokens.slice(1);
+  const argStr = argTokens.join(' ').trim();
   const argLower = argStr.toLowerCase();
 
   if (cmd === 'clear' || cmd === 'cls') {
-    return { lines: [], exitCode: 0, clear: true };
+    return { lines: [], exitCode: 0, clear: true, cwd: currentCwd };
   }
 
   if (cmd === 'exit' || cmd === 'quit' || cmd === 'close') {
@@ -347,74 +935,48 @@ export function executeTerminalCommand(
       lines: [{ kind: 'muted', text: 'logout' }],
       exitCode: 0,
       close: true,
+      cwd: currentCwd,
     };
   }
 
   if (cmd === 'help' || cmd === '?') {
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
-        { kind: 'accent', text: 'PORTFOLIO & NAVIGATION' },
+        { kind: 'accent', text: 'NAVIGATION & FILESYSTEM (EZA + CD)' },
         {
           kind: 'text',
-          text: '  whoami                 Profile, role, and location',
+          text: '  cd <dir>               Explore ~/vernier, projects/, projects/lyra, .., ~',
         },
         {
           kind: 'text',
-          text: '  ls | projects          List all 10 shipped builds',
+          text: '  ls | eza | ll | la     List current directory with eza-style columns',
         },
         {
           kind: 'text',
-          text: '  lyra | blab | rustle   Inspect any build (`cat <slug>`)',
+          text: '  cat <file | slug>      Read README.md, specs.toml, akshay.omp.json, or any build',
         },
         {
           kind: 'text',
-          text: '  open <target>          Jump to route (projects, journey, skills, watch, resume, links)',
+          text: '  open <target | .>      Jump directly to a page or current folder route',
         },
         {
           kind: 'text',
-          text: '  awards                 Verified hackathon & startup recognition',
+          text: '  pwd | whoami           Current working path & profile overview',
+        },
+        { kind: 'accent', text: 'PORTFOLIO & SYSTEM' },
+        {
+          kind: 'text',
+          text: '  fastfetch | neofetch   Custom ak. monogram fetch summary',
         },
         {
           kind: 'text',
-          text: '  skills [tool]          Browse stack banks or trace a tool',
+          text: '  projects | awards | skills | watch | github | links',
         },
         {
           kind: 'text',
-          text: '  watch [query]          Cinema log stats or quick search',
-        },
-        {
-          kind: 'text',
-          text: '  github | links         Activity summary & verified profiles',
-        },
-        { kind: 'accent', text: 'FEDORA & KDE PLASMA' },
-        {
-          kind: 'text',
-          text: '  fastfetch | neofetch   System summary (both supported)',
-        },
-        {
-          kind: 'text',
-          text: '  kinfo                  KDE Plasma & Wayland version details',
-        },
-        {
-          kind: 'text',
-          text: '  plasmashell --version  Plasma shell build version',
-        },
-        {
-          kind: 'text',
-          text: '  kscreen-doctor -o      Active Wayland display outputs',
-        },
-        {
-          kind: 'text',
-          text: '  dnf repolist           Enabled Fedora & Copr repositories',
-        },
-        {
-          kind: 'text',
-          text: '  systemctl --user status blab   Blab Wayland dictation daemon',
-        },
-        {
-          kind: 'text',
-          text: '  cat /etc/os-release    Fedora OS release descriptor',
+          text: '  kinfo · plasmashell · kscreen-doctor -o · dnf repolist · systemctl --user status blab',
         },
         {
           kind: 'text',
@@ -427,90 +989,96 @@ export function executeTerminalCommand(
   if (cmd === 'fastfetch') {
     return {
       exitCode: 0,
-      lines: [
-        { kind: 'fedora', text: "             .'cccc:." },
-        {
-          kind: 'fedora',
-          text: '         .,cccccccccccc:..      akshay@fedora',
-        },
-        {
-          kind: 'fedora',
-          text: '       .:cccccccccccccccc:.     -------------',
-        },
-        {
-          kind: 'text',
-          text: '      :ccccccc:..  ..:cccccc:   OS: Fedora Linux 43 (KDE Plasma Desktop Edition) x86_64',
-        },
-        {
-          kind: 'text',
-          text: '     :cccccc:.  .:::. .:ccccc:  Kernel: Linux 6.13-fc43.x86_64',
-        },
-        {
-          kind: 'text',
-          text: '    :cccccc:  .:cccc:  :ccccc:  DE: KDE Plasma 6.3 (KWin Wayland)',
-        },
-        {
-          kind: 'text',
-          text: '    :cccc:..  :ccccc:..:ccccc:  Shell: zsh + oh-my-posh (akshay.omp.json)',
-        },
-        {
-          kind: 'text',
-          text: '    :ccc:    .:ccccccccccccc:   Terminal: foot 1.28.0 (JetBrainsMono Nerd Font)',
-        },
-        {
-          kind: 'text',
-          text: `    :ccc:   .:ccccccccccccc:    Builds: ${snapshot.projects.length} shipped · Lyra · Mitra · Blab · Rustle`,
-        },
-        {
-          kind: 'text',
-          text: `     :cc:..:cccccccccccccc:     Cinema: ${snapshot.cinema.total} titles logged · ${snapshot.github.total.toLocaleString()}+ GH contributions`,
-        },
-      ],
+      cwd: currentCwd,
+      lines: buildAkMonogramFetch(snapshot, false),
     };
   }
 
   if (cmd === 'neofetch') {
     return {
       exitCode: 0,
-      lines: [
-        { kind: 'fedora', text: '        _____' },
-        { kind: 'fedora', text: '       /   __)\\        akshay@fedora' },
-        { kind: 'fedora', text: '       |  /  \\ \\       -------------' },
-        {
-          kind: 'text',
-          text: '    ___|  |__/ /       OS: Fedora Linux x86_64',
-        },
-        {
-          kind: 'text',
-          text: '   / (_    _)_/        DE: Plasma 6.3 (Wayland)',
-        },
-        {
-          kind: 'text',
-          text: '  / /  |  |            WM: kwin_wayland',
-        },
-        {
-          kind: 'text',
-          text: '  \\ \\__/  |            Shell: zsh',
-        },
-        {
-          kind: 'text',
-          text: '   \\(_____/            Terminal: foot 1.28.0',
-        },
-        {
-          kind: 'text',
-          text: '                       Font: JetBrains Mono',
-        },
-        {
-          kind: 'text',
-          text: `                       Focus: ${snapshot.role}`,
-        },
-      ],
+      cwd: currentCwd,
+      lines: buildAkMonogramFetch(snapshot, true),
     };
+  }
+
+  if (cmd === 'cd') {
+    const resolved = resolveVirtualPath(currentCwd, argStr, snapshot);
+    if (!resolved.ok) {
+      return {
+        exitCode: 1,
+        cwd: currentCwd,
+        lines: [{ kind: 'error', text: resolved.error }],
+      };
+    }
+    return {
+      exitCode: 0,
+      cwd: resolved.cwd,
+      lines: [],
+    };
+  }
+
+  if (cmd === 'pwd') {
+    const fullPath =
+      currentSegs.length === 0
+        ? '/home/akshay/vernier'
+        : `/home/akshay/vernier/${currentSegs.join('/')}`;
+    return {
+      exitCode: 0,
+      cwd: currentCwd,
+      lines: [{ kind: 'text', text: fullPath }],
+    };
+  }
+
+  if (cmd === 'ls' || cmd === 'eza' || cmd === 'll' || cmd === 'la') {
+    const flags = argTokens.filter((t) => t.startsWith('-'));
+    const pathArg = argTokens.find((t) => !t.startsWith('-')) ?? '';
+    const longMode =
+      cmd === 'll' ||
+      cmd === 'la' ||
+      flags.some((f) => f.includes('l') || f === '--long');
+
+    const target = pathArg
+      ? resolveVirtualPath(currentCwd, pathArg, snapshot)
+      : { ok: true as const, cwd: currentCwd, segments: currentSegs };
+
+    if (!target.ok) {
+      return {
+        exitCode: 1,
+        cwd: currentCwd,
+        lines: [{ kind: 'error', text: `${cmd}: cannot access '${pathArg}'` }],
+      };
+    }
+
+    const entries = getDirectoryEntries(target.segments, snapshot);
+    return {
+      exitCode: 0,
+      cwd: currentCwd,
+      lines: formatEzaLines(entries, longMode, target.cwd),
+    };
+  }
+
+  if (cmd === 'projects' || cmd === 'builds') {
+    const lines: TerminalLine[] = [
+      {
+        kind: 'accent',
+        text: `total ${snapshot.projects.length} shipped builds`,
+      },
+    ];
+    for (const [idx, project] of snapshot.projects.entries()) {
+      lines.push({
+        kind: 'link',
+        text: `  ${String(idx + 1).padStart(2, '0')}  ${project.id.padEnd(14)} ${project.name.padEnd(14)} [${project.discipline}]  ${project.tagline}`,
+        href: project.href,
+      });
+    }
+    return { lines, exitCode: 0, cwd: currentCwd };
   }
 
   if (cmd === 'kinfo') {
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         { kind: 'text', text: 'Operating System: Fedora Linux 43' },
         { kind: 'text', text: 'KDE Plasma Version: 6.3.4' },
@@ -528,6 +1096,7 @@ export function executeTerminalCommand(
   if (cmd === 'plasmashell') {
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [{ kind: 'text', text: 'plasmashell 6.3.4' }],
     };
   }
@@ -535,6 +1104,7 @@ export function executeTerminalCommand(
   if (cmd === 'kscreen-doctor') {
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         { kind: 'accent', text: 'Output: 1 eDP-1' },
         { kind: 'success', text: '  enabled  connected  priority 1' },
@@ -548,6 +1118,7 @@ export function executeTerminalCommand(
     if (argLower.startsWith('list')) {
       return {
         exitCode: 0,
+        cwd: currentCwd,
         lines: [
           {
             kind: 'accent',
@@ -556,6 +1127,10 @@ export function executeTerminalCommand(
           {
             kind: 'text',
             text: '  blab.x86_64         0.3.0-1.fc43   @copr:akshayabraham:blab',
+          },
+          {
+            kind: 'text',
+            text: '  eza.x86_64          0.20.24-1.fc43 @fedora',
           },
           {
             kind: 'text',
@@ -579,6 +1154,7 @@ export function executeTerminalCommand(
     if (argLower.includes('blab')) {
       return {
         exitCode: 0,
+        cwd: currentCwd,
         lines: [
           { kind: 'accent', text: 'Name         : blab' },
           { kind: 'text', text: 'Version      : 0.3.0' },
@@ -601,6 +1177,7 @@ export function executeTerminalCommand(
     }
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         {
           kind: 'accent',
@@ -626,6 +1203,7 @@ export function executeTerminalCommand(
     if (argLower.includes('blab') || argLower.includes('status')) {
       return {
         exitCode: 0,
+        cwd: currentCwd,
         lines: [
           {
             kind: 'success',
@@ -652,6 +1230,7 @@ export function executeTerminalCommand(
     }
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         {
           kind: 'muted',
@@ -664,6 +1243,7 @@ export function executeTerminalCommand(
   if (cmd === 'whoami') {
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         {
           kind: 'accent',
@@ -680,34 +1260,22 @@ export function executeTerminalCommand(
     };
   }
 
-  if (cmd === 'ls' || cmd === 'projects' || cmd === 'builds') {
-    const lines: TerminalLine[] = [
-      {
-        kind: 'accent',
-        text: `total ${snapshot.projects.length} shipped builds`,
-      },
-    ];
-    for (const [idx, project] of snapshot.projects.entries()) {
-      lines.push({
-        kind: 'link',
-        text: `  ${String(idx + 1).padStart(2, '0')}  ${project.id.padEnd(14)} ${project.name.padEnd(14)} [${project.discipline}]  ${project.tagline}`,
-        href: project.href,
-      });
-    }
-    return { lines, exitCode: 0 };
-  }
-
   const directProject = snapshot.projects.find(
     (p) => p.id === cmd || p.name.toLowerCase() === cmd
   );
   if (directProject) {
-    return { lines: formatProjectDossier(directProject), exitCode: 0 };
+    return {
+      lines: formatProjectDossier(directProject),
+      exitCode: 0,
+      cwd: currentCwd,
+    };
   }
 
   if (cmd === 'cat' || cmd === 'inspect') {
     if (argLower === '/etc/os-release') {
       return {
         exitCode: 0,
+        cwd: currentCwd,
         lines: [
           { kind: 'text', text: 'NAME="Fedora Linux"' },
           { kind: 'text', text: 'VERSION="43 (KDE Plasma Desktop Edition)"' },
@@ -717,17 +1285,77 @@ export function executeTerminalCommand(
         ],
       };
     }
-    if (!argLower) {
+
+    if (argLower === 'akshay.omp.json') {
       return {
-        exitCode: 1,
+        exitCode: 0,
+        cwd: currentCwd,
         lines: [
+          { kind: 'accent', text: '// akshay.omp.json (Vernier Edition)' },
           {
-            kind: 'error',
-            text: 'usage: cat <project-slug | /etc/os-release>',
+            kind: 'text',
+            text: 'segments: [os(fedora), path, git, node, executiontime, status]',
+          },
+          {
+            kind: 'muted',
+            text: 'palette: carbon #141210 · vermilion #E63B1E · brass #E6B143 · fedora #3C6EB4',
           },
         ],
       };
     }
+
+    if (argLower === 'readme.md' || argLower === 'specs.toml') {
+      if (currentSegs.length === 2 && currentSegs[0] === 'projects') {
+        const proj = snapshot.projects.find((p) => p.id === currentSegs[1]);
+        if (proj) {
+          return {
+            lines: formatProjectDossier(proj),
+            exitCode: 0,
+            cwd: currentCwd,
+          };
+        }
+      }
+      if (currentSegs.length === 0) {
+        return {
+          exitCode: 0,
+          cwd: currentCwd,
+          lines: [
+            { kind: 'accent', text: `# ${snapshot.name} // Vernier` },
+            { kind: 'text', text: snapshot.summary },
+            {
+              kind: 'muted',
+              text: 'Explore with `cd projects`, `eza -la`, `fastfetch`, or `open watch`.',
+            },
+          ],
+        };
+      }
+    }
+
+    if (argLower === 'awards.md' && currentSegs[0] === 'journey') {
+      return executeTerminalCommand('awards', snapshot, currentCwd);
+    }
+
+    if (argLower === 'profiles.toml' && currentSegs[0] === 'links') {
+      return executeTerminalCommand('links', snapshot, currentCwd);
+    }
+
+    if (argLower === 'standouts.log' && currentSegs[0] === 'watch') {
+      return executeTerminalCommand('watch standout', snapshot, currentCwd);
+    }
+
+    if (!argLower) {
+      return {
+        exitCode: 1,
+        cwd: currentCwd,
+        lines: [
+          {
+            kind: 'error',
+            text: 'usage: cat <README.md | project-slug | /etc/os-release>',
+          },
+        ],
+      };
+    }
+
     const found = snapshot.projects.find(
       (p) =>
         p.id === argLower ||
@@ -737,33 +1365,49 @@ export function executeTerminalCommand(
     if (!found) {
       return {
         exitCode: 1,
+        cwd: currentCwd,
         lines: [
           {
             kind: 'error',
-            text: `cat: ${argStr}: No such project dossier`,
+            text: `cat: ${argStr}: No such file or project dossier`,
           },
         ],
       };
     }
-    return { lines: formatProjectDossier(found), exitCode: 0 };
+    return { lines: formatProjectDossier(found), exitCode: 0, cwd: currentCwd };
   }
 
-  if (cmd === 'open' || cmd === 'cd' || cmd === 'goto') {
+  if (cmd === 'open' || cmd === 'goto') {
     if (!argLower) {
       return {
         exitCode: 1,
+        cwd: currentCwd,
         lines: [
           {
             kind: 'error',
-            text: 'usage: open <home | projects | journey | skills | watch | resume | links | project-slug>',
+            text: 'usage: open <. | home | projects | journey | skills | watch | resume | links | project-slug>',
           },
         ],
       };
     }
+
+    if (argLower === '.') {
+      const targetHref =
+        currentSegs.length === 0 ? '/' : `/${currentSegs.join('/')}`;
+      return {
+        exitCode: 0,
+        cwd: currentCwd,
+        lines: [{ kind: 'success', text: `opening ${targetHref}` }],
+        navigate: targetHref,
+        close: true,
+      };
+    }
+
     const route = ROUTE_MAP[argLower];
     if (route) {
       return {
         exitCode: 0,
+        cwd: currentCwd,
         lines: [{ kind: 'success', text: `opening ${route}` }],
         navigate: route,
         close: true,
@@ -775,6 +1419,7 @@ export function executeTerminalCommand(
     if (proj) {
       return {
         exitCode: 0,
+        cwd: currentCwd,
         lines: [{ kind: 'success', text: `opening ${proj.href}` }],
         navigate: proj.href,
         close: true,
@@ -782,6 +1427,7 @@ export function executeTerminalCommand(
     }
     return {
       exitCode: 1,
+      cwd: currentCwd,
       lines: [
         {
           kind: 'error',
@@ -805,7 +1451,7 @@ export function executeTerminalCommand(
       });
     }
     lines.push({ kind: 'link', text: '-> open /journey', href: '/journey' });
-    return { lines, exitCode: 0 };
+    return { lines, exitCode: 0, cwd: currentCwd };
   }
 
   if (cmd === 'skills' || cmd === 'stack') {
@@ -818,6 +1464,7 @@ export function executeTerminalCommand(
       if (matches.length === 0) {
         return {
           exitCode: 1,
+          cwd: currentCwd,
           lines: [
             {
               kind: 'error',
@@ -828,6 +1475,7 @@ export function executeTerminalCommand(
       }
       return {
         exitCode: 0,
+        cwd: currentCwd,
         lines: [
           ...matches.map<TerminalLine>((m) => ({
             kind: 'text',
@@ -839,6 +1487,7 @@ export function executeTerminalCommand(
     }
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         ...snapshot.skillBanks.map<TerminalLine>((bank) => ({
           kind: 'text',
@@ -853,6 +1502,7 @@ export function executeTerminalCommand(
     if (!argLower) {
       return {
         exitCode: 0,
+        cwd: currentCwd,
         lines: [
           {
             kind: 'accent',
@@ -882,6 +1532,7 @@ export function executeTerminalCommand(
     if (matches.length === 0) {
       return {
         exitCode: 0,
+        cwd: currentCwd,
         lines: [
           {
             kind: 'muted',
@@ -894,6 +1545,7 @@ export function executeTerminalCommand(
 
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         ...matches.slice(0, 10).map<TerminalLine>((f) => ({
           kind: 'text',
@@ -907,6 +1559,7 @@ export function executeTerminalCommand(
   if (cmd === 'economist') {
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         { kind: 'accent', text: 'THE ECONOMIST (~3 YEARS, PREV. THE HINDU)' },
         {
@@ -925,6 +1578,7 @@ export function executeTerminalCommand(
   if (cmd === 'github' || cmd === 'gh') {
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         { kind: 'accent', text: `github.com/${snapshot.github.username}` },
         {
@@ -944,6 +1598,7 @@ export function executeTerminalCommand(
   if (cmd === 'links' || cmd === 'contact' || cmd === 'social') {
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         {
           kind: 'link',
@@ -972,6 +1627,7 @@ export function executeTerminalCommand(
       argLower === 'on' ? 'on' : argLower === 'off' ? 'off' : 'toggle';
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [{ kind: 'success', text: `foley audio -> ${mode}` }],
       sfx: mode,
     };
@@ -980,7 +1636,8 @@ export function executeTerminalCommand(
   if (cmd === 'pulse' || cmd === 'ping') {
     return {
       exitCode: 0,
-      lines: [{ kind: 'success', text: 'emitted magnetic compass shockwave' }],
+      cwd: currentCwd,
+      lines: [{ kind: 'success', text: 'emitted orbital field ripple' }],
       pulse: true,
     };
   }
@@ -990,6 +1647,7 @@ export function executeTerminalCommand(
     if (!['cat', 'wisp', 'fold', 'off'].includes(target)) {
       return {
         exitCode: 1,
+        cwd: currentCwd,
         lines: [
           { kind: 'error', text: 'usage: companion <cat | wisp | fold | off>' },
         ],
@@ -997,6 +1655,7 @@ export function executeTerminalCommand(
     }
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         {
           kind: 'success',
@@ -1013,6 +1672,7 @@ export function executeTerminalCommand(
   if (cmd === 'uname') {
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [
         {
           kind: 'text',
@@ -1022,26 +1682,25 @@ export function executeTerminalCommand(
     };
   }
 
-  if (cmd === 'pwd') {
-    return {
-      exitCode: 0,
-      lines: [{ kind: 'text', text: '/home/akshay/vernier' }],
-    };
-  }
-
   if (cmd === 'date') {
     return {
       exitCode: 0,
+      cwd: currentCwd,
       lines: [{ kind: 'text', text: new Date().toString() }],
     };
   }
 
   if (cmd === 'echo') {
-    return { exitCode: 0, lines: [{ kind: 'text', text: argStr }] };
+    return {
+      exitCode: 0,
+      cwd: currentCwd,
+      lines: [{ kind: 'text', text: argStr }],
+    };
   }
 
   return {
     exitCode: 1,
+    cwd: currentCwd,
     lines: [
       {
         kind: 'error',

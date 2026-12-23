@@ -507,6 +507,71 @@
   opacity: 0.72;
 }
 
+/* Tachyon Dots Oh My Posh Powerline Prompt Preview */
+.pspec-omp-bar {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pspec-omp-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 9px 0 12px;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 5px) 0,
+    100% 50%,
+    calc(100% - 5px) 100%,
+    0 100%,
+    5px 50%
+  );
+  margin-left: -4px;
+}
+
+.pspec-omp-seg.is-os {
+  margin-left: 0;
+  padding: 0 9px 0 8px;
+  background: #3c6eb4;
+  color: #ffffff;
+  border-radius: 9px 0 0 9px;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 5px) 0,
+    100% 50%,
+    calc(100% - 5px) 100%,
+    0 100%
+  );
+}
+
+.pspec-omp-seg.is-path {
+  background: #2b2723;
+  color: #f6f2e9;
+}
+
+.pspec-omp-seg.is-git {
+  background: var(--brass);
+  color: #161412;
+}
+
+.pspec-omp-seg.is-time {
+  background: #37322c;
+  color: #d6cec2;
+}
+
+.pspec-omp-seg.is-ok {
+  background: #f6f2e9;
+  color: #161412;
+  padding-right: 9px;
+  border-radius: 0 9px 9px 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 5px 50%);
+}
+
 /* ---------- INDIVIDUAL CASE STUDY (/projects/[slug]) ---------- */
 .case-shell {
   padding-top: calc(var(--header-height) + clamp(20px, 3.5vw, 42px));

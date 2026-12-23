@@ -19,6 +19,7 @@
   interface HistoryEntry {
     id: number;
     command?: string;
+    cwd?: string;
     exitCode?: 0 | 1;
     lines: TerminalLine[];
   }
@@ -26,6 +27,7 @@
   let isOpen = $state(false);
   let isExpanded = $state(false);
   let input = $state('');
+  let cwd = $state('~/vernier');
   let cmdHistory = $state<string[]>([]);
   let historyCursor = $state(-1);
   let lastExitCode = $state<0 | 1>(0);
@@ -38,7 +40,7 @@
       lines: [
         {
           kind: 'muted',
-          text: 'vernier shell · zsh · type `fastfetch`, `kinfo`, `lyra`, or `help` (Tab / → accepts inline hints)',
+          text: 'vernier shell · zsh · try `fastfetch`, `eza -la`, `cd projects`, or `help` (Tab / → accepts inline hints)',
         },
       ],
     },
@@ -48,7 +50,7 @@
   let scrollEl = $state<HTMLDivElement | null>(null);
 
   const inlineSuggestion = $derived(
-    getInlineGhostSuggestion(input, cmdHistory, snapshot)
+    getInlineGhostSuggestion(input, cmdHistory, snapshot, cwd)
   );
   const ghostSuffix = $derived(
     inlineSuggestion && inlineSuggestion.length > input.length
@@ -103,9 +105,13 @@
     );
     historyCursor = -1;
 
-    const result = executeTerminalCommand(trimmed, snapshot);
+    const prevCwd = cwd;
+    const result = executeTerminalCommand(trimmed, snapshot, cwd);
     lastExitCode = result.exitCode;
     lastDurationMs = Math.max(2, Math.round(performance.now() - startMs) + 7);
+    if (result.cwd) {
+      cwd = result.cwd;
+    }
 
     if (result.clear) {
       entries = [];
@@ -115,6 +121,7 @@
         {
           id: seq++,
           command: trimmed,
+          cwd: prevCwd,
           exitCode: result.exitCode,
           lines: result.lines,
         },
@@ -212,7 +219,7 @@
     } else if (e.key === 'Tab') {
       e.preventDefault();
       if (acceptInlineGhost()) return;
-      const matches = getTerminalCompletions(input, snapshot);
+      const matches = getTerminalCompletions(input, snapshot, cwd);
       if (matches.length === 1) {
         input = matches[0];
         getFoley().tick();
@@ -318,7 +325,7 @@
         </span>
       </div>
 
-      <span class="kde-title-text">zsh · akshay@fedora: ~/vernier</span>
+      <span class="kde-title-text">zsh · akshay@fedora: {cwd}</span>
 
       <!-- Minimal KDE Plasma Breeze Window Controls -->
       <div class="kde-win-controls">
@@ -411,6 +418,9 @@
             >
               ❯
             </span>
+            {#if entry.cwd && entry.cwd !== '~/vernier'}
+              <span class="foot-cmd-cwd">{entry.cwd}</span>
+            {/if}
             <span class="foot-cmd-text">{entry.command}</span>
           </div>
         {/if}
@@ -424,14 +434,36 @@
                   target={line.external ? '_blank' : undefined}
                   rel={line.external ? 'noopener noreferrer' : undefined}
                   class="foot-line is-link"
+                  class:is-rich={Boolean(line.segments)}
                   onclick={() => {
                     if (!line.external) closeWindow();
                   }}
                 >
-                  {line.text}
+                  {#if line.segments}
+                    {#each line.segments as seg, sIdx (`${idx}-${sIdx}`)}<span
+                        class={`term-seg is-${seg.tone}`}
+                      >
+                        {seg.text}
+                      </span>{/each}
+                  {:else}
+                    {line.text}
+                  {/if}
                 </a>
               {:else}
-                <p class={`foot-line is-${line.kind}`}>{line.text}</p>
+                <p
+                  class={`foot-line is-${line.kind}`}
+                  class:is-rich={Boolean(line.segments)}
+                >
+                  {#if line.segments}
+                    {#each line.segments as seg, sIdx (`${idx}-${sIdx}`)}<span
+                        class={`term-seg is-${seg.tone}`}
+                      >
+                        {seg.text}
+                      </span>{/each}
+                  {:else}
+                    {line.text}
+                  {/if}
+                </p>
               {/if}
             {/each}
           </div>
@@ -446,7 +478,7 @@
               <path d={fedoraIconPath} />
             </svg>
           </span>
-          <span class="omp-seg is-path">~/vernier</span>
+          <span class="omp-seg is-path">{cwd}</span>
           <span class="omp-seg is-git">⎇ main</span>
           <span class="omp-seg is-node">⬢ 24 LTS</span>
           <span class="omp-seg is-time">{lastDurationMs}ms</span>
@@ -480,7 +512,7 @@
               class="foot-input"
               bind:value={input}
               onkeydown={handleKeydown}
-              placeholder="fastfetch · kinfo · lyra · projects · help"
+              placeholder="fastfetch · eza -la · cd projects · kinfo · help"
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
