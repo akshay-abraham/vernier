@@ -482,7 +482,8 @@ export function bootVernierChrome(): void {
     const el = target?.closest('[data-foley]');
     if (el) {
       const kind = el.getAttribute('data-foley');
-      if (kind === 'detent') foley.detent();
+      if (kind === 'film') foley.filmAdvance(false);
+      else if (kind === 'detent') foley.detent();
       else if (kind === 'tick') foley.tick();
       else if (kind === 'confirm') foley.confirm();
       return;

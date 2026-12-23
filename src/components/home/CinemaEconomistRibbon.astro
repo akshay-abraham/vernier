@@ -46,7 +46,11 @@ const reelFilms = FEATURED_FILMS;
         class="filmstrip-viewport"
         aria-label="Moving film reel of standout favorite movies and series"
       >
-        <div class="filmstrip-track" data-film-reel>
+        <div
+          class="filmstrip-track"
+          data-film-reel
+          style={`--reel-period: ${reelFilms.length * 2.4}s`}
+        >
           {[0, 1].map((dup) => (
             <div
               class="filmstrip-strip"
@@ -61,7 +65,7 @@ const reelFilms = FEATURED_FILMS;
                     class="film-cell"
                     data-film-slug={film.slug}
                     tabindex={dup === 1 ? -1 : 0}
-                    data-foley="tick"
+                    data-foley="film"
                     title={`${film.title} (${film.year})`}
                   >
                     <span class="film-perf-strip top" aria-hidden="true">

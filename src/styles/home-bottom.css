@@ -698,7 +698,7 @@
 .filmstrip-track {
   display: flex;
   width: max-content;
-  animation: vernier-reel 62s linear infinite;
+  animation: vernier-reel var(--reel-period, 62s) linear infinite;
   will-change: transform;
 }
 
@@ -711,6 +711,10 @@
   .filmstrip-viewport:hover .filmstrip-track {
     animation-play-state: paused;
   }
+}
+
+.filmstrip-viewport:focus-within .filmstrip-track {
+  animation-play-state: paused;
 }
 
 @keyframes vernier-reel {

@@ -471,6 +471,55 @@ export function bootHomeCover(): void {
     }
   }
 
+  // The right sprocket clicks when a new poster crosses the gate. Observe
+  // geometry rather than running a second animation or a drifting interval.
+  const gate = reelTrack?.parentElement;
+  if (gate && reelTrack && !gate.dataset.gateBound) {
+    gate.dataset.gateBound = 'true';
+    let primed = false;
+    const perforations = new IntersectionObserver(
+      (entries) => {
+        if (
+          primed &&
+          entries.some(
+            (entry) =>
+              entry.intersectionRatio >= 0.5 &&
+              entry.boundingClientRect.left > (entry.rootBounds?.left ?? 0) + 1
+          ) &&
+          reelTrack
+            .getAnimations()
+            .some((animation) => animation.playState === 'running')
+        ) {
+          foley.filmAdvance();
+        }
+        primed = true;
+      },
+      { root: gate, threshold: 0.5 }
+    );
+    const visibility = new IntersectionObserver(
+      ([entry]) => {
+        perforations.disconnect();
+        primed = false;
+        if (entry.intersectionRatio >= 0.6) {
+          reelTrack
+            .querySelectorAll('.film-cell')
+            .forEach((cell) => perforations.observe(cell));
+        }
+      },
+      { threshold: 0.6 }
+    );
+    visibility.observe(gate);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        visibility.disconnect();
+        perforations.disconnect();
+        delete gate.dataset.gateBound;
+      },
+      { once: true }
+    );
+  }
+
   // 8. Contact Portal Copy Email
   document
     .querySelectorAll<HTMLButtonElement>('[data-copy-email]')
