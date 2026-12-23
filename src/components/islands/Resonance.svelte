@@ -9,6 +9,7 @@
     nextNote,
     type Pet as Name,
   } from '@/lib/companion';
+  import SynthVolume from './SynthVolume.svelte';
   import Pet from './Pet.svelte';
 
   const keys = [
@@ -190,11 +191,15 @@
           <div class="meter" aria-hidden="true">
             {#each Array(length) as _, i}
               <i
+                style:--glow={i < count ? keys[pattern[i]].color : undefined}
                 style:background={i < count
                   ? keys[pattern[i]].color
                   : undefined}
               ></i>
             {/each}
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span>SEQ / 05</span><span>{slow ? 'SLOW' : 'STD'} · {level}%</span>
           </div>
           <output aria-live="polite">
             {#if phase === 'idle'}Ready to play
@@ -207,7 +212,11 @@
             {:else}Your turn · {count} / {length}{/if}
           </output>
         </div>
-        <div class="speaker" aria-hidden="true"></div>
+        <div class="speaker" aria-hidden="true">
+          {#each Array(8) as _}<div>
+              {#each Array(17) as _}<i></i>{/each}
+            </div>{/each}
+        </div>
       </div>
       <div class="pads">
         {#each keys as pad, i (pad.key)}
@@ -222,30 +231,21 @@
               phase === 'won'}
             onclick={() => hit(i)}
           >
-            <img
-              src={`/synth/${pad.label}.webp`}
-              width="220"
-              height="220"
-              alt=""
-              loading="lazy"
-            />
-            <kbd>{pad.key}</kbd><span>{pad.label}</span>
+            <span class="face">
+              <img
+                src={`/synth/${pad.label}.webp`}
+                width="220"
+                height="220"
+                alt=""
+                loading="lazy"
+              />
+              <kbd>{pad.key}</kbd><span>{pad.label}</span>
+            </span>
           </button>
         {/each}
       </div>
       <div class="controls">
-        <label class="volume" style:--turn={`${level * 2.7 - 135}deg`}>
-          <input
-            type="range"
-            aria-label="Synth volume"
-            min="0"
-            max="100"
-            step="5"
-            bind:value={level}
-          />
-          <span aria-hidden="true"></span>
-          <small>VOL</small>
-        </label>
+        <SynthVolume bind:level />
         <button class="start" aria-disabled={phase === 'demo'} onclick={start}>
           {phase === 'demo'
             ? 'Playing…'
@@ -264,7 +264,7 @@
             getFoley().detent();
           }}
         >
-          <i></i> Slow
+          <i aria-hidden="true"></i><span>Slow</span>
         </button>
       </div>
       <small class="tip">
@@ -398,9 +398,17 @@
   button[aria-disabled='true'] {
     cursor: default;
   }
+  section:focus,
   button:focus-visible {
-    outline: 3px solid var(--pine);
-    outline-offset: 5px;
+    outline: none;
+  }
+  button:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .friend:focus-visible,
+  .speed:focus-visible {
+    color: #9e240e;
   }
   .shelf,
   .friend,
@@ -497,146 +505,207 @@
     border-radius: 2px;
   }
   .speaker {
-    width: 30%;
-    height: 72px;
-    border-radius: 4px;
-    background:
-      radial-gradient(
-          circle at 50% 46%,
-          #161513 0 26%,
-          #423f38 29%,
-          #858177 36%,
-          transparent 42%
-        )
-        center / 9px 9px round,
-      radial-gradient(circle at 50% 61%, #fffdf3 0 36%, transparent 48%)
-        center / 9px 9px round,
-      linear-gradient(125deg, #d8d6cc, #cfcdc3);
+    width: 29%;
+    padding: 6px;
+    display: grid;
+    gap: 4px;
+    border-radius: 5px;
+    background: linear-gradient(125deg, #dad8ce, #c9c6bd);
     box-shadow:
-      inset 0 1px 2px #736e6255,
+      inset 0 1px 2px #332f2766,
       0 1px #fff;
   }
-  .volume {
-    position: relative;
+  .speaker div {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    font: 600 11px var(--font-mono);
-    letter-spacing: 0.08em;
+    justify-content: space-between;
+    gap: 1px;
   }
-  .volume input {
-    appearance: none;
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-    cursor: ew-resize;
-    z-index: 1;
-  }
-  .volume span {
-    width: 46px;
-    height: 46px;
+  .speaker i {
+    width: clamp(4px, 0.38vw, 6px);
+    aspect-ratio: 1;
     border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: repeating-conic-gradient(
-      #59554f 0 2deg,
-      transparent 2deg 18deg
-    );
-    box-shadow: inset 0 0 0 1px #76726966;
+    background: #262520;
+    box-shadow:
+      inset 0 1.5px 1px #070707,
+      0 -1px 0.5px #87847a,
+      0 1px 1px #fff;
   }
-  .volume span::before {
+  .levels,
+  .screen {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(165deg, #353431, #121310 46%, #23231e);
+    box-shadow:
+      inset 0 0 0 2px #37352e,
+      inset 0 5px 8px #000,
+      0 -1px #888579,
+      0 1px 1px #fff;
+  }
+  .levels::after,
+  .screen::after {
     content: '';
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
+    pointer-events: none;
+    position: absolute;
+    inset: 2px;
+    border-radius: inherit;
     background:
-      linear-gradient(#ff7032, #ff7032) center 2px / 3px 12px no-repeat,
-      radial-gradient(circle, #413f3b 53%, #1c1b1a 63%, #55524c 70%);
-    transform: rotate(var(--turn));
-    filter: drop-shadow(0 2px 2px #1116);
+      linear-gradient(
+        119deg,
+        #ffffff1c,
+        #ffffff08 34%,
+        #fff0 34.5%,
+        #fff0 72%,
+        #ffffff0d 72.5%,
+        #ffffff19 82%,
+        #ffffff05 83%
+      ),
+      repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 3px);
+    box-shadow:
+      inset 0 1px #ffffff45,
+      inset 0 -1px #ffffff21;
   }
-  .volume:focus-within span {
-    outline: 3px solid var(--pine);
-    outline-offset: 3px;
+  .levels i.on {
+    box-shadow:
+      0 0 4px var(--led),
+      0 0 9px var(--led);
+  }
+  .screen {
+    padding: 12px 16px;
+    color: #ff8655;
+    text-shadow:
+      0 0 3px #ff4915a8,
+      0 0 10px #ff490099;
+  }
+  .legend {
+    font: 10px var(--font-mono);
+    letter-spacing: 0.07em;
+    color: #f5a06d;
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0 2px;
+  }
+  .screen output {
+    text-transform: uppercase;
+    letter-spacing: 0.035em;
+  }
+  .meter {
+    margin: 0;
+  }
+  .meter i {
+    box-shadow: 0 0 4px var(--glow, transparent);
   }
   .pads {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 6px 6px 11px;
-    gap: 6px;
-    background: #302f2a;
-    border-radius: 12px;
-    box-shadow:
-      0 2px 1px #fff9,
-      inset 0 4px 6px #000b;
-    margin: 24px 0 21px;
+    gap: clamp(5px, 0.75vw, 11px);
+    margin: 22px 0 14px;
   }
   .pads button {
+    height: clamp(106px, 11vw, 152px);
     position: relative;
-    background: linear-gradient(145deg, #eae8e2, #dad8d2);
-    height: clamp(104px, 11vw, 155px);
-    border-radius: 6px;
+    border-radius: 8px;
+    background: #99968e;
     box-shadow:
-      inset 0 2px #fff9,
-      0 2px #b5b1a6,
-      0 5px #918f84,
-      0 7px 7px #24160838;
-    isolation: isolate;
+      inset 0 2px 4px #524e4766,
+      0 1px 1px #fff;
   }
-  .pads button::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: var(--pad);
-    opacity: 0;
-  }
-  .pads img {
+  .face {
     display: block;
-    width: 88%;
-    height: calc(100% - 28px);
-    margin: 4px auto 0;
+    position: absolute;
+    inset: 2px 2px 8px;
+    pointer-events: none;
+    border-radius: 6px;
+    background: linear-gradient(155deg, #f0eee7, #ddd9d1);
+    box-shadow:
+      inset 0 2px 1px #fff9,
+      inset -1px -1px 1px #93918777,
+      0 2px #c6c3ba,
+      0 5px #a39f95,
+      0 7px 6px #3a352d55;
+    transition:
+      transform 70ms,
+      box-shadow 70ms;
+  }
+  .face img {
+    display: block;
+    width: 86%;
+    height: calc(100% - 29px);
     object-fit: contain;
-    mask-image: radial-gradient(closest-side, #000 84%, transparent 100%);
+    margin: 6px auto 0;
+    mask-image: radial-gradient(closest-side, #000 83%, transparent 100%);
   }
-  .pads button span {
-    font-size: 10px;
+  .face span {
+    font: 600 10px var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
-  kbd {
+  .face kbd {
     position: absolute;
     top: 7px;
     right: 8px;
     font: inherit;
   }
-  .pads button::before {
+  .face::before {
     content: '';
     position: absolute;
-    top: 9px;
-    left: 8px;
-    width: 8px;
-    height: 8px;
+    left: 7px;
+    top: 7px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--pad);
-  }
-  .pads .lit,
-  .pads button[aria-disabled='false']:active,
-  .pads .hint {
     box-shadow:
-      0 2px var(--pad),
-      0 0 16px var(--pad);
+      inset 0 1px 1px #0003,
+      0 1px #fff;
+  }
+  .pads button:focus-visible .face span {
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+  }
+  .pads button:focus-visible .face::before,
+  .pads .hint .face::before {
+    box-shadow: 0 0 7px 3px var(--pad);
+  }
+  .pads .hint .face {
+    background: color-mix(in srgb, var(--pad) 44%, #f5f1e6);
+  }
+  .pads .lit .face,
+  .pads button[aria-disabled='false']:active .face {
     transform: translateY(4px);
+    background: linear-gradient(155deg, #fff5, transparent 60%), var(--pad);
+    box-shadow:
+      inset 0 2px 2px #fff6,
+      inset 0 -1px 2px #0002,
+      0 2px #928c80,
+      0 2px 4px #352f2533;
   }
-  .pads .lit::after,
-  .pads button[aria-disabled='false']:active::after,
-  .pads .hint::after {
-    opacity: 1;
-  }
-  .pads .lit img,
-  .pads button[aria-disabled='false']:active img,
-  .pads .hint img {
+  .pads :is(.lit, .hint, [aria-disabled='false']:active) img {
     mix-blend-mode: multiply;
+  }
+  .pads :is(.lit, [aria-disabled='false']:active) .face::before {
+    background: #fff8df;
+    box-shadow: 0 0 5px #fff8df;
+  }
+  @media (max-width: 1100px) {
+    .speaker i:nth-child(n + 13) {
+      display: none;
+    }
+  }
+  @media (max-width: 540px) {
+    .speaker i:nth-child(n + 8) {
+      display: none;
+    }
+    .speaker div {
+      gap: 2px;
+    }
+    .speaker i {
+      width: 3px;
+    }
+    .screen output {
+      font-size: 12px;
+    }
+    .legend {
+      font-size: 9px;
+    }
   }
   .controls {
     gap: clamp(8px, 1.2vw, 16px);
@@ -661,20 +730,45 @@
     transform: translateY(2px);
     box-shadow: 0 1px #958e82;
   }
-  .speed {
-    background: linear-gradient(#fcfbf7, #d6d3cb);
+  .controls .speed {
+    background: none;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    box-shadow: none;
+    padding: 0 4px;
   }
   .speed i {
-    width: 20px;
-    height: 11px;
-    vertical-align: middle;
+    display: block;
+    width: 40px;
+    height: 20px;
+    background: #68665f;
+    position: relative;
+    border-radius: 4px;
+    box-shadow:
+      inset 1px 3px 4px #161613b3,
+      0 1px 1px #fff;
+  }
+  .speed i::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 2px 2px;
+    width: 19px;
+    border-radius: 3px;
     background:
-      radial-gradient(circle at 5px 5px, #eee 0 3px, transparent 4px), #58554e;
+      repeating-linear-gradient(90deg, #e9e7de 0 2px, #aba79d 2px 3px)
+        center/11px 10px no-repeat,
+      linear-gradient(#fffdf5, #ccc9c0);
+    box-shadow:
+      0 2px #aaa599,
+      1px 3px 3px #0006;
+    transition: transform 0.14s;
   }
   .speed[aria-pressed='true'] i {
-    background:
-      radial-gradient(circle at 15px 5px, #fff 0 3px, transparent 4px),
-      var(--vermilion);
+    background: #e45123;
+  }
+  .speed[aria-pressed='true'] i::after {
+    transform: translateX(17px);
   }
   .tip {
     display: block;
@@ -709,12 +803,9 @@
     .tip span + span {
       display: inline;
     }
-    .volume small {
-      display: none;
-    }
+
     .speaker {
       width: 20%;
-      height: 60px;
     }
     .machine {
       padding: 28px 16px 23px;
@@ -797,6 +888,17 @@
       margin-top: 11px;
     }
   }
+  @media (max-width: 420px) {
+    .controls .speed {
+      flex-direction: column;
+      font-size: 9px;
+      gap: 4px;
+      justify-content: center;
+    }
+    .speaker {
+      width: 22%;
+    }
+  }
   @media (max-width: 360px) {
     .levels {
       display: none;
@@ -832,8 +934,9 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pads button {
-      transform: none !important;
+    .face,
+    .speed i::after {
+      transition: none;
     }
   }
 </style>
