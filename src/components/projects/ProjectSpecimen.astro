@@ -1,7 +1,10 @@
 ---
 import { Image } from 'astro:assets';
+import driverGuardProductImg from '@/assets/plates/driver-guard-product.webp';
 import lyraProductImg from '@/assets/plates/lyra-product.webp';
 import m57ProductImg from '@/assets/plates/m57-product.webp';
+import vernierProductImg from '@/assets/plates/vernier-product.webp';
+import { getBrandIconPath } from '@/lib/brand-icons';
 
 interface Props {
   id: string;
@@ -12,17 +15,21 @@ interface Props {
 
 const { id, name, eager = false, caption } = Astro.props;
 
+const obsidianPath = getBrandIconPath('obsidian') ?? '';
+const fedoraPath = getBrandIconPath('fedora') ?? '';
+const kdePath = getBrandIconPath('kdeplasma') ?? '';
+
 const SERIALS: Record<string, string> = {
-  lyra: 'PLATE-01 // LYRAEDU.APP · REAL PRODUCT CAPTURE',
+  lyra: 'PLATE-01 // LYRAEDU.APP',
   mitra: 'SCHEMATIC-02 // ESP32-S3 CARE TELEMETRY',
-  blab: 'CONSOLE-03 // RUST WAYLAND DICTATION ENGINE',
-  rustle: 'WINDOW-04 // GPUI + LIBMPV READING ROOM',
-  mnemo: 'GRAPH-05 // VOICE-TO-OBSIDIAN PIPELINE',
-  m57: 'PLATE-06 // M57 ANDROID · REAL PRODUCT CAPTURE',
-  'driver-guard': 'RETICLE-07 // OPENCV + MEDIAPIPE FATIGUE TRACKER',
-  nephra: 'TELEMETRY-08 // CAPACITIVE HYDRATION SENSOR',
-  'tachyon-dots': 'WORKSTATION-09 // FEDORA KDE DOTFILES',
-  quantalink: 'SPECIMEN-10 // VERNIER STATIC ARCHITECTURE',
+  blab: 'CONSOLE-03 // RUST WAYLAND DICTATION',
+  rustle: 'WINDOW-04 // GPUI + LIBMPV READER',
+  mnemo: 'VAULT-05 // VOICE-TO-OBSIDIAN GRAPH',
+  m57: 'PLATE-06 // LYRAEDU.APP/M57',
+  'driver-guard': 'PLATE-07 // DRIVER MONITOR · OPENCV + MEDIAPIPE',
+  nephra: 'DASHBOARD-08 // CAPACITIVE HYDRATION IOT',
+  'tachyon-dots': 'WORKSTATION-09 // FEDORA KDE PLASMA',
+  quantalink: 'PLATE-10 // VERNIER · EDITION 04',
 };
 
 const blabBars = [
@@ -38,7 +45,7 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
     {id === 'lyra' && (
       <Image
         src={lyraProductImg}
-        alt="Lyra product capture: A safer way to grow up with AI"
+        alt="Lyra product screen: Growing up with AI"
         widths={[520, 860, 1280]}
         sizes="(max-width: 980px) 100vw, 48vw"
         loading={eager ? 'eager' : 'lazy'}
@@ -49,7 +56,29 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
     {id === 'm57' && (
       <Image
         src={m57ProductImg}
-        alt="M57 Android digital wellbeing capture: Your phone, a little more yours"
+        alt="M57 Android digital wellbeing screen: More life. Less loop."
+        widths={[520, 860, 1280]}
+        sizes="(max-width: 980px) 100vw, 48vw"
+        loading={eager ? 'eager' : 'lazy'}
+        class="pspec-img"
+      />
+    )}
+
+    {id === 'driver-guard' && (
+      <Image
+        src={driverGuardProductImg}
+        alt="Driver Guard real-time cockpit UI with Eye Openness EAR and Mouth Opening MAR gauges"
+        widths={[520, 860, 1280]}
+        sizes="(max-width: 980px) 100vw, 48vw"
+        loading={eager ? 'eager' : 'lazy'}
+        class="pspec-img"
+      />
+    )}
+
+    {id === 'quantalink' && (
+      <Image
+        src={vernierProductImg}
+        alt="Vernier personal brand site built on Astro, Svelte 5, and WebGL2 orbital field"
         widths={[520, 860, 1280]}
         sizes="(max-width: 980px) 100vw, 48vw"
         loading={eager ? 'eager' : 'lazy'}
@@ -64,7 +93,7 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
         aria-label="Mitra ESP32 wearable to local home base to care application telemetry architecture"
       >
         <div class="pspec-bar">
-          <span>MITRA // CARE TELEMETRY</span>
+          <span>MITRA · CARE TELEMETRY</span>
           <span style="color: var(--brass);">HACKTVM · 1ST PTS</span>
         </div>
         <svg
@@ -75,119 +104,123 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
           aria-hidden="true"
         >
           <line
-            x1="126"
-            y1="72"
-            x2="178"
-            y2="72"
-            stroke="#2EE59D"
-            stroke-width="1.6"
-            stroke-dasharray="4 3"
+            x1="128"
+            y1="68"
+            x2="176"
+            y2="68"
+            stroke="#E6B143"
+            stroke-width="1.4"
+            stroke-dasharray="3 3"
           />
+          <circle cx="152" cy="68" r="2.5" fill="#E6B143" />
           <line
-            x1="282"
-            y1="72"
-            x2="334"
-            y2="72"
+            x1="284"
+            y1="68"
+            x2="332"
+            y2="68"
             stroke="#E63B1E"
-            stroke-width="1.6"
-            stroke-dasharray="4 3"
+            stroke-width="1.4"
+            stroke-dasharray="3 3"
           />
+          <circle cx="308" cy="68" r="2.5" fill="#E63B1E" />
+
           <rect
             x="14"
-            y="26"
-            width="112"
+            y="22"
+            width="114"
             height="92"
             rx="10"
-            fill="#1D3A34"
-            stroke="#2EE59D"
-            stroke-opacity="0.55"
+            fill="#102521"
+            stroke="#F6F2E9"
+            stroke-opacity="0.22"
           />
+          <rect x="24" y="34" width="6" height="6" rx="3" fill="#2EE59D" />
           <text
-            x="26"
-            y="46"
+            x="36"
+            y="40"
             fill="#2EE59D"
             font-family="monospace"
-            font-size="8.5"
+            font-size="8"
             font-weight="700"
           >
             NODE 01
           </text>
           <text
-            x="26"
-            y="68"
+            x="24"
+            y="64"
             fill="#FDFBF6"
             font-family="monospace"
-            font-size="11"
+            font-size="11.5"
             font-weight="700"
           >
-            ESP32
+            ESP32-S3
           </text>
           <text
-            x="26"
-            y="88"
+            x="24"
+            y="84"
             fill="#F6F2E9"
-            fill-opacity="0.7"
+            fill-opacity="0.72"
             font-family="monospace"
             font-size="8.5"
           >
-            IMU · PANIC
+            IMU · FALL · PANIC
           </text>
           <text
-            x="26"
-            y="104"
+            x="24"
+            y="101"
             fill="#F6F2E9"
-            fill-opacity="0.55"
+            fill-opacity="0.48"
             font-family="monospace"
             font-size="8"
           >
-            BLE / WI-FI
+            BLE / WI-FI LINK
           </text>
 
           <rect
-            x="178"
-            y="26"
-            width="104"
+            x="176"
+            y="22"
+            width="108"
             height="92"
             rx="10"
-            fill="#102420"
+            fill="#102521"
             stroke="#E6B143"
-            stroke-opacity="0.6"
+            stroke-opacity="0.55"
           />
           <text
-            x="190"
-            y="46"
+            x="188"
+            y="40"
             fill="#E6B143"
             font-family="monospace"
-            font-size="8.5"
+            font-size="8"
             font-weight="700"
           >
             NODE 02
           </text>
           <text
-            x="190"
-            y="68"
+            x="188"
+            y="64"
             fill="#FDFBF6"
             font-family="monospace"
-            font-size="11"
+            font-size="11.5"
             font-weight="700"
           >
             HOME BASE
           </text>
           <text
-            x="190"
-            y="88"
+            x="188"
+            y="84"
             fill="#F6F2E9"
-            fill-opacity="0.7"
+            fill-opacity="0.72"
             font-family="monospace"
             font-size="8.5"
           >
             LOCAL SQLITE
           </text>
           <text
-            x="190"
-            y="104"
+            x="188"
+            y="101"
             fill="#F6F2E9"
-            fill-opacity="0.55"
+            fill-opacity="0.48"
             font-family="monospace"
             font-size="8"
           >
@@ -195,60 +228,68 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
           </text>
 
           <rect
-            x="334"
-            y="26"
-            width="112"
+            x="332"
+            y="22"
+            width="114"
             height="92"
             rx="10"
-            fill="#2A1713"
+            fill="#241512"
             stroke="#E63B1E"
-            stroke-opacity="0.85"
+            stroke-opacity="0.82"
           />
           <text
-            x="346"
-            y="46"
+            x="344"
+            y="40"
             fill="#E63B1E"
             font-family="monospace"
-            font-size="8.5"
+            font-size="8"
             font-weight="700"
           >
             NODE 03
           </text>
           <text
-            x="346"
-            y="68"
+            x="344"
+            y="64"
             fill="#FDFBF6"
             font-family="monospace"
-            font-size="11"
+            font-size="11.5"
             font-weight="700"
           >
             CARE APP
           </text>
           <text
-            x="346"
-            y="88"
+            x="344"
+            y="84"
             fill="#F6F2E9"
-            fill-opacity="0.72"
+            fill-opacity="0.74"
             font-family="monospace"
             font-size="8.5"
           >
             KOTLIN · REACT
           </text>
           <text
-            x="346"
-            y="104"
+            x="344"
+            y="101"
             fill="#E63B1E"
             font-family="monospace"
             font-size="8"
             font-weight="700"
           >
-            LIVE ALERTS
+            INSTANT ALERTS
           </text>
 
+          <line
+            x1="14"
+            y1="148"
+            x2="446"
+            y2="148"
+            stroke="#F6F2E9"
+            stroke-opacity="0.12"
+          />
           <path
-            d="M14 152 L92 152 L106 136 L118 166 L132 144 L144 152 L248 152 L262 132 L274 168 L286 146 L298 152 L446 152"
+            d="M14 148 L96 148 L108 134 L120 162 L132 141 L144 148 L248 148 L260 130 L272 164 L284 142 L296 148 L446 148"
             stroke="#2EE59D"
-            stroke-width="1.6"
+            stroke-width="1.5"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
@@ -268,10 +309,10 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
       >
         <div class="pspec-bar">
           <span>BLAB · WAYLAND DAEMON</span>
-          <span style="color: var(--jade);">5.9 MiB IDLE · 24.2 MiB PEAK</span>
+          <span style="color: var(--brass);">5.9 MiB IDLE · 24.2 MiB PEAK</span>
         </div>
         <svg
-          viewBox="0 0 420 120"
+          viewBox="0 0 420 124"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           class="my-auto w-full"
@@ -279,44 +320,44 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
         >
           <rect
             x="104"
-            y="6"
+            y="8"
             width="66"
             height="26"
             rx="6"
-            fill="#24211E"
+            fill="#221F1C"
             stroke="#F6F2E9"
-            stroke-opacity="0.28"
+            stroke-opacity="0.24"
           />
           <text
             x="137"
-            y="23"
+            y="25"
             text-anchor="middle"
             fill="#FDFBF6"
             font-family="monospace"
-            font-size="10"
+            font-size="9.5"
             font-weight="700"
           >
             META
           </text>
           <text
             x="184"
-            y="23"
+            y="25"
             text-anchor="middle"
             fill="#F6F2E9"
-            fill-opacity="0.5"
+            fill-opacity="0.45"
             font-family="monospace"
-            font-size="12"
+            font-size="11"
           >
             +
           </text>
-          <rect x="198" y="6" width="84" height="26" rx="6" fill="#E63B1E" />
+          <rect x="198" y="8" width="84" height="26" rx="6" fill="#E63B1E" />
           <text
             x="240"
-            y="23"
+            y="25"
             text-anchor="middle"
             fill="#FDFBF6"
             font-family="monospace"
-            font-size="10"
+            font-size="9.5"
             font-weight="700"
           >
             SPACE
@@ -324,33 +365,37 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
 
           <line
             x1="8"
-            y1="78"
+            y1="82"
             x2="412"
-            y2="78"
+            y2="82"
             stroke="#F6F2E9"
-            stroke-opacity="0.14"
+            stroke-opacity="0.12"
             stroke-dasharray="3 3"
           />
           {blabBars.map((h, i) => (
             <rect
               x={8 + i * 13.6}
-              y={78 - h * 0.4}
-              width="7"
-              height={h * 0.8}
-              rx="3.5"
+              y={82 - h * 0.38}
+              width="6.5"
+              height={h * 0.76}
+              rx="3.25"
               fill={
                 i >= 13 && i <= 19
                   ? '#E63B1E'
                   : i >= 4 && i <= 8
                     ? '#E6B143'
-                    : '#2EE59D'
+                    : '#F6F2E9'
               }
-              fill-opacity={h > 30 ? '0.92' : '0.48'}
+              fill-opacity={
+                i >= 13 && i <= 19 ? '0.95' : h > 30 ? '0.74' : '0.32'
+              }
             />
           ))}
         </svg>
         <div class="pspec-bar is-foot">
-          <span style="color: var(--jade);">$ cargo install blab --locked</span>
+          <span style="color: var(--brass);">
+            $ cargo install blab --locked
+          </span>
           <span>GROQ WHISPER · 25S CHUNKS</span>
         </div>
       </div>
@@ -525,7 +570,7 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
           <text
             x="282"
             y="138"
-            fill="#2EE59D"
+            fill="#E6B143"
             font-family="monospace"
             font-size="8.5"
           >
@@ -543,10 +588,10 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
       <div
         class="pspec-panel"
         role="img"
-        aria-label="MNEMO voice-first Obsidian knowledge graph architecture"
+        aria-label="MNEMO voice-first Obsidian knowledge companion pipeline with official Obsidian vault emblem"
       >
         <div class="pspec-bar">
-          <span>MNEMO // VOICE KNOWLEDGE</span>
+          <span>MNEMO · VOICE TO OBSIDIAN</span>
           <span style="color: var(--brass);">OFFLINE QUEUE</span>
         </div>
         <svg
@@ -558,74 +603,58 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
         >
           <line
             x1="120"
-            y1="86"
-            x2="188"
-            y2="86"
+            y1="88"
+            x2="176"
+            y2="88"
             stroke="#E6B143"
-            stroke-width="1.6"
+            stroke-width="1.5"
             stroke-dasharray="4 3"
           />
           <line
             x1="274"
-            y1="86"
-            x2="342"
-            y2="52"
+            y1="88"
+            x2="328"
+            y2="88"
             stroke="#E63B1E"
             stroke-width="1.5"
-          />
-          <line
-            x1="274"
-            y1="86"
-            x2="342"
-            y2="122"
-            stroke="#2EE59D"
-            stroke-width="1.5"
-          />
-          <line
-            x1="392"
-            y1="74"
-            x2="392"
-            y2="100"
-            stroke="#F6F2E9"
-            stroke-opacity="0.3"
-            stroke-dasharray="2 3"
+            stroke-dasharray="4 3"
           />
 
           <rect
-            x="16"
-            y="48"
-            width="104"
-            height="76"
+            x="14"
+            y="46"
+            width="106"
+            height="84"
             rx="10"
             fill="#221F1C"
             stroke="#E6B143"
-            stroke-opacity="0.65"
+            stroke-opacity="0.55"
           />
           <text
-            x="30"
-            y="72"
+            x="26"
+            y="68"
             fill="#E6B143"
             font-family="monospace"
-            font-size="8.5"
+            font-size="8"
             font-weight="700"
           >
-            CAPTURE
+            01 · CAPTURE
           </text>
           <text
-            x="30"
-            y="92"
+            x="26"
+            y="90"
             fill="#FDFBF6"
             font-family="monospace"
-            font-size="11"
+            font-size="11.5"
             font-weight="700"
           >
             VOICE IN
           </text>
           <text
-            x="30"
-            y="109"
+            x="26"
+            y="108"
             fill="#F6F2E9"
-            fill-opacity="0.6"
+            fill-opacity="0.62"
             font-family="monospace"
             font-size="8"
           >
@@ -633,58 +662,75 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
           </text>
 
           <rect
-            x="188"
-            y="48"
-            width="86"
-            height="76"
+            x="176"
+            y="46"
+            width="98"
+            height="84"
             rx="10"
-            fill="#1D2A27"
-            stroke="#2EE59D"
-            stroke-opacity="0.6"
+            fill="#1D2623"
+            stroke="#F6F2E9"
+            stroke-opacity="0.22"
           />
           <text
-            x="200"
-            y="72"
-            fill="#2EE59D"
+            x="188"
+            y="68"
+            fill="#E6B143"
             font-family="monospace"
-            font-size="8.5"
+            font-size="8"
             font-weight="700"
           >
-            INDEX
+            02 · INDEX
           </text>
           <text
-            x="200"
-            y="92"
+            x="188"
+            y="90"
             fill="#FDFBF6"
             font-family="monospace"
-            font-size="11"
+            font-size="11.5"
             font-weight="700"
           >
             SQLITE
           </text>
           <text
-            x="200"
-            y="109"
+            x="188"
+            y="108"
             fill="#F6F2E9"
-            fill-opacity="0.6"
+            fill-opacity="0.62"
             font-family="monospace"
             font-size="8"
           >
-            LOCAL QUEUE
+            SPOKEN RECALL
           </text>
 
+          <!-- Official Obsidian Vault Node -->
           <rect
-            x="342"
+            x="328"
             y="24"
-            width="102"
-            height="50"
-            rx="8"
-            fill="#2B1915"
+            width="118"
+            height="128"
+            rx="12"
+            fill="#241714"
             stroke="#E63B1E"
+            stroke-opacity="0.88"
           />
+          <g transform="translate(369 38) scale(1.5)">
+            <path d={obsidianPath} fill="#F6F2E9" />
+          </g>
           <text
-            x="354"
-            y="45"
+            x="387"
+            y="98"
+            text-anchor="middle"
+            fill="#FDFBF6"
+            font-family="monospace"
+            font-size="10.5"
+            font-weight="700"
+          >
+            OBSIDIAN
+          </text>
+          <text
+            x="387"
+            y="115"
+            text-anchor="middle"
             fill="#E63B1E"
             font-family="monospace"
             font-size="8.5"
@@ -693,43 +739,15 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
             [[NOTE.MD]]
           </text>
           <text
-            x="354"
-            y="62"
-            fill="#FDFBF6"
+            x="387"
+            y="133"
+            text-anchor="middle"
+            fill="#F6F2E9"
+            fill-opacity="0.64"
             font-family="monospace"
-            font-size="9"
+            font-size="8"
           >
             LINKED VAULT
-          </text>
-
-          <rect
-            x="342"
-            y="100"
-            width="102"
-            height="50"
-            rx="8"
-            fill="#1F2421"
-            stroke="#2EE59D"
-            stroke-opacity="0.7"
-          />
-          <text
-            x="354"
-            y="121"
-            fill="#2EE59D"
-            font-family="monospace"
-            font-size="8.5"
-            font-weight="700"
-          >
-            RECALL
-          </text>
-          <text
-            x="354"
-            y="138"
-            fill="#FDFBF6"
-            font-family="monospace"
-            font-size="9"
-          >
-            SPOKEN QUERY
           </text>
         </svg>
         <div class="pspec-bar is-foot">
@@ -739,108 +757,16 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
       </div>
     )}
 
-    {id === 'driver-guard' && (
-      <div
-        class="pspec-panel"
-        role="img"
-        aria-label="Driver Guard real-time OpenCV and MediaPipe optical fatigue reticle"
-      >
-        <div class="pspec-bar">
-          <span>DRIVER GUARD // OPTICAL CV</span>
-          <span style="color: var(--jade);">LOCAL · 0 CLOUD</span>
-        </div>
-        <svg
-          viewBox="0 0 460 176"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          class="my-auto w-full"
-          aria-hidden="true"
-        >
-          <rect
-            x="132"
-            y="16"
-            width="196"
-            height="144"
-            rx="14"
-            stroke="#E63B1E"
-            stroke-opacity="0.65"
-            stroke-dasharray="6 4"
-          />
-          <circle cx="192" cy="74" r="18" stroke="#2EE59D" stroke-width="1.5" />
-          <circle cx="192" cy="74" r="3" fill="#2EE59D" />
-          <circle cx="268" cy="74" r="18" stroke="#2EE59D" stroke-width="1.5" />
-          <circle cx="268" cy="74" r="3" fill="#2EE59D" />
-          <path
-            d="M196 124 Q230 138 264 124"
-            stroke="#E6B143"
-            stroke-width="2"
-            stroke-linecap="round"
-          />
-          <text
-            x="20"
-            y="54"
-            fill="#2EE59D"
-            font-family="monospace"
-            font-size="9"
-          >
-            EAR: 0.29 OK
-          </text>
-          <text
-            x="20"
-            y="76"
-            fill="#E6B143"
-            font-family="monospace"
-            font-size="9"
-          >
-            MAR: 0.14 OK
-          </text>
-          <text
-            x="20"
-            y="98"
-            fill="#F6F2E9"
-            fill-opacity="0.6"
-            font-family="monospace"
-            font-size="8.5"
-          >
-            MEDIAPIPE 468
-          </text>
-          <text
-            x="348"
-            y="64"
-            fill="#E63B1E"
-            font-family="monospace"
-            font-size="9"
-            font-weight="700"
-          >
-            ESP32 ALERT
-          </text>
-          <text
-            x="348"
-            y="84"
-            fill="#F6F2E9"
-            fill-opacity="0.65"
-            font-family="monospace"
-            font-size="8.5"
-          >
-            FASTAPI STREAM
-          </text>
-        </svg>
-        <div class="pspec-bar is-foot">
-          <span>PYTHON · OPENCV · MEDIAPIPE</span>
-          <span>MIT LICENSE</span>
-        </div>
-      </div>
-    )}
-
     {id === 'nephra' && (
       <div
-        class="pspec-panel tone-pine"
+        class="pspec-panel"
+        style="background: #141416;"
         role="img"
-        aria-label="NEPHRA capacitive ESP32 hydration bottle sensor gauge"
+        aria-label="NEPHRA smart hydration dashboard with daily progress ring, bottle capacity, and quests"
       >
         <div class="pspec-bar">
-          <span>NEPHRA // IOT HYDRATION</span>
-          <span style="color: var(--brass);">CAP-SENSE · ESP32</span>
+          <span>NEPHRA · HYDRATION DASHBOARD</span>
+          <span style="color: #3898ff;">ESP32 + MPU6050</span>
         </div>
         <svg
           viewBox="0 0 460 176"
@@ -849,66 +775,134 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
           class="my-auto w-full"
           aria-hidden="true"
         >
+          <!-- Left Daily Progress Ring Card -->
           <rect
-            x="44"
-            y="24"
-            width="76"
-            height="128"
-            rx="14"
-            fill="#102521"
-            stroke="#E6B143"
-            stroke-width="1.6"
+            x="14"
+            y="14"
+            width="166"
+            height="148"
+            rx="12"
+            fill="#1D1D21"
+            stroke="#FFFFFF"
+            stroke-opacity="0.1"
           />
-          <rect
-            x="52"
-            y="68"
-            width="60"
-            height="76"
-            rx="8"
-            fill="#2EE59D"
-            fill-opacity="0.28"
-            stroke="#2EE59D"
-          />
-          <line
-            x1="126"
-            y1="68"
-            x2="174"
-            y2="68"
-            stroke="#E6B143"
-            stroke-dasharray="3 3"
+          <circle cx="97" cy="78" r="44" stroke="#2B2C32" stroke-width="8" />
+          <circle
+            cx="97"
+            cy="78"
+            r="44"
+            stroke="#1A8CFF"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="205 276"
+            transform="rotate(-90 97 78)"
           />
           <text
-            x="184"
+            x="97"
+            y="75"
+            text-anchor="middle"
+            fill="#FAFAFA"
+            font-family="monospace"
+            font-size="16"
+            font-weight="700"
+          >
+            74%
+          </text>
+          <text
+            x="97"
+            y="91"
+            text-anchor="middle"
+            fill="#A1A1AA"
+            font-family="monospace"
+            font-size="8"
+          >
+            1,850 / 2,500 ML
+          </text>
+          <text
+            x="97"
+            y="144"
+            text-anchor="middle"
+            fill="#3898FF"
+            font-family="monospace"
+            font-size="8.5"
+            font-weight="700"
+          >
+            DAILY GOAL · RANK: SCOUT
+          </text>
+
+          <!-- Top-Right Smart Bottle Telemetry -->
+          <rect
+            x="194"
+            y="14"
+            width="252"
+            height="68"
+            rx="12"
+            fill="#1D1D21"
+            stroke="#FFFFFF"
+            stroke-opacity="0.1"
+          />
+          <text
+            x="210"
+            y="34"
+            fill="#A1A1AA"
+            font-family="monospace"
+            font-size="8"
+            font-weight="700"
+          >
+            COPPER CAP-SENSE BOTTLE · 22.5°C
+          </text>
+          <text
+            x="210"
             y="54"
-            fill="#E6B143"
+            fill="#FAFAFA"
             font-family="monospace"
-            font-size="9"
+            font-size="12"
             font-weight="700"
           >
-            COPPER TAPE CAPACITIVE STRIP
+            540 / 750 ML REMAINING
           </text>
+          <rect x="210" y="64" width="220" height="6" rx="3" fill="#2B2C32" />
+          <rect x="210" y="64" width="158" height="6" rx="3" fill="#1A8CFF" />
+
+          <!-- Bottom-Right Quests & AI Coach -->
+          <rect
+            x="194"
+            y="94"
+            width="252"
+            height="68"
+            rx="12"
+            fill="#1D1D21"
+            stroke="#FFFFFF"
+            stroke-opacity="0.1"
+          />
           <text
-            x="184"
-            y="76"
-            fill="#FDFBF6"
+            x="210"
+            y="114"
+            fill="#F56A24"
             font-family="monospace"
-            font-size="14"
+            font-size="8"
             font-weight="700"
           >
-            680 ML · 74% TARGET
+            WEEKLY QUESTS · AI COACH
           </text>
           <text
-            x="184"
-            y="102"
-            fill="#F6F2E9"
-            fill-opacity="0.7"
+            x="210"
+            y="133"
+            fill="#FAFAFA"
             font-family="monospace"
-            font-size="9"
+            font-size="9.5"
           >
-            IMU TILT + SIP DETECTION → CLOUD SYNC
+            ● 3-Day Streak (2/3) · SPILL FILTER ON
           </text>
-          <rect x="184" y="118" width="232" height="8" rx="4" fill="#102521" />
-          <rect x="184" y="118" width="172" height="8" rx="4" fill="#2EE59D" />
+          <text
+            x="210"
+            y="150"
+            fill="#A1A1AA"
+            font-family="monospace"
+            font-size="8.5"
+          >
+            Ambient temp adjusted reminder cadence
+          </text>
         </svg>
         <div class="pspec-bar is-foot">
           <span>WITH ADWAITH R KRISHNA US</span>
@@ -920,64 +914,79 @@ const serial = caption ?? SERIALS[id] ?? `PLATE // ${name.toUpperCase()}`;
     {id === 'tachyon-dots' && (
       <div
         class="pspec-panel"
+        style="background: #141210;"
         role="img"
-        aria-label="Tachyon Dots Fedora KDE daily workstation terminal configuration"
+        aria-label="Tachyon Dots Fedora KDE Plasma desktop configuration with official Fedora and KDE emblems"
       >
         <div class="pspec-bar">
-          <span>TACHYON-DOTS // FEDORA KDE</span>
-          <span style="color: var(--jade);">WAYLAND · PLASMA</span>
-        </div>
-        <div class="my-auto flex flex-col gap-2 text-xs">
-          <div>
-            <span style="color: var(--vermilion);">akshay@fedora</span>
-            <span style="opacity: 0.5;"> :: </span>
-            <span style="color: var(--brass);">~/tachyon-dots</span>
-          </div>
-          <div style="opacity: 0.85;">$ fastfetch --minimal</div>
-          <div style="color: var(--jade); font-size: 11px;">
-            OS: Fedora Linux · DE: KDE Plasma (Wayland)
-          </div>
-          <div style="opacity: 0.72; font-size: 11px;">
-            Prompt: akshay.omp.json · Tools: Rust, pnpm, Neovim
-          </div>
-        </div>
-        <div class="pspec-bar is-foot">
-          <span>REPRODUCIBLE WORKSTATION</span>
-          <span>DAILY DRIVER</span>
-        </div>
-      </div>
-    )}
-
-    {id === 'quantalink' && (
-      <div
-        class="pspec-panel tone-paper"
-        role="img"
-        aria-label="Vernier personal brand architecture sheet built on Astro and Svelte 5"
-      >
-        <div class="pspec-bar">
-          <span>VERNIER // EDITION 04</span>
-          <span style="color: var(--vermilion); font-weight: 700;">
-            STATIC ASTRO 7.5
+          <span class="inline-flex items-center gap-2">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#5B93DD">
+              <path d={fedoraPath} />
+            </svg>
+            <span>TACHYON-DOTS · FEDORA KDE</span>
+          </span>
+          <span
+            class="inline-flex items-center gap-1.5"
+            style="color: var(--brass);"
+          >
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+              <path d={kdePath} />
+            </svg>
+            <span>WAYLAND · PLASMA 6</span>
           </span>
         </div>
-        <div class="my-auto flex flex-col gap-2 py-2">
-          <div style="font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -0.04em; line-height: 1;">
-            Signal Vermilion{' '}
-            <em style="font-family: var(--font-serif); font-weight: 400; color: var(--vermilion);">
-              Architecture.
-            </em>
+        <div class="my-auto flex flex-col gap-2 text-[11px] leading-relaxed">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span
+              class="inline-flex items-center gap-1 rounded px-2 py-0.5 font-bold"
+              style="background: #3c6eb4; color: #fff;"
+            >
+              fedora
+            </span>
+            <span
+              class="rounded px-2 py-0.5 font-bold"
+              style="background: #2b2723; color: #f6f2e9;"
+            >
+              ~/tachyon-dots
+            </span>
+            <span
+              class="rounded px-2 py-0.5 font-bold"
+              style="background: var(--brass); color: #161412;"
+            >
+              ⎇ main
+            </span>
           </div>
-          <div style="display: flex; gap: 6px; margin-top: 4px;">
-            <span style="width: 24px; height: 24px; border-radius: 6px; background: #F6F2E9; border: 1px solid rgba(22,20,18,0.2);" />
-            <span style="width: 24px; height: 24px; border-radius: 6px; background: #161412;" />
-            <span style="width: 24px; height: 24px; border-radius: 6px; background: #E63B1E;" />
-            <span style="width: 24px; height: 24px; border-radius: 6px; background: #164A41;" />
-            <span style="width: 24px; height: 24px; border-radius: 6px; background: #E6B143;" />
+          <div style="color: #fdfbf6;">
+            <span style="color: var(--vermilion);">❯</span> fastfetch --config
+            fedora-kde
+          </div>
+          <div
+            class="grid grid-cols-2 gap-x-4 gap-y-1 rounded-lg border px-3 py-2 text-[10.5px]"
+            style="border-color: rgba(246,242,233,0.12); background: rgba(246,242,233,0.03);"
+          >
+            <div>
+              <span style="color: #5b93dd;">OS</span> Fedora Linux KDE
+            </div>
+            <div>
+              <span style="color: #5b93dd;">WM</span> KWin (Wayland)
+            </div>
+            <div>
+              <span style="color: var(--brass);">TERM</span> foot · kitty
+            </div>
+            <div>
+              <span style="color: var(--brass);">PROMPT</span> akshay.omp.json
+            </div>
+            <div>
+              <span style="color: var(--vermilion);">KEYS</span> keyd remaps
+            </div>
+            <div>
+              <span style="color: var(--vermilion);">EDITOR</span> Zed · Neovim
+            </div>
           </div>
         </div>
         <div class="pspec-bar is-foot">
-          <span>SVELTE 5 · SOLID MATTE STOCK</span>
-          <span>GPL V3</span>
+          <span>REPRODUCIBLE DOTFILES</span>
+          <span>FEDORA · ARCH · WIN</span>
         </div>
       </div>
     )}
