@@ -380,16 +380,114 @@ export function bootHomeCover(): void {
       foley.cell(lv, withTick);
     };
 
-    ghCells.forEach((cell) => {
-      if (cell.dataset.bound === 'true') return;
-      cell.dataset.bound = 'true';
-      cell.addEventListener('pointerenter', (event) => {
-        if (finePointer && event.pointerType !== 'touch')
+    const matrix = ghCells[0].closest<HTMLElement>('.gh-matrix-scroll');
+    const grid = matrix?.querySelector<HTMLElement>('.gh-cells');
+    if (matrix && grid && !matrix.dataset.instrumentBound) {
+      matrix.dataset.instrumentBound = 'true';
+      const day = (target: EventTarget | null) =>
+        target instanceof Element
+          ? target.closest<HTMLButtonElement>('[data-gh-day]')
+          : null;
+      grid.addEventListener('pointerover', (event) => {
+        const cell = day(event.target);
+        if (cell && finePointer && event.pointerType !== 'touch')
           inspectCell(cell, false);
       });
-      cell.addEventListener('focus', () => inspectCell(cell, false));
-      cell.addEventListener('click', () => inspectCell(cell, true));
-    });
+      grid.addEventListener('focusin', (event) => {
+        const cell = day(event.target);
+        if (cell?.matches(':focus-visible')) inspectCell(cell, false);
+      });
+      grid.addEventListener('click', (event) => {
+        const cell = day(event.target);
+        if (cell) inspectCell(cell, true);
+      });
+
+      // Keep native panning, momentum and vertical page scrolling. Only sound
+      // the weeks passing the playhead while a finger remains on the glass.
+      let scrub: {
+        x: number;
+        y: number;
+        scroll: number;
+        row: number;
+        last: number;
+        pitch: number;
+        left: number;
+      } | null = null;
+      grid.addEventListener(
+        'touchstart',
+        (event) => {
+          scrub = null;
+          if (event.touches.length !== 1) return;
+          const touch = event.touches[0];
+          const first = grid.firstElementChild;
+          if (!first) return;
+          const rect = grid.getBoundingClientRect();
+          const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+          const pitch = first.getBoundingClientRect().width + gap;
+          const row = Math.floor(
+            ((touch.clientY - rect.top) * 7) / (rect.height + gap)
+          );
+          if (row < 0 || row >= 7 || pitch <= 0) return;
+          foley.unlock();
+          scrub = {
+            x: touch.clientX,
+            y: touch.clientY,
+            scroll: matrix.scrollLeft,
+            row,
+            last: -1,
+            pitch,
+            left: rect.left,
+          };
+        },
+        { passive: true }
+      );
+      const playAt = (x: number) => {
+        if (!scrub) return;
+        const column = Math.floor((x - scrub.left) / scrub.pitch);
+        if (column === scrub.last) return;
+        scrub.last = column;
+        const cell = grid.children[column]?.children[scrub.row];
+        if (cell instanceof HTMLButtonElement) inspectCell(cell, false);
+      };
+      grid.addEventListener(
+        'touchmove',
+        (event) => {
+          if (!scrub || event.touches.length !== 1) return;
+          const finger = event.touches[0];
+          const dx = finger.clientX - scrub.x;
+          const dy = finger.clientY - scrub.y;
+          if (Math.abs(dy) > Math.max(8, Math.abs(dx))) {
+            scrub = null;
+            return;
+          }
+          // A wide screen or the end of the scroller has no more weeks to pan.
+          if (
+            Math.abs(dx) > 8 &&
+            (matrix.scrollWidth <= matrix.clientWidth ||
+              (matrix.scrollLeft === 0 && dx > 0) ||
+              (matrix.scrollLeft + matrix.clientWidth >=
+                matrix.scrollWidth - 1 &&
+                dx < 0))
+          ) {
+            playAt(finger.clientX + matrix.scrollLeft - scrub.scroll);
+          }
+        },
+        { passive: true }
+      );
+      matrix.addEventListener(
+        'scroll',
+        () => {
+          if (scrub && Math.abs(matrix.scrollLeft - scrub.scroll) > 5)
+            playAt(scrub.x + matrix.scrollLeft - scrub.scroll);
+        },
+        { passive: true }
+      );
+      const release = () => {
+        scrub = null;
+      };
+      grid.addEventListener('touchend', release, { passive: true });
+      grid.addEventListener('touchcancel', release, { passive: true });
+    }
   }
 
   // 6. Journey Contact Sheet -> Arc-Style Playing Cards + Global Full-Screen Zoomable Lightbox

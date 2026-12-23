@@ -28,7 +28,7 @@ const LYDIAN_SCALE_HZ = [
 ];
 
 const GITHUB_LEVEL_HZ = [
-  220.0, // Level 0 (quiet wooden tap)
+  220.0, // Quiet days anchor the chord at A3
   293.66, // Level 1 (D4)
   369.99, // Level 2 (F#4)
   440.0, // Level 3 (A4)
@@ -48,7 +48,8 @@ class AtelierFoleyEngine {
   private listeners = new Set<(enabled: boolean) => void>();
   private lastHoverAt = 0;
   private lastSeatAt = -Infinity;
-  private lastCellAt = 0;
+  private lastCellAt = -Infinity;
+  private noteEnds: number[] = [];
   private lastRippleAt = 0;
 
   constructor() {
@@ -333,64 +334,45 @@ class AtelierFoleyEngine {
     wood.stop(now + 0.016);
   }
 
-  /**
-   * Musical D-Lydian micro-chime mapped to GitHub contribution intensity (0..4).
-   * Gliding across the 53-week matrix plays the shipping cadence softly.
-   */
+  // A3, D4, F#4, A4 and D5 form one chord even during fast diagonal sweeps.
+  // A bright tine decays before the body, leaving space for the next note.
   public cell(level: number, intense = false): void {
-    const nowMs = performance.now();
-    if (!intense && nowMs - this.lastCellAt < 38) return;
+    const stamp = performance.now();
+    if (stamp - this.lastCellAt < (intense ? 36 : 52)) return;
     const engine = this.ensureContext(!intense);
     if (!engine) return;
-    this.lastCellAt = nowMs;
-
     const { ac, out } = engine;
     const now = ac.currentTime;
-    const clamped = Math.max(0, Math.min(4, Math.round(level)));
-    const freq = GITHUB_LEVEL_HZ[clamped] ?? 293.66;
-
-    if (clamped === 0) {
-      // Quiet wooden detent for zero-commit days
-      const tap = ac.createOscillator();
-      tap.type = 'triangle';
-      tap.frequency.setValueAtTime(230 * jitter(0.03), now);
-      tap.frequency.exponentialRampToValueAtTime(125, now + 0.014);
-      const g = ac.createGain();
-      g.gain.setValueAtTime(intense ? 0.14 : 0.075, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
-      tap.connect(g).connect(out);
-      tap.start(now);
-      tap.stop(now + 0.02);
-      return;
-    }
-
-    const vol = (intense ? 0.19 : 0.095) * (0.76 + clamped * 0.08);
-    const dur = intense ? 0.18 + clamped * 0.03 : 0.11 + clamped * 0.02;
-
-    const osc = ac.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-    const g = ac.createGain();
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(vol, now + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc.connect(g).connect(out);
-    osc.start(now);
-    osc.stop(now + dur + 0.015);
-
-    // Subtle glass harmonic shimmer on level 3 & 4 peak days
-    if (clamped >= 3) {
-      const over = ac.createOscillator();
-      over.type = 'sine';
-      over.frequency.setValueAtTime(freq * 2.004, now);
-      const og = ac.createGain();
-      og.gain.setValueAtTime(0.001, now);
-      og.gain.linearRampToValueAtTime(vol * 0.32, now + 0.006);
-      og.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.72);
-      over.connect(og).connect(out);
-      over.start(now);
-      over.stop(now + dur * 0.75);
-    }
+    this.noteEnds = this.noteEnds.filter((end) => end > now);
+    if (this.noteEnds.length >= 6) return;
+    this.lastCellAt = stamp;
+    const step = Math.max(0, Math.min(4, Math.round(level))) || 0;
+    const hz = GITHUB_LEVEL_HZ[step];
+    const duration = step === 0 ? 0.105 : intense ? 0.34 : 0.24;
+    const levelGain = step === 0 ? 0.45 : 0.8 + step * 0.05;
+    const gain =
+      ((intense ? 0.12 : 0.085) * levelGain) /
+      Math.sqrt(1 + this.noteEnds.length * 0.4);
+    this.noteEnds.push(now + duration);
+    const tone = (
+      ratio: number,
+      strength: number,
+      length: number,
+      attack: number
+    ) => {
+      const osc = ac.createOscillator();
+      const env = ac.createGain();
+      osc.frequency.value = hz * ratio;
+      env.gain.setValueAtTime(0, now);
+      env.gain.linearRampToValueAtTime(gain * strength, now + attack);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + length);
+      osc.connect(env).connect(out);
+      osc.start(now);
+      osc.stop(now + length + 0.002);
+    };
+    tone(1, 1, duration, 0.006);
+    tone(2.003, 0.17 + step * 0.028, duration * 0.6, 0.004);
+    if (step >= 2) tone(3.01, 0.075, 0.075, 0.003);
   }
 
   /**
