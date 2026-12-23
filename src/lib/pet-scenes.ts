@@ -85,26 +85,33 @@ const places: [string, string[], string[]][] = [
   ],
 ];
 
+let quietUntil = 0;
+const spoken = new Map<string, number>();
 export function speech(name: Pet) {
-  const recent: string[] = [];
   return (mood: Mood, el?: Element) => {
+    const now = performance.now();
+    if (now < quietUntil || Math.random() > 0.28) return '';
     const ghost = name === 'Wisp';
     const place = el && places.find(([selector]) => el.matches(selector));
     const hour = new Date().getHours();
     const night = hour >= 22 || hour < 6;
     const options =
-      mood === 'arrive' && night
+      mood === 'arrive' && hour >= 6 && hour < 10
         ? ghost
-          ? ['My kind of hour.', 'Midnight patrol.']
-          : ['Still awake?', 'Quiet paws tonight.']
-        : place && ['walk', 'leap', 'swoop', 'sit'].includes(mood)
-          ? place[ghost ? 2 : 1]
-          : lines[mood]?.[ghost ? 1 : 0];
-    const fresh = options?.filter((line) => !recent.includes(line));
+          ? ['Sunlight again?', 'Dawn patrol.']
+          : ['Breakfast?', 'A sunny windowsill!']
+        : mood === 'arrive' && night
+          ? ghost
+            ? ['My kind of hour.', 'Midnight patrol.']
+            : ['Still awake?', 'Quiet paws tonight.']
+          : place && ['walk', 'leap', 'swoop', 'sit'].includes(mood)
+            ? place[ghost ? 2 : 1]
+            : lines[mood]?.[ghost ? 1 : 0];
+    const fresh = options?.filter((line) => now >= (spoken.get(line) ?? 0));
     if (!fresh?.length) return '';
     const line = fresh[Math.floor(Math.random() * fresh.length)];
-    recent.push(line);
-    if (recent.length > 5) recent.shift();
+    spoken.set(line, now + 3600000);
+    quietUntil = now + 65000 + Math.random() * 45000;
     return line;
   };
 }

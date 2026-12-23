@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import { collection, togglePet, type Pet as Name } from '@/lib/companion';
   import { getFoley } from '@/lib/foley';
+  import { flight, shuffleCycle } from '@/lib/pet-motion';
+  let effect = $state<'stars' | 'chute' | ''>('');
   import { landing, speech, type Mood } from '@/lib/pet-scenes';
   import { followLayout, leave, neighbor, reserve } from '@/lib/pet-stage';
   import Pet from './Pet.svelte';
@@ -66,7 +68,6 @@
       lastTouch = -Infinity,
       lastNear = -Infinity;
     let lastInput = performance.now(),
-      lastLine = -Infinity,
       lastPossession = -Infinity;
     let anchor: Element | undefined;
     let offset = 0;
@@ -112,7 +113,7 @@
       if (
         !other ||
         Math.hypot(pos.x - other.x, pos.y - other.y) > size() * 4 ||
-        performance.now() - lastScare < 10000
+        performance.now() - lastScare < 90000
       )
         return;
       lastScare = performance.now();
@@ -141,6 +142,7 @@
     }
     function stop() {
       clearTimeout(action);
+      effect = '';
       clearTimeout(message);
       travel?.cancel();
       trick?.cancel();
@@ -162,23 +164,18 @@
     }
     function express(next: Mood, tile?: Element, direct = false) {
       mood = next;
-      const now = performance.now();
       if (
         next !== 'walk' &&
         next !== 'sit' &&
+        (direct || next === 'possess' || (next === 'swoop' && rushing)) &&
         (direct || !motion.matches) &&
         !document.querySelector('#resonance[data-playing="true"]')
       ) {
         foley.companion(next, ghost, (2 * pos.x) / innerWidth - 1, direct);
       }
-      if (
-        direct ||
-        now - lastLine > 14000 ||
-        (next === 'possess' && now - lastLine > 4000)
-      ) {
+      {
         const phrase = say(next, tile);
         if (phrase) {
-          lastLine = now;
           line = phrase;
           clearTimeout(message);
           message = window.setTimeout(() => (line = ''), 2600);
@@ -188,7 +185,7 @@
     function plan() {
       later(
         explore,
-        ghost ? 2600 + Math.random() * 2800 : 4000 + Math.random() * 3700
+        ghost ? 4100 + Math.random() * 5800 : 4000 + Math.random() * 3700
       );
     }
     function settleHere() {
@@ -226,8 +223,10 @@
       trick = art.animate(
         [
           { rotate: '0deg' },
-          { rotate: '-1.6deg' },
-          { rotate: '1.2deg' },
+          { rotate: '-4deg', translate: '-5px 1px' },
+          { rotate: '3deg', translate: '6px -3px' },
+          { rotate: '-3deg', translate: '-5px 0' },
+          { rotate: '2deg', translate: '3px 0' },
           { rotate: '-.7deg' },
           { rotate: '0deg' },
         ],
@@ -273,45 +272,84 @@
         later(settleHere, 1250);
       }, 1750);
     }
-    function travelTo(x: number, y: number, kind: Mood, tile?: Element) {
+    const roam = shuffleCycle([
+      'drift',
+      'rush',
+      'vanish',
+      'stalk',
+      'watch',
+    ] as const);
+    let rushing = false,
+      lastRush = -Infinity,
+      lastPeek = -Infinity;
+    function haunt(tile: Element) {
+      const now = performance.now();
+      if (
+        now - lastPossession > 120000 &&
+        tile.querySelector('img') &&
+        Math.random() < 0.24
+      )
+        possess(tile);
+      else if (now - lastPeek > 90000 && Math.random() < 0.22) {
+        lastPeek = now;
+        peek(tile);
+      } else settleHere();
+    }
+    function travelTo(
+      x: number,
+      y: number,
+      kind: Mood,
+      tile?: Element,
+      style: 'drift' | 'rush' | 'vanish' | 'stalk' = 'drift'
+    ) {
       anchor = undefined;
       const from = pos;
       position(x, y);
-      const dx = pos.x - from.x,
-        dy = pos.y - from.y;
+      const dx = pos.x - from.x;
       const end = at(pos.x, pos.y);
       const duration =
-        kind === 'walk'
-          ? clamp(Math.abs(dx) * 7, 480, 1700)
-          : kind === 'climb'
-            ? 900
-            : ghost
-              ? 1050
-              : 540;
+        style === 'rush'
+          ? 480
+          : style === 'stalk'
+            ? 3100
+            : kind === 'walk'
+              ? clamp(Math.abs(dx) * 7, 480, 1700)
+              : kind === 'climb'
+                ? 900
+                : ghost
+                  ? 1050
+                  : 540;
       const start = at(from.x, from.y);
       const arc = Math.max(68, Math.min(pos.y, from.y) - (ghost ? 40 : 65));
       const frames =
         kind === 'walk'
           ? [start, end]
-          : kind === 'climb'
-            ? [
-                start,
-                at(from.x, from.y - 12),
-                at(from.x, pos.y + 22),
-                at((from.x + pos.x) / 2, arc),
-                end,
-              ]
-            : [
-                start,
-                at(from.x + dx * 0.26, from.y + dy * 0.26 - 28),
-                at(from.x + dx * 0.58, arc),
-                end,
-              ];
+          : [
+              start,
+              at(from.x, from.y - 12),
+              at(from.x, pos.y + 22),
+              at((from.x + pos.x) / 2, arc),
+              end,
+            ];
+      rushing = style === 'rush';
       travel = dock.animate(
-        frames.map((transform) => ({ transform })),
-        { duration, easing: kind === 'walk' ? 'linear' : 'ease-in-out' }
+        kind === 'walk' || kind === 'climb'
+          ? frames.map((transform) => ({ transform }))
+          : flight(
+              from,
+              pos,
+              ghost ? (style === 'stalk' ? 'drift' : style) : 'jump'
+            ),
+        {
+          duration,
+          easing:
+            kind === 'walk' || kind === 'fall' || kind === 'leap'
+              ? 'linear'
+              : 'ease-in-out',
+        }
       );
       express(kind, tile);
+      rushing = false;
       later(() => {
         anchor = tile;
         if (tile) {
@@ -322,14 +360,8 @@
             return;
           }
         }
-        if (ghost && tile && !blocked()) {
-          if (
-            tile.querySelector('img') &&
-            performance.now() - lastPossession > 12500
-          )
-            possess(tile);
-          else peek(tile);
-        } else settleHere();
+        if (ghost && tile && !blocked()) haunt(tile);
+        else settleHere();
       }, duration);
     }
     function explore() {
@@ -346,6 +378,28 @@
       if (now - lastInput > 45000) {
         if (mood !== 'sleep') express('sleep');
         later(explore, 12000);
+        return;
+      }
+      if (ghost && Math.random() < 0.73) {
+        let mode = roam();
+        const friend = neighbor(name);
+        if (mode === 'watch' && !friend) {
+          settleHere();
+          return;
+        }
+        if (mode === 'rush') {
+          if (now - lastRush < 90000) mode = 'drift';
+          else lastRush = now;
+        }
+        const target =
+          mode === 'watch' ? friend : mode === 'stalk' ? point : undefined;
+        const x = target
+          ? target.x + (target.x < innerWidth / 2 ? 1 : -1) * size() * 2
+          : innerWidth * (0.08 + Math.random() * 0.8);
+        const y = target
+          ? target.y - size() * 1.6
+          : innerHeight * (0.16 + Math.random() * 0.6);
+        travelTo(x, y, 'swoop', undefined, mode === 'watch' ? 'drift' : mode);
         return;
       }
       const dest =
@@ -370,9 +424,7 @@
         const y = r.top - size() * 0.93;
         if (anchor === tile && Math.abs(pos.y - y) < 8) {
           if (ghost) {
-            if (tile.querySelector('img') && now - lastPossession > 12500)
-              possess(tile);
-            else peek(tile);
+            haunt(tile);
           } else
             travelTo(
               Math.abs(x - pos.x) < 35
@@ -407,55 +459,129 @@
         );
       }
     }
+    let direction = 0;
+    function rideScroll(down: boolean) {
+      interruptTravel();
+      anchor = undefined;
+      const from = pos;
+      const edge = pos.x < innerWidth / 2 ? 8 : innerWidth - size() - 8;
+      gesture?.cancel();
+      const chute =
+        !ghost && down && from.y < innerHeight * 0.63 && Math.random() < 0.35;
+      effect = chute ? 'chute' : '';
+      mood = ghost ? 'swoop' : down ? 'fall' : 'climb';
+      const buddy = neighbor(name);
+      const y = down ? innerHeight - size() - 16 : 95;
+      position(
+        ghost
+          ? buddy && innerWidth < 600
+            ? buddy.x < innerWidth / 2
+              ? innerWidth - size() - 12
+              : 12
+            : innerWidth * (0.12 + Math.random() * 0.7)
+          : down
+            ? pos.x
+            : edge,
+        ghost ? pos.y + (down ? 1 : -1) * innerHeight * 0.27 : y
+      );
+      const style = ghost
+        ? roamScroll()
+        : down
+          ? chute
+            ? 'chute'
+            : 'drop'
+          : 'jump';
+      const path = flight(from, pos, style);
+      if (!ghost && !down) {
+        for (let i = 0; i < path.length; i++) {
+          const t = i / (path.length - 1);
+          const x = from.x + (pos.x - from.x) * Math.min(1, t * 3);
+          const y = from.y + (pos.y - from.y) * t;
+          path[i].transform =
+            at(x, y) + ' rotate(' + Math.sin(t * 20) * 9 + 'deg)';
+        }
+      }
+      travel = dock.animate(path, {
+        duration: chute ? 1250 : ghost ? 840 : 650,
+        easing: down ? 'linear' : 'ease-out',
+      });
+      travel.onfinish = () => {
+        effect = '';
+        if (!ghost && (chute || !down) && !scrolling && !blocked()) {
+          const ledge = landing(pos.x, pos.y);
+          if (ledge) {
+            travelTo(
+              clamp(pos.x, ledge.r.left, ledge.r.right - size()),
+              ledge.r.top - size() * 0.93,
+              'leap',
+              ledge.tile
+            );
+            return;
+          }
+        }
+        if (!ghost && down && !chute && Math.abs(pos.y - from.y) > 150) {
+          effect = 'stars';
+          mood = 'tired';
+          gesture = trigger.animate(
+            [
+              'scaleY(.6)',
+              'rotate(-65deg)',
+              'rotate(-65deg)',
+              'rotate(9deg)',
+              'none',
+            ].map((transform) => ({ transform })),
+            { duration: 1700 }
+          );
+          gesture.onfinish = () => {
+            effect = '';
+            if (!scrolling) settleHere();
+          };
+        } else if (!scrolling) {
+          if (!ghost && !down) later(explore, 120);
+          else settleHere();
+        }
+      };
+    }
+    const roamScroll = shuffleCycle(['drift', 'vanish', 'rush'] as const);
     function scroll() {
       const delta = scrollY - lastScroll;
       lastScroll = scrollY;
       if (!delta || motion.matches) return;
       if (menu) close();
       lastInput = performance.now();
+      if (Math.sign(distance) !== Math.sign(delta)) distance = 0;
       distance += delta;
       if (!scrolling) {
         scrolling = true;
         cancelHold();
+        direction = 0;
+        effect = '';
+        gesture?.cancel();
         interruptTravel();
         clearTimeout(action);
-        if (mood === 'hide') gesture?.cancel();
+
         trick?.cancel();
         if (mood !== 'love' && mood !== 'annoyed') mood = 'sit';
       }
+      if (
+        Math.abs(distance) > innerHeight * 0.18 &&
+        (direction !== Math.sign(distance) ||
+          (ghost && travel?.playState !== 'running')) &&
+        !blocked()
+      ) {
+        direction = Math.sign(distance);
+        distance = 0;
+        rideScroll(direction > 0);
+      }
       clearTimeout(settle);
       settle = window.setTimeout(() => {
-        const fast = Math.abs(distance) > innerHeight * 0.85;
-        const down = distance > 0;
         distance = 0;
         near = false;
         scrolling = false;
         follow();
-        if (blocked()) {
-          plan();
-          return;
-        }
-        if (fast && !ghost) lastLine = -Infinity;
-        if (fast) {
-          const event = ghost ? 'swoop' : down ? 'fall' : 'tired';
-          express(event);
-          const poses = ghost
-            ? ['translateX(-100px)', 'translateY(-28px)', 'none']
-            : down
-              ? [
-                  'translateY(-145px) rotate(-22deg)',
-                  'translateY(-116px)',
-                  'translateY(0) scaleY(.7)',
-                  'translateY(-12px)',
-                  'none',
-                ]
-              : ['scaleY(.8)', 'scaleY(1)', 'scaleY(.84)', 'none'];
-          gesture = trigger.animate(
-            poses.map((transform) => ({ transform })),
-            { duration: down ? 790 : 1200 }
-          );
-          later(settleHere, 2400);
-        } else later(explore, ghost ? 1650 : 850);
+        if (effect || travel?.playState === 'running') return;
+        if (!anchor && !ghost && !blocked()) later(explore, 350);
+        else settleHere();
       }, 230);
     }
     function watch(e: PointerEvent) {
@@ -493,9 +619,9 @@
       ) {
         lastGrid = now;
         const phrase = say('sit', e.target.closest('.gh-chassis') ?? undefined);
-        if (phrase && now - lastLine > 5000) {
+        if (phrase) {
           line = phrase;
-          lastLine = now;
+
           clearTimeout(message);
           message = window.setTimeout(() => (line = ''), 2400);
         }
@@ -572,9 +698,6 @@
         )
           return;
         mood = 'annoyed';
-        line = Math.random() < 0.5 ? 'Wisp!' : 'Not the tail!';
-        clearTimeout(message);
-        message = window.setTimeout(() => (line = ''), 1900);
         gesture = trigger.animate(
           [
             { transform: 'none' },
@@ -660,6 +783,10 @@
     }}
   >
     <span class:ghost class:walk={mood === 'walk'}>
+      {#if effect === 'stars'}<b aria-hidden="true" class="stars">
+          ✦ ⋆ ✦
+        </b>{:else if effect === 'chute'}<b aria-hidden="true" class="chute"
+        ></b>{/if}
       <Pet {name} {mood} {look} />
     </span>
   </button>
@@ -681,6 +808,48 @@
 />
 
 <style>
+  .stars,
+  .chute {
+    position: absolute;
+    top: -30%;
+    left: 10%;
+    width: 80%;
+    pointer-events: none;
+  }
+  .stars {
+    color: #ec541b;
+    text-shadow: 0 1px white;
+    animation: dizzy 0.4s alternate infinite;
+  }
+  @keyframes dizzy {
+    from {
+      transform: translateX(-12%) rotate(-12deg);
+    }
+    to {
+      transform: translateX(12%) rotate(12deg);
+    }
+  }
+  .chute {
+    top: -65%;
+    left: -10%;
+    width: 120%;
+    height: 55%;
+    border-radius: 100% 100% 0 0;
+    background: linear-gradient(
+      90deg,
+      #e63b1e 30%,
+      #ffe3ae 30% 70%,
+      #e63b1e 70%
+    );
+  }
+  .chute:after {
+    content: '';
+    position: absolute;
+    inset: 100% 14% -85%;
+    border-inline: 1px solid #47331c;
+    transform: perspective(20px) rotateX(-25deg);
+  }
+
   .dock {
     position: fixed;
     inset: 0 auto auto 0;
