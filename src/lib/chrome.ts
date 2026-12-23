@@ -265,7 +265,7 @@ function bootGlobalLightbox(): void {
     origin = detail.source ?? null;
     slides = detail.slides;
     isOpen = true;
-    foley.drawer(true);
+    if (!origin?.matches('[data-sound-bound]')) foley.drawer(true);
     document.documentElement.dataset.vernierModalOpen = 'true';
     document.body.style.overflow = 'hidden';
     renderSlide(detail.index ?? 0, true);
@@ -479,6 +479,21 @@ export function bootVernierChrome(): void {
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement | null;
     if (target?.closest('[data-sound-bound]')) return;
+    if (target?.closest('[data-vf-chapter]') && !target.closest('a')) return;
+    const link = target?.closest('a');
+    if (link?.matches('.resume-action-btn')) return foley.sheetTurn();
+    if (
+      link?.matches(
+        '.resume-sheet a, .resume-footer-link, .pager-card, .dossier-link, .proof-cell'
+      )
+    )
+      return foley.cardSettle(0.88);
+    if (
+      link?.matches(
+        '.links-row, .spec-tag-link, .vf-ch-link, .inline-action-link'
+      )
+    )
+      return foley.tabPress();
     const el = target?.closest('[data-foley]');
     if (el) {
       const kind = el.getAttribute('data-foley');
@@ -500,17 +515,23 @@ export function bootVernierChrome(): void {
 
   // Subtle fine-pointer desktop hover whisper on primary tactile controls (zero hover SFX on touch)
   const fineHoverQuery = window.matchMedia('(any-hover: hover)');
+  const paperLinks =
+    '.resume-stage a, .resume-footer-link, .dossier-link, .pager-card, .proof-cell, .links-row, .links-direct-strip a, .spec-tag-link, .vf-ch-link, .inline-action-link, .film-cell, .sr-card-trigger, .sr-list-row';
   let lastHoveredEl: Element | null = null;
   document.addEventListener(
     'pointerover',
     (e) => {
       if (!fineHoverQuery.matches || e.pointerType === 'touch') return;
       const hit = (e.target as HTMLElement | null)?.closest(
-        'a.desk-link, a.btn-machined, a.dossier-link, a.portal-row, a.footer-icon-btn, a.gh-org-trigger, button.sr-pill, button.vs-trigger, button.vs-option, button.instrument-btn, button.filter-btn'
+        paperLinks +
+          ', a.desk-link, a.btn-machined, a.portal-row, a.footer-icon-btn, a.gh-org-trigger, button.sr-pill, button.vs-trigger, button.vs-option, button.instrument-btn, button.filter-btn'
       );
       if (!hit || hit === lastHoveredEl) return;
       lastHoveredEl = hit;
-      foley.hover();
+      if (hit.matches('.film-cell, .sr-card-trigger, .sr-list-row'))
+        foley.filmAdvance();
+      else if (hit.matches(paperLinks)) foley.brush(0.87);
+      else foley.hover();
     },
     { passive: true }
   );
@@ -525,6 +546,17 @@ export function bootVernierChrome(): void {
     },
     { passive: true }
   );
+
+  document.addEventListener('focusin', (event) => {
+    const hit = event.target;
+    if (
+      hit instanceof HTMLElement &&
+      hit.matches(paperLinks) &&
+      hit.matches(':focus-visible')
+    ) {
+      foley.brush(0.82);
+    }
+  });
 
   // 4. Desktop KDE Foot Terminal & Global Full-Screen Photo Lightbox
   document
