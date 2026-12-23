@@ -16,6 +16,7 @@ import VernierRuler from '@/components/chrome/VernierRuler.astro';
 import BrandMark from '@/components/icons/BrandMark.astro';
 import TerminalConsole from '@/components/islands/TerminalConsole.svelte';
 import { GOOGLE_SITE_VERIFICATION, IDENTITY } from '@/data/identity';
+import { getBrandIconPath } from '@/lib/brand-icons';
 import { buildJsonLdGraph, buildPageMeta } from '@/lib/seo';
 import { buildTerminalSnapshot } from '@/lib/terminal-data';
 
@@ -57,6 +58,7 @@ const projectEntries = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
 );
 const terminalDrawerSnapshot = buildTerminalSnapshot(projectEntries, false);
+const fedoraIconPath = getBrandIconPath('fedora') ?? '';
 ---
 
 <!doctype html>
@@ -202,6 +204,7 @@ const terminalDrawerSnapshot = buildTerminalSnapshot(projectEntries, false);
       client:idle
       transition:persist="vernier-terminal"
       snapshot={terminalDrawerSnapshot}
+      fedoraIconPath={fedoraIconPath}
     />
 
     <script>

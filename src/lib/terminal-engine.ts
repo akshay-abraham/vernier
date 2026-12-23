@@ -195,7 +195,84 @@ export function getTerminalCompletions(
       .map((opt) => `dnf ${opt}`);
   }
 
+  if (head === 'systemctl') {
+    const rest = trimmed.slice(head.length).trimStart().toLowerCase();
+    return ['--user status blab', '--user list-units']
+      .filter((opt) => opt.startsWith(rest))
+      .map((opt) => `systemctl ${opt}`);
+  }
+
+  if (head === 'plasmashell') {
+    return ['--version']
+      .filter((opt) => opt.startsWith(argPrefix))
+      .map((opt) => `plasmashell ${opt}`);
+  }
+
+  if (head === 'kscreen-doctor') {
+    return ['-o']
+      .filter((opt) => opt.startsWith(argPrefix))
+      .map((opt) => `kscreen-doctor ${opt}`);
+  }
+
   return [];
+}
+
+/**
+ * Returns a single zsh-autosuggestions style inline completion candidate
+ * for the current raw input, prioritizing recent history before built-in
+ * commands and common multi-token Fedora/KDE invocations.
+ */
+export function getInlineGhostSuggestion(
+  rawInput: string,
+  history: readonly string[],
+  snapshot: TerminalSnapshot
+): string {
+  if (!rawInput || rawInput.startsWith(' ')) return '';
+  const lower = rawInput.toLowerCase();
+
+  for (const prev of history) {
+    if (prev.toLowerCase().startsWith(lower) && prev.length > rawInput.length) {
+      return prev;
+    }
+  }
+
+  const compoundSuggestions = [
+    'fastfetch',
+    'neofetch',
+    'kinfo',
+    'plasmashell --version',
+    'kscreen-doctor -o',
+    'dnf repolist',
+    'systemctl --user status blab',
+    'cat /etc/os-release',
+    'projects',
+    'awards',
+    'skills',
+    'watch',
+    'github',
+    'links',
+    'whoami',
+    'companion wisp',
+    'companion cat',
+    'companion fold',
+    'sfx toggle',
+    'pulse',
+    'help',
+    'clear',
+    'exit',
+  ];
+
+  for (const phrase of compoundSuggestions) {
+    if (phrase.startsWith(lower) && phrase.length > rawInput.length) {
+      return phrase;
+    }
+  }
+
+  const completions = getTerminalCompletions(rawInput, snapshot);
+  const first = completions.find(
+    (c) => c.toLowerCase().startsWith(lower) && c.length > rawInput.length
+  );
+  return first ?? '';
 }
 
 function formatProjectDossier(project: TerminalProjectItem): TerminalLine[] {

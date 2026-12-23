@@ -3,6 +3,7 @@
   import { getFoley } from '@/lib/foley';
   import {
     executeTerminalCommand,
+    getInlineGhostSuggestion,
     getTerminalCompletions,
     type TerminalLine,
     type TerminalSnapshot,
@@ -10,9 +11,10 @@
 
   interface Props {
     snapshot: TerminalSnapshot;
+    fedoraIconPath: string;
   }
 
-  let { snapshot }: Props = $props();
+  let { snapshot, fedoraIconPath }: Props = $props();
 
   interface HistoryEntry {
     id: number;
@@ -27,7 +29,7 @@
   let cmdHistory = $state<string[]>([]);
   let historyCursor = $state(-1);
   let lastExitCode = $state<0 | 1>(0);
-  let lastDurationMs = $state(12);
+  let lastDurationMs = $state(11);
   let seq = 1;
 
   let entries = $state<HistoryEntry[]>([
@@ -36,7 +38,7 @@
       lines: [
         {
           kind: 'muted',
-          text: 'foot 1.28.0 · zsh · oh-my-posh (akshay.omp.json) · type `help`, `fastfetch`, `kinfo`, or `lyra`',
+          text: 'vernier shell · zsh · type `fastfetch`, `kinfo`, `lyra`, or `help` (Tab / → accepts inline hints)',
         },
       ],
     },
@@ -45,16 +47,14 @@
   let inputEl = $state<HTMLInputElement | null>(null);
   let scrollEl = $state<HTMLDivElement | null>(null);
 
-  const quickCommands = [
-    'fastfetch',
-    'kinfo',
-    'lyra',
-    'projects',
-    'awards',
-    'dnf repolist',
-    'systemctl --user status blab',
-    'help',
-  ];
+  const inlineSuggestion = $derived(
+    getInlineGhostSuggestion(input, cmdHistory, snapshot)
+  );
+  const ghostSuffix = $derived(
+    inlineSuggestion && inlineSuggestion.length > input.length
+      ? inlineSuggestion.slice(input.length)
+      : ''
+  );
 
   function isDesktopCapable(): boolean {
     if (typeof window === 'undefined') return false;
@@ -161,10 +161,39 @@
     void focusAndScroll();
   }
 
+  function acceptInlineGhost(): boolean {
+    if (!ghostSuffix || !inlineSuggestion) return false;
+    input = inlineSuggestion;
+    getFoley().tick();
+    return true;
+  }
+
   function handleKeydown(e: KeyboardEvent) {
     if (e.key === 'Enter') {
       e.preventDefault();
       runCommand(input);
+    } else if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+      e.preventDefault();
+      entries = [];
+      getFoley().tick();
+    } else if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      if (input) {
+        entries = [
+          ...entries,
+          { id: seq++, command: `${input}^C`, exitCode: 1, lines: [] },
+        ];
+        input = '';
+        void focusAndScroll();
+      }
+    } else if (e.key === 'ArrowRight' && ghostSuffix && inputEl) {
+      const atEnd =
+        inputEl.selectionStart === input.length &&
+        inputEl.selectionEnd === input.length;
+      if (atEnd) {
+        e.preventDefault();
+        acceptInlineGhost();
+      }
     } else if (e.key === 'ArrowUp') {
       if (cmdHistory.length === 0) return;
       e.preventDefault();
@@ -182,6 +211,7 @@
       }
     } else if (e.key === 'Tab') {
       e.preventDefault();
+      if (acceptInlineGhost()) return;
       const matches = getTerminalCompletions(input, snapshot);
       if (matches.length === 1) {
         input = matches[0];
@@ -265,32 +295,32 @@
     class:is-expanded={isExpanded}
     role="dialog"
     aria-modal="true"
-    aria-label="Foot Terminal (KDE Plasma)"
+    aria-label="Vernier Terminal"
   >
-    <!-- Modernized KDE Plasma Breeze Dark Titlebar -->
+    <!-- Ultra-thin Modernized KDE Plasma Titlebar -->
     <header class="kde-titlebar">
       <div class="kde-title-left">
         <span class="kde-app-icon" aria-hidden="true">
           <svg
-            width="15"
-            height="15"
+            width="13"
+            height="13"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2.1"
+            stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
           >
             <rect x="2.5" y="4" width="19" height="16" rx="3" />
-            <path d="m7 9.5 3 2.5-3 2.5" />
-            <path d="M12.5 14.5h4.5" />
+            <path d="m7.5 9.5 3 2.5-3 2.5" />
+            <path d="M13 14.5h3.5" stroke="#E63B1E" />
           </svg>
         </span>
       </div>
 
       <span class="kde-title-text">zsh · akshay@fedora: ~/vernier</span>
 
-      <!-- Authentic KDE Plasma Minimal Window Controls -->
+      <!-- Minimal KDE Plasma Breeze Window Controls -->
       <div class="kde-win-controls">
         <button
           type="button"
@@ -300,12 +330,12 @@
           title="Minimize"
         >
           <svg
-            width="12"
-            height="12"
+            width="10"
+            height="10"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.6"
+            stroke-width="1.5"
             stroke-linecap="round"
             stroke-linejoin="round"
           >
@@ -323,12 +353,12 @@
           title={isExpanded ? 'Restore' : 'Maximize'}
         >
           <svg
-            width="12"
-            height="12"
+            width="10"
+            height="10"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.6"
+            stroke-width="1.5"
             stroke-linecap="round"
             stroke-linejoin="round"
           >
@@ -347,12 +377,12 @@
           title="Close (Esc)"
         >
           <svg
-            width="12"
-            height="12"
+            width="10"
+            height="10"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.7"
+            stroke-width="1.6"
             stroke-linecap="round"
           >
             <path d="m4.5 4.5 7 7m0-7-7 7" />
@@ -361,7 +391,7 @@
       </div>
     </header>
 
-    <!-- Foot 1.28.0 Body (Pure #0d1117 GitHub Dark Base, Zero Compass Pattern) -->
+    <!-- Vernier Carbon Terminal Viewport -->
     <div
       class="foot-viewport"
       bind:this={scrollEl}
@@ -373,7 +403,6 @@
     >
       {#each entries as entry (entry.id)}
         {#if entry.command}
-          <!-- Transient Prompt (Exact Recreation from akshay.omp.json) -->
           <div class="omp-transient-row">
             <span
               class="omp-chevron"
@@ -386,41 +415,41 @@
           </div>
         {/if}
 
-        <div class="foot-output-block">
-          {#each entry.lines as line, idx (`${entry.id}-${idx}`)}
-            {#if line.kind === 'link' && line.href}
-              <a
-                href={line.href}
-                target={line.external ? '_blank' : undefined}
-                rel={line.external ? 'noopener noreferrer' : undefined}
-                class="foot-line is-link"
-                onclick={() => {
-                  if (!line.external) closeWindow();
-                }}
-              >
-                {line.text}
-              </a>
-            {:else}
-              <p class={`foot-line is-${line.kind}`}>{line.text}</p>
-            {/if}
-          {/each}
-        </div>
+        {#if entry.lines.length > 0}
+          <div class="foot-output-block">
+            {#each entry.lines as line, idx (`${entry.id}-${idx}`)}
+              {#if line.kind === 'link' && line.href}
+                <a
+                  href={line.href}
+                  target={line.external ? '_blank' : undefined}
+                  rel={line.external ? 'noopener noreferrer' : undefined}
+                  class="foot-line is-link"
+                  onclick={() => {
+                    if (!line.external) closeWindow();
+                  }}
+                >
+                  {line.text}
+                </a>
+              {:else}
+                <p class={`foot-line is-${line.kind}`}>{line.text}</p>
+              {/if}
+            {/each}
+          </div>
+        {/if}
       {/each}
 
-      <!-- Active 2-Line Oh My Posh Powerline Prompt (Recreated from akshay.omp.json) -->
+      <!-- Active 2-Line Oh My Posh Powerline Prompt (Vernier-native palette + Official Fedora mark) -->
       <div class="omp-prompt-wrap">
         <div class="omp-bar" aria-hidden="true">
           <span class="omp-seg is-os">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <path
-                d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.067 6.462a3.31 3.31 0 0 1 3.31 3.31c0 1.825-1.485 3.309-3.31 3.309h-2.164v2.164a3.31 3.31 0 0 1-3.31 3.31 3.31 3.31 0 0 1-3.31-3.31c0-1.825 1.485-3.309 3.31-3.309h2.164V9.772a3.31 3.31 0 0 1 3.31-3.31zm-5.474 7.624a1.158 1.158 0 0 0-1.158 1.159 1.159 1.159 0 0 0 2.317 0v-1.159zm5.474-5.474a1.159 1.159 0 0 0-1.158 1.159v1.159h1.158a1.159 1.159 0 0 0 0-2.318z"
-              />
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+              <path d={fedoraIconPath} />
             </svg>
           </span>
-          <span class="omp-seg is-path">~ / vernier</span>
+          <span class="omp-seg is-path">~/vernier</span>
           <span class="omp-seg is-git">⎇ main</span>
-          <span class="omp-seg is-node">⬢ 24.19</span>
-          <span class="omp-seg is-time">⏱ {lastDurationMs}ms</span>
+          <span class="omp-seg is-node">⬢ 24 LTS</span>
+          <span class="omp-seg is-time">{lastDurationMs}ms</span>
           <span class="omp-seg is-status" class:is-err={lastExitCode === 1}>
             {lastExitCode === 1 ? '✕' : '✓'}
           </span>
@@ -434,33 +463,31 @@
           >
             ❯
           </label>
-          <input
-            id="foot-shell-input"
-            bind:this={inputEl}
-            type="text"
-            class="foot-input"
-            bind:value={input}
-            onkeydown={handleKeydown}
-            placeholder="fastfetch, kinfo, lyra, projects, help..."
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-          />
+          <div class="foot-input-stack">
+            {#if ghostSuffix}
+              <div class="foot-ghost-layer" aria-hidden="true">
+                <span class="foot-ghost-typed">{input}</span><span
+                  class="foot-ghost-rest"
+                >
+                  {ghostSuffix}
+                </span>
+              </div>
+            {/if}
+            <input
+              id="foot-shell-input"
+              bind:this={inputEl}
+              type="text"
+              class="foot-input"
+              bind:value={input}
+              onkeydown={handleKeydown}
+              placeholder="fastfetch · kinfo · lyra · projects · help"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+          </div>
         </div>
       </div>
     </div>
-
-    <!-- Subtle Foot Quick-Command Strip -->
-    <footer class="foot-quick-bar" aria-label="Quick terminal commands">
-      {#each quickCommands as cmd (cmd)}
-        <button
-          type="button"
-          class="foot-quick-btn"
-          onclick={() => runCommand(cmd)}
-        >
-          {cmd}
-        </button>
-      {/each}
-    </footer>
   </section>
 {/if}

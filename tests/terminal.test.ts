@@ -7,6 +7,7 @@ import { FEATURED_FILMS, FILMS } from '../src/lib/films';
 import { getGithubCalendar } from '../src/lib/github';
 import {
   executeTerminalCommand,
+  getInlineGhostSuggestion,
   getTerminalCompletions,
   type TerminalSnapshot,
 } from '../src/lib/terminal-engine';
@@ -125,8 +126,27 @@ describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt',
       path.join(ROOT, 'src/styles/terminal.css'),
       'utf8'
     );
+    const svelte = fs.readFileSync(
+      path.join(ROOT, 'src/components/islands/TerminalConsole.svelte'),
+      'utf8'
+    );
+    const layout = fs.readFileSync(
+      path.join(ROOT, 'src/layouts/AtelierLayout.astro'),
+      'utf8'
+    );
+
+    // Quality Pass 2 guarantees: Vernier-native palette (no foot.ini green), thin 28px titlebar,
+    // official Fedora SVG prop, no bottom suggestion panel, inline ghost autocomplete
     expect(css).not.toContain('pattern-compass');
-    expect(css).toContain('#0d1117');
+    expect(css).toContain('#141210');
+    expect(css).toContain('height: 28px');
+    expect(css).not.toContain('#5acb76');
+    expect(css).not.toContain('#56d364');
+    expect(css).not.toContain('foot-quick-bar');
+    expect(svelte).not.toContain('foot-quick-bar');
+    expect(svelte).toContain('foot-ghost-layer');
+    expect(svelte).toContain('fedoraIconPath');
+    expect(layout).toContain("getBrandIconPath('fedora')");
   });
 
   it('supports both fastfetch and neofetch plus credible Fedora and KDE Plasma commands', () => {
@@ -163,5 +183,10 @@ describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt',
 
     expect(getTerminalCompletions('fast', snap)).toEqual(['fastfetch']);
     expect(getTerminalCompletions('ki', snap)).toEqual(['kinfo']);
+    expect(getInlineGhostSuggestion('fast', [], snap)).toBe('fastfetch');
+    expect(getInlineGhostSuggestion('sys', [], snap)).toBe(
+      'systemctl --user status blab'
+    );
+    expect(getInlineGhostSuggestion('ly', ['lyra'], snap)).toBe('lyra');
   });
 });

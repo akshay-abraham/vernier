@@ -1,16 +1,16 @@
 /* ============================================================================
-   SLICE R3 · FLOATING MODERNIZED KDE PLASMA + FOOT TERMINAL (DESKTOP ONLY)
-   Faithful to /home/akshay/cs50/configs/foot.ini (#0d1117 base, #5acb76 accent)
-   and /home/akshay/akshay.omp.json Oh My Posh 2-line powerline prompt.
-   NO compass background pattern. ZERO frosted glass blur. ZERO purple.
-   Strictly disabled on mobile & coarse-pointer devices.
+   QUALITY PASS 2 · FLOATING MODERNIZED KDE PLASMA TERMINAL (DESKTOP ONLY)
+   100% Vernier-native palette: Anodized Carbon, Archival Ivory, Signal
+   Vermilion, Warm Brass, and Official Fedora Blue (ZERO green anywhere).
+   Ultra-thin KDE chrome, JetBrains Mono, inline ghost autosuggestions, and
+   integrated disappearing scrollbar. Strictly disabled on mobile/touch.
    ============================================================================ */
 
 .kde-term-backdrop {
   position: fixed;
   inset: 0;
   z-index: 540;
-  background: rgba(9, 11, 15, 0.56);
+  background: rgba(16, 14, 12, 0.56);
 }
 
 .kde-term-window {
@@ -18,39 +18,40 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: min(860px, calc(100vw - 44px));
-  height: min(560px, 78svh);
+  width: min(840px, calc(100vw - 44px));
+  height: min(540px, 76svh);
   z-index: 560;
-  border-radius: 12px;
-  border: 1px solid #30363d;
-  background: #0d1117;
-  color: #c9d1d9;
+  border-radius: 11px;
+  border: 1px solid rgba(246, 242, 233, 0.14);
+  background: #141210;
+  color: #ede7dc;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   font-family: var(--font-mono);
+  font-variant-ligatures: contextual;
   box-shadow:
-    0 32px 84px rgba(0, 0, 0, 0.62),
-    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    0 34px 88px rgba(10, 9, 8, 0.68),
+    0 0 0 1px rgba(246, 242, 233, 0.04) inset;
   transition:
     width 220ms var(--ease-mechanical),
     height 220ms var(--ease-mechanical);
 }
 
 .kde-term-window.is-expanded {
-  width: min(1160px, calc(100vw - 36px));
-  height: min(740px, 88svh);
+  width: min(1140px, calc(100vw - 36px));
+  height: min(720px, 86svh);
 }
 
-/* Modernized KDE Plasma Breeze Dark Titlebar */
+/* Ultra-thin Modernized KDE Plasma Titlebar (28px) */
 .kde-titlebar {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) 84px;
+  grid-template-columns: 72px minmax(0, 1fr) 72px;
   align-items: center;
-  height: 36px;
-  padding: 0 10px;
-  background: #1b2028;
-  border-bottom: 1px solid #2b313a;
+  height: 28px;
+  padding: 0 8px;
+  background: #1b1815;
+  border-bottom: 1px solid rgba(246, 242, 233, 0.09);
   user-select: none;
 }
 
@@ -60,20 +61,21 @@
 }
 
 .kde-app-icon {
-  color: #5acb76;
+  color: #e6dfd4;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 
 .kde-title-text {
   text-align: center;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  color: #d8dee6;
+  letter-spacing: 0.01em;
+  color: rgba(246, 242, 233, 0.72);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -83,16 +85,16 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 3px;
 }
 
 .kde-ctrl-btn {
   appearance: none;
   border: 0;
   background: transparent;
-  color: #9ba5b4;
-  width: 24px;
-  height: 24px;
+  color: rgba(246, 242, 233, 0.56);
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -104,33 +106,64 @@
 
 @media (any-hover: hover) {
   .kde-ctrl-btn:hover {
-    background: #2c333f;
-    color: #ffffff;
+    background: rgba(246, 242, 233, 0.11);
+    color: #fdfbf6;
   }
   .kde-ctrl-btn.is-close:hover {
-    background: #da4453;
-    color: #ffffff;
+    background: var(--vermilion);
+    color: #fdfbf6;
   }
 }
 
-/* Foot 1.28.0 Viewport */
+/* Vernier Carbon Terminal Viewport + Disappearing Thin Scrollbar */
 .foot-viewport {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px 16px 18px;
-  background: #0d1117;
+  padding: 15px 18px 20px;
+  background: #141210;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
   font-size: 12.5px;
-  line-height: 1.56;
+  line-height: 1.6;
   cursor: text;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+@media (any-hover: hover) {
+  .foot-viewport:hover {
+    scrollbar-color: rgba(246, 242, 233, 0.2) transparent;
+  }
+}
+
+.foot-viewport::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.foot-viewport::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.foot-viewport::-webkit-scrollbar-thumb {
+  background: rgba(246, 242, 233, 0.06);
+  border-radius: 999px;
+  transition: background 180ms ease;
+}
+
+.foot-viewport:hover::-webkit-scrollbar-thumb {
+  background: rgba(246, 242, 233, 0.22);
+}
+
+.foot-viewport::-webkit-scrollbar-thumb:hover {
+  background: rgba(230, 59, 30, 0.72);
 }
 
 .foot-viewport ::selection {
-  background: #5acb76;
-  color: #0d1117;
+  background: var(--vermilion);
+  color: #fdfbf6;
 }
 
 .omp-transient-row {
@@ -141,18 +174,18 @@
 }
 
 .omp-chevron {
-  color: #d4e157;
+  color: var(--vermilion);
   font-weight: 700;
   user-select: none;
   flex-shrink: 0;
 }
 
 .omp-chevron.is-err {
-  color: #ff5252;
+  color: #ff6b52;
 }
 
 .foot-cmd-text {
-  color: #ffffff;
+  color: #fdfbf6;
   font-weight: 600;
 }
 
@@ -169,65 +202,66 @@
 }
 
 .foot-line.is-accent {
-  color: #e3b341;
+  color: var(--brass);
   font-weight: 700;
 }
 
 .foot-line.is-text {
-  color: #c9d1d9;
+  color: #ede7dc;
 }
 
 .foot-line.is-muted {
-  color: #7d8590;
+  color: #8c8479;
 }
 
 .foot-line.is-success {
-  color: #56d364;
+  color: #f0c96e;
 }
 
 .foot-line.is-error {
-  color: #ff7b72;
+  color: #ff7a64;
 }
 
 .foot-line.is-fedora {
-  color: #58a6ff;
+  color: #5b93dd;
   font-weight: 700;
   white-space: pre;
 }
 
 .foot-line.is-ascii {
-  color: #5acb76;
+  color: var(--vermilion);
   font-weight: 700;
   white-space: pre;
 }
 
 .foot-line.is-link {
-  color: #5acb76;
+  color: #f48b74;
   text-decoration: underline;
-  text-decoration-color: rgba(90, 203, 118, 0.55);
+  text-decoration-color: rgba(230, 59, 30, 0.55);
   text-underline-offset: 3px;
   width: fit-content;
 }
 
 @media (any-hover: hover) {
   .foot-line.is-link:hover {
-    color: #79e292;
+    color: #fdfbf6;
+    text-decoration-color: var(--vermilion);
   }
 }
 
-/* Active 2-Line Oh My Posh Powerline Prompt (akshay.omp.json) */
+/* Active 2-Line Oh My Posh Powerline Prompt (Vernier Palette + Official Fedora Mark) */
 .omp-prompt-wrap {
   margin-top: 6px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .omp-bar {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: stretch;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   line-height: 1;
   gap: 0;
@@ -238,125 +272,128 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 22px;
-  padding: 0 11px 0 15px;
-  color: #ffffff;
+  height: 20px;
+  padding: 0 10px 0 14px;
+  color: #fdfbf6;
   clip-path: polygon(
     0 0,
-    calc(100% - 7px) 0,
+    calc(100% - 6px) 0,
     100% 50%,
-    calc(100% - 7px) 100%,
+    calc(100% - 6px) 100%,
     0 100%,
-    7px 50%
+    6px 50%
   );
-  margin-left: -6px;
+  margin-left: -5px;
 }
 
 .omp-seg.is-os {
   margin-left: 0;
-  padding: 0 12px 0 10px;
-  background: #3366b8;
-  border-radius: 11px 0 0 11px;
+  padding: 0 11px 0 9px;
+  background: #3c6eb4;
+  color: #ffffff;
+  border-radius: 10px 0 0 10px;
   clip-path: polygon(
     0 0,
-    calc(100% - 7px) 0,
+    calc(100% - 6px) 0,
     100% 50%,
-    calc(100% - 7px) 100%,
+    calc(100% - 6px) 100%,
     0 100%
   );
 }
 
 .omp-seg.is-path {
-  background: #5b8dd9;
-  color: #ffffff;
+  background: #2b2723;
+  color: #f6f2e9;
 }
 
 .omp-seg.is-git {
-  background: #c8b84a;
+  background: var(--brass);
   color: #161412;
 }
 
 .omp-seg.is-node {
-  background: #5ba35b;
-  color: #ffffff;
+  background: var(--vermilion);
+  color: #fdfbf6;
 }
 
 .omp-seg.is-time {
-  background: #6e7a8a;
-  color: #ffffff;
+  background: #37322c;
+  color: #d6cec2;
 }
 
 .omp-seg.is-status {
-  background: #3d9e7a;
-  color: #ffffff;
-  padding-right: 12px;
-  border-radius: 0 11px 11px 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 7px 50%);
+  background: #f6f2e9;
+  color: #161412;
+  padding-right: 11px;
+  border-radius: 0 10px 10px 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 6px 50%);
 }
 
 .omp-seg.is-status.is-err {
-  background: #c0486a;
+  background: var(--vermilion-deep);
+  color: #fdfbf6;
 }
 
+/* Input Line with Zsh-Style Inline Ghost Autocomplete */
 .omp-input-line {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.foot-input {
+.foot-input-stack {
+  position: relative;
   flex: 1;
   min-width: 0;
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: #ffffff;
+  display: flex;
+  align-items: center;
+}
+
+.foot-ghost-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  white-space: pre;
+  overflow: hidden;
   font-family: var(--font-mono);
   font-size: 12.5px;
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+
+.foot-ghost-typed {
+  color: transparent;
+}
+
+.foot-ghost-rest {
+  color: rgba(237, 231, 220, 0.34);
+}
+
+.foot-input {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: #fdfbf6;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  letter-spacing: normal;
   outline: none;
-  caret-color: #5acb76;
+  caret-color: var(--vermilion);
 }
 
 .foot-input::placeholder {
-  color: #484f58;
+  color: rgba(237, 231, 220, 0.28);
 }
 
-/* Quick command strip */
-.foot-quick-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 9px 14px;
-  background: #131820;
-  border-top: 1px solid #242a33;
-}
-
-.foot-quick-btn {
-  appearance: none;
-  padding: 4px 9px;
-  border-radius: 6px;
-  border: 1px solid #2b323c;
-  background: #1a2029;
-  color: #b1bac4;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    border-color 140ms ease,
-    color 140ms ease,
-    background 140ms ease;
-}
-
-@media (any-hover: hover) {
-  .foot-quick-btn:hover {
-    border-color: #5acb76;
-    background: #1f2b24;
-    color: #5acb76;
-  }
-}
-
-/* Dedicated Desktop Header Terminal Pill (replaces dual ~/ + Cmd+K buttons) */
+/* Dedicated Desktop Header Terminal Pill */
 .term-launch-btn {
   gap: 8px;
   padding: 0 13px;
