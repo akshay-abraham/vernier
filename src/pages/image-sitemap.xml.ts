@@ -84,7 +84,7 @@ export const GET: APIRoute = async () => {
       images: [
         {
           loc: absoluteUrl('/og/skills.png'),
-          title: `${IDENTITY.name} Systems Patchbay Technical Stack`,
+          title: `${IDENTITY.name} Technical Stack`,
           caption:
             'Interactive bidirectional matrix mapping languages, web frameworks, native Rust Linux utilities, AI pipelines, and hardware.',
           geoLocation: IDENTITY.location.label,

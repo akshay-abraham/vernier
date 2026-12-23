@@ -292,7 +292,7 @@ function getDirectoryEntries(
         perms: 'drwxr-xr-x',
         modified: 'Dec 22 14:15',
         href: '/skills',
-        note: 'interactive patchbay',
+        note: 'tools by project',
       },
       {
         name: 'watch',

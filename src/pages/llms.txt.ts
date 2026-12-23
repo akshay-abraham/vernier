@@ -56,7 +56,7 @@ export const GET: APIRoute = async () => {
     `- [Home](${SITE_URL}/)`,
     `- [Projects](${SITE_URL}/projects)`,
     `- [Journey & Story](${SITE_URL}/journey)`,
-    `- [Skills Patchbay](${SITE_URL}/skills)`,
+    `- [Skills](${SITE_URL}/skills)`,
     `- [Screening Room (${FILMS.length} titles: ${standoutCount} Standout, ${worthCount} Worth Watching, ${passCount} Pass)](${SITE_URL}/watch)`,
     `- [Resume](${SITE_URL}/resume)`,
     `- [Links](${SITE_URL}/links)`,

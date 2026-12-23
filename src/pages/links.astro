@@ -4,7 +4,6 @@ import portraitImg from '@/assets/photos/akshay-abraham-aiboomi-portrait.webp';
 import AtelierLayout from '@/layouts/AtelierLayout.astro';
 import { IDENTITY, SITE_URL } from '@/data/identity';
 import { FILMS } from '@/lib/films';
-import { ALL_SKILLS } from '@/data/skills';
 import { getBrandIconPath } from '@/lib/brand-icons';
 import '@/styles/links.css';
 
@@ -38,8 +37,8 @@ const quickDestinations = [
   },
   {
     code: '05',
-    title: `Systems Patchbay (${ALL_SKILLS.length} Tools)`,
-    sub: 'Interactive bidirectional tool-to-build matrix',
+    title: 'My stack',
+    sub: 'Tools I use in each project',
     href: '/skills',
   },
   {
