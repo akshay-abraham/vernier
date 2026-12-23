@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { containModalFocus } from '@/lib/modal-focus';
   import { cubicOut } from 'svelte/easing';
   import { fade, fly } from 'svelte/transition';
   import VernierSelect, {
@@ -180,8 +181,10 @@
     if (typeof document !== 'undefined') {
       document.body.appendChild(node);
     }
+    const restoreFocus = containModalFocus(node);
     return {
       destroy() {
+        restoreFocus();
         node.remove();
       },
     };

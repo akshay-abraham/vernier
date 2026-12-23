@@ -1,3 +1,4 @@
+import { containModalFocus } from './modal-focus';
 import { isNavActive } from '@/data/navigation';
 import { syncCompassSurfaces } from '@/lib/compass-surfaces';
 import { mountAtelierField } from '@/lib/field';
@@ -149,6 +150,7 @@ function bootGlobalLightbox(): void {
   let touchStartX = 0;
 
   let isOpen = false;
+  let restoreFocus: (() => void) | undefined;
   let swapToken = 0;
 
   const applyTransform = () => {
@@ -221,6 +223,9 @@ function bootGlobalLightbox(): void {
   const close = () => {
     if (!isOpen) return;
     isOpen = false;
+    restoreFocus?.();
+    restoreFocus = undefined;
+    ++swapToken;
     lb.setAttribute('data-open', 'false');
     lb.setAttribute('aria-hidden', 'true');
     delete document.documentElement.dataset.vernierModalOpen;
@@ -243,7 +248,9 @@ function bootGlobalLightbox(): void {
     renderSlide(detail.index ?? 0, true);
     lb.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(() => {
+      if (!isOpen) return;
       lb.setAttribute('data-open', 'true');
+      restoreFocus ??= containModalFocus(lb);
     });
   });
 
