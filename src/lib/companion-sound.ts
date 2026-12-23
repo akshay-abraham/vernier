@@ -84,10 +84,47 @@ export function voice(
         layer(d, 900, 300, 0.32, cue === 'sleep' ? 0.09 : 0.2, true, 0.065);
       layer(0.29, 240, 146, 0.35, 0.026, false, 0.05);
       break;
-    case 'love':
-      for (let i = 0; i < 12; i++) layer(i * 0.041, 112, 88, 0.082, 0.038);
-      layer(0.15, 312, 425, 0.32, 0.032, false, 0.085);
+    case 'love': {
+      if (ghost) {
+        layer(0, 273, 381, 0.39, 0.042, false, 0.055);
+        layer(0.12, 423, 544, 0.45, 0.028, false, 0.085);
+        break;
+      }
+      // One breath, with a soft break at the change of direction. Modulate
+      // filtered pink noise so the throat pulses share a continuous texture.
+      const breath = ac.createBufferSource();
+      breath.buffer = noise;
+      breath.loop = true;
+      const throat = ac.createBiquadFilter();
+      throat.type = 'bandpass';
+      throat.frequency.setValueAtTime(156 * pitch, t);
+      throat.frequency.linearRampToValueAtTime(213 * pitch, t + 0.59);
+      throat.frequency.linearRampToValueAtTime(145 * pitch, t + 1.28);
+      throat.Q.value = 1.6;
+      const chest = ac.createBiquadFilter();
+      chest.type = 'lowpass';
+      chest.frequency.value = 520;
+      const flutter = ac.createGain();
+      const curve = new Float32Array(768);
+      let cycle = 0;
+      for (let i = 0; i < curve.length; i++) {
+        const u = i / (curve.length - 1);
+        cycle +=
+          (((u < 0.49 ? 25 : 22) * 1.32) / curve.length) *
+          (1 + 0.034 * Math.sin(u * 20) + 0.045 * (Math.random() - 0.5));
+        const pulse = 0.5 + 0.5 * Math.cos(cycle * 2 * Math.PI);
+        const envelope =
+          Math.sin(Math.PI * u) ** 0.55 *
+          (0.24 + 0.76 * Math.abs(Math.sin(2 * Math.PI * u)));
+        curve[i] = envelope * (0.08 + 0.46 * pulse ** 2);
+      }
+      flutter.gain.setValueCurveAtTime(curve, t, 1.32);
+      breath.connect(throat).connect(chest).connect(flutter).connect(bus);
+      breath.start(t);
+      breath.stop(t + 1.33);
+      sources.push(breath);
       break;
+    }
     case 'annoyed':
       layer(0, 399, 630, 0.1, 0.055);
       layer(0.095, 490, 211, 0.17, 0.059);
