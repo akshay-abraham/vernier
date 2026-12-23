@@ -261,7 +261,7 @@
           disabled={phase === 'demo'}
           onclick={() => {
             slow = !slow;
-            getFoley().detent();
+            getFoley().tick(slow ? 0.76 : 0.89);
           }}
         >
           <i aria-hidden="true"></i><span>Slow</span>
@@ -726,7 +726,7 @@
       0 4px #802b14,
       0 6px 5px #33231755;
   }
-  .controls button:active {
+  .controls button:not(.speed):active {
     transform: translateY(2px);
     box-shadow: 0 1px #958e82;
   }

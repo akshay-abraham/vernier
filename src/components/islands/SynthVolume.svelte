@@ -1,9 +1,13 @@
 <script lang="ts">
   import { getFoley } from '@/lib/foley';
   let { level = $bindable(80) }: { level: number } = $props();
-  let drag = $state<{ x: number; y: number; start: number; id: number } | null>(
-    null
-  );
+  let drag = $state<{
+    x: number;
+    y: number;
+    start: number;
+    axis?: 'x' | 'y';
+    id: number;
+  } | null>(null);
   let lastTick = 0;
   function set(value: number) {
     const next = Math.min(100, Math.max(0, Math.round(value)));
@@ -27,10 +31,20 @@
     if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x,
       dy = drag.y - e.clientY;
-    set(
-      drag.start +
-        (Math.abs(dx) > Math.abs(dy) ? dx : dy) * (e.shiftKey ? 0.15 : 0.85)
+    // Lock the axis after the initial gesture. Integrate from the last
+    // sample so reversing at either limit or pressing Shift never jumps.
+    if (!drag.axis) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 3) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    }
+    const delta = drag.axis === 'x' ? dx : dy;
+    drag.start = Math.max(
+      0,
+      Math.min(100, drag.start + delta * (e.shiftKey ? 0.1 : 0.55))
     );
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    set(drag.start);
   }
 </script>
 
@@ -52,6 +66,7 @@
     }}
     onpointerdown={start}
     onpointermove={change}
+    onpointerup={() => (drag = null)}
     onlostpointercapture={() => (drag = null)}
     onpointercancel={() => (drag = null)}
     onmousedown={(e) => e.preventDefault()}
