@@ -5,7 +5,13 @@ import astro from 'eslint-plugin-astro';
 
 export default [
   {
-    ignores: ['dist/**', '.astro/**', 'node_modules/**', 'public/**'],
+    ignores: [
+      'dist/**',
+      '.astro/**',
+      'node_modules/**',
+      'public/**',
+      'docs/prototypes/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

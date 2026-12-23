@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Akshay Abraham — Brand Identity Studio (Round 1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500;1,9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Martian+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&family=Unbounded:wght@500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: #111211;
+      background-image: radial-gradient(rgba(255,255,255,0.065) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: #f0efe9;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    /* Figma-like Studio Topbar */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      background: rgba(17, 18, 17, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+    }
+    .studio-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .studio-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.08);
+      color: #d6d3c9;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .studio-title h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .studio-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill-btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+      color: #d6d3c9;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    @media (any-hover: hover) {
+      .pill-btn:hover {
+        background: rgba(255,255,255,0.12);
+        color: #fff;
+      }
+    }
+    .pill-btn.active {
+      background: #f4f2eb;
+      color: #111211;
+      border-color: #f4f2eb;
+      font-weight: 600;
+    }
+
+    .studio-intro {
+      max-width: 1420px;
+      margin: 28px auto 12px;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .studio-intro h2 {
+      margin: 0 0 6px;
+      font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .studio-intro p {
+      margin: 0;
+      color: #a6a39a;
+      max-width: 68ch;
+      font-size: 14px;
+    }
+    .studio-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: #908d84;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Artboard Container */
+    .boards-wrap {
+      max-width: 1420px;
+      margin: 20px auto 80px;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+    .boards-wrap.single-mode .artboard {
+      display: none;
+    }
+    .boards-wrap.single-mode .artboard.is-selected {
+      display: block;
+    }
+
+    /* Figma Frame Wrapper */
+    .artboard-frame {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .artboard-label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #a6a39a;
+    }
+    .artboard-label strong {
+      color: #f4f2eb;
+      font-weight: 600;
+    }
+    .artboard-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .artboard-tags span {
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.09);
+      font-size: 11px;
+    }
+
+    /* Brand Board Card */
+    .brand-board {
+      border-radius: 26px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      box-shadow: 0 32px 90px rgba(0,0,0,0.48);
+      position: relative;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1.22fr;
+      gap: 0;
+    }
+    @media (max-width: 1020px) {
+      .board-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Left Column: Identity System (Monogram, Palette, Type, Philosophy) */
+    .identity-col {
+      padding: 34px 36px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    @media (max-width: 1020px) {
+      .identity-col {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        padding: 26px 22px;
+      }
+    }
+
+    .identity-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .concept-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .concept-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 2.7vw, 2.45rem);
+      line-height: 1.03;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+    }
+    .concept-pitch {
+      margin: 10px 0 0;
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 48ch;
+    }
+
+    /* Monogram Showcase Row */
+    .monogram-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .mono-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .mono-tile span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .mono-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-left: 14px;
+      margin-left: auto;
+      border-left: 1px solid var(--border);
+    }
+    .mono-lockup-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .mono-lockup-text strong {
+      font-family: var(--font-display);
+      font-size: 16px;
+      letter-spacing: -0.025em;
+    }
+    .mono-lockup-text small {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* Swatches */
+    .section-cap {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 560px) {
+      .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .swatch {
+      appearance: none;
+      padding: 0;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      color: inherit;
+      transition: transform 140ms ease;
+    }
+    @media (any-hover: hover) {
+      .swatch:hover { transform: translateY(-2px); }
+    }
+    .swatch-chip {
+      height: 46px;
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+    }
+    .swatch-info {
+      padding: 7px 8px;
+    }
+    .swatch-role {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--font-body);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .swatch-hex {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Typography Specimen */
+    .type-box {
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .type-display-sample {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 2.5vw, 2.35rem);
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+    }
+    .type-display-sample em {
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+    .type-body-sample {
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.6;
+    }
+    .type-fonts-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .type-fonts-list span {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    /* Signature Idea Box */
+    .signature-note {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px dashed var(--accent-soft);
+      background: var(--accent-tint);
+      font-family: var(--font-body);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .signature-note strong {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Right Column: Live Website Mini-Canvas */
+    .preview-col {
+      padding: 30px 32px;
+      background: var(--preview-bg, var(--bg));
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 1020px) {
+      .preview-col { padding: 24px 20px; }
+    }
+
+    /* Mini Site Nav */
+    .mini-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .mini-nav-links {
+      display: flex;
+      gap: 14px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .mini-nav-links span:first-child {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .mini-cmd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+    }
+
+    /* Mini Hero */
+    .mini-hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+      align-items: center;
+      padding: 22px;
+      border-radius: 20px;
+      background: var(--hero-surface, var(--surface));
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 600px) {
+      .mini-hero { grid-template-columns: 1fr; }
+    }
+    .mini-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-tint);
+      color: var(--accent);
+      border: 1px solid var(--accent-soft);
+      margin-bottom: 12px;
+    }
+    .mini-status i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .mini-hero h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 2.5vw, 2.3rem);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+    }
+    .mini-hero h3 em {
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-weight: 500;
+      color: var(--accent);
+    }
+    .mini-hero p {
+      margin: 10px 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .mini-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--btn-radius, 11px);
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--btn-radius, 11px);
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .mini-portrait {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 4 / 4.4;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .mini-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: var(--photo-filter, none);
+    }
+    .mini-portrait-tag {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--photo-badge-bg, rgba(16,16,16,0.78));
+      color: var(--photo-badge-ink, #fff);
+      backdrop-filter: blur(8px);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Mini Bento: Projects + Blog + GitHub Heatmap */
+    .mini-bento {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) {
+      .mini-bento { grid-template-columns: 1fr; }
+    }
+    .mini-card {
+      padding: 15px 16px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mini-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .proj-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .proj-item img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .proj-item strong {
+      font-family: var(--font-display);
+      font-size: 13px;
+      display: block;
+      line-height: 1.15;
+    }
+    .proj-item small {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+    .proj-pill {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-tint);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Writing + Lab mini card */
+    .writing-row {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+    }
+    .writing-row:last-of-type { border-bottom: 0; }
+    .writing-row strong {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .writing-row span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .lab-strip {
+      margin-top: auto;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--secondary-bg, var(--accent-tint));
+      color: var(--secondary-ink, var(--accent));
+      border: 1px solid var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    /* GitHub Contribution Heatmap Card */
+    .gh-card {
+      padding: 15px 18px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .gh-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gh-head strong {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .gh-head span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .gh-grid {
+      display: grid;
+      grid-template-columns: repeat(28, 1fr);
+      gap: 3px;
+    }
+    .gh-cell {
+      aspect-ratio: 1;
+      border-radius: 2.5px;
+      background: var(--gh-0);
+    }
+    .gh-cell[data-l="1"] { background: var(--gh-1); }
+    .gh-cell[data-l="2"] { background: var(--gh-2); }
+    .gh-cell[data-l="3"] { background: var(--gh-3); }
+    .gh-cell[data-l="4"] { background: var(--gh-4); }
+
+    /* ============================================================
+       5 DISTINCT NON-PURPLE BRAND IDENTITIES
+       ============================================================ */
+
+    /* 01 · SIGNAL VERMILION — Editorial Kinetic Studio */
+    .brand-vermilion {
+      --bg: #F6F2E9;
+      --preview-bg: #F1ECE0;
+      --surface: #FDFBF6;
+      --hero-surface: #FDFBF6;
+      --ink: #161412;
+      --muted: #605951;
+      --border: rgba(22, 20, 18, 0.12);
+      --accent: #E63B1E;
+      --accent-soft: rgba(230, 59, 30, 0.28);
+      --accent-tint: rgba(230, 59, 30, 0.08);
+      --secondary: #164A41;
+      --secondary-bg: #164A41;
+      --secondary-ink: #F6F2E9;
+      --btn-bg: #E63B1E;
+      --btn-ink: #FFFDF9;
+      --btn-radius: 999px;
+      --font-display: 'Bricolage Grotesque', sans-serif;
+      --font-editorial: 'Instrument Serif', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --gh-0: #EAE3D5;
+      --gh-1: #F7C2B4;
+      --gh-2: #F08A72;
+      --gh-3: #E63B1E;
+      --gh-4: #991E09;
+    }
+
+    /* 02 · VOLT OBSIDIAN — Industrial Systems & Kinetic Hardware */
+    .brand-volt {
+      --bg: #0B0D0A;
+      --preview-bg: #0E100C;
+      --surface: #151813;
+      --hero-surface: linear-gradient(145deg, #171B14 0%, #11130F 100%);
+      --ink: #F2F0E6;
+      --muted: #9A9E90;
+      --border: rgba(242, 240, 230, 0.12);
+      --accent: #D4FF2A;
+      --accent-soft: rgba(212, 255, 42, 0.34);
+      --accent-tint: rgba(212, 255, 42, 0.09);
+      --secondary: #FF6B2C;
+      --secondary-bg: rgba(255, 107, 44, 0.14);
+      --secondary-ink: #FF8754;
+      --btn-bg: #D4FF2A;
+      --btn-ink: #0B0D0A;
+      --btn-radius: 8px;
+      --font-display: 'Syne', sans-serif;
+      --font-editorial: 'Instrument Serif', serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'Martian Mono', monospace;
+      --photo-filter: contrast(1.06) saturate(0.92);
+      --gh-0: #1D211A;
+      --gh-1: #3E4D14;
+      --gh-2: #728F17;
+      --gh-3: #A9D41D;
+      --gh-4: #D4FF2A;
+    }
+
+    /* 03 · KLEIN COBALT — Architectural Gallery / Bauhaus */
+    .brand-cobalt {
+      --bg: #F9FAFC;
+      --preview-bg: #F1F4F9;
+      --surface: #FFFFFF;
+      --hero-surface: #FFFFFF;
+      --ink: #0A1329;
+      --muted: #52607A;
+      --border: rgba(10, 19, 41, 0.12);
+      --accent: #0047FF;
+      --accent-soft: rgba(0, 71, 255, 0.28);
+      --accent-tint: rgba(0, 71, 255, 0.07);
+      --secondary: #FF5A1F;
+      --secondary-bg: rgba(255, 90, 31, 0.1);
+      --secondary-ink: #D9410B;
+      --btn-bg: #0047FF;
+      --btn-ink: #FFFFFF;
+      --btn-radius: 10px;
+      --font-display: 'Fraunces', serif;
+      --font-editorial: 'Fraunces', serif;
+      --font-body: 'Space Grotesk', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --gh-0: #E5EBF5;
+      --gh-1: #B4CBFF;
+      --gh-2: #6694FF;
+      --gh-3: #1E60FF;
+      --gh-4: #0034BD;
+    }
+
+    /* 04 · MALABAR EMERALD & BRASS — Lush Heritage + Modern Craft */
+    .brand-emerald {
+      --bg: #0A1B17;
+      --preview-bg: #071512;
+      --surface: #102721;
+      --hero-surface: linear-gradient(155deg, #133129 0%, #0C211C 100%);
+      --ink: #F2EFE6;
+      --muted: #9DB5AC;
+      --border: rgba(242, 239, 230, 0.13);
+      --accent: #2EE59D;
+      --accent-soft: rgba(46, 229, 157, 0.3);
+      --accent-tint: rgba(46, 229, 157, 0.09);
+      --secondary: #E6B143;
+      --secondary-bg: rgba(230, 177, 67, 0.14);
+      --secondary-ink: #F2C45F;
+      --btn-bg: #E6B143;
+      --btn-ink: #0A1B17;
+      --btn-radius: 12px;
+      --font-display: 'Outfit', sans-serif;
+      --font-editorial: 'Newsreader', serif;
+      --font-body: 'Outfit', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --gh-0: #16332B;
+      --gh-1: #175C47;
+      --gh-2: #178F68;
+      --gh-3: #1FC186;
+      --gh-4: #2EE59D;
+    }
+
+    /* 05 · SOLAR OCHRE & POPPY — Sunlit Risograph Atelier */
+    .brand-solar {
+      --bg: #FBF6E8;
+      --preview-bg: #F4ECD6;
+      --surface: #FFFDF7;
+      --hero-surface: #FFFDF7;
+      --ink: #1C1915;
+      --muted: #665D4E;
+      --border: rgba(28, 25, 21, 0.14);
+      --accent: #D96B00;
+      --accent-soft: rgba(217, 107, 0, 0.32);
+      --accent-tint: rgba(245, 165, 20, 0.14);
+      --secondary: #154C43;
+      --secondary-bg: #1C1915;
+      --secondary-ink: #F5B82E;
+      --btn-bg: #1C1915;
+      --btn-ink: #FBF6E8;
+      --btn-radius: 14px;
+      --font-display: 'Unbounded', sans-serif;
+      --font-editorial: 'Newsreader', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+      --gh-0: #ECE2C9;
+      --gh-1: #F8D58B;
+      --gh-2: #F3B03E;
+      --gh-3: #D96B00;
+      --gh-4: #994300;
+    }
+
+    /* Extra Section: Game / Experiment Evolution Cards */
+    .bonus-section {
+      max-width: 1420px;
+      margin: 0 auto 90px;
+      padding: 0 24px;
+    }
+    .bonus-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+    @media (max-width: 900px) {
+      .bonus-grid { grid-template-columns: 1fr; }
+    }
+    .bonus-card {
+      padding: 22px 24px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .bonus-card small {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #d4ff2a;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .bonus-card h3 {
+      margin: 8px 0 8px;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+    .bonus-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #aaa79e;
+      line-height: 1.6;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #f4f2eb;
+      color: #111211;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="studio-bar">
+    <div class="studio-title">
+      <span class="studio-badge">Stage 01 · Brand Cards</span>
+      <h1>Akshay Abraham — Identity Studio</h1>
+    </div>
+    <nav class="studio-nav" aria-label="Brand view controls">
+      <button class="pill-btn active" data-view="all">All 5 Boards</button>
+      <button class="pill-btn" data-view="vermilion">01 Vermilion</button>
+      <button class="pill-btn" data-view="volt">02 Volt Obsidian</button>
+      <button class="pill-btn" data-view="cobalt">03 Klein Cobalt</button>
+      <button class="pill-btn" data-view="emerald">04 Malabar Emerald</button>
+      <button class="pill-btn" data-view="solar">05 Solar Atelier</button>
+    </nav>
+  </header>
+
+  <section class="studio-intro">
+    <div>
+      <h2>Five zero-purple brand identities built around your <code style="font-family:'JetBrains Mono',monospace;font-size:0.9em;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,0.08)">ak.</code> monogram</h2>
+      <p>
+        Every card below renders your exact vector monogram from Lyra, real font pairings, a live mini homepage with Lyra / Blab / Rustle, your GitHub contribution graph, and a blog/lab preview. Click any color swatch to copy its hex, or press keys <strong>1–5</strong> to focus a single board (<strong>0</strong> for all).
+      </p>
+    </div>
+    <div class="studio-meta">
+      <span>NO PURPLE</span>
+      <span>PRODUCT &amp; EXPERIENCE FIRST</span>
+      <span>ASTRO + SVELTE READY</span>
+    </div>
+  </section>
+
+  <main class="boards-wrap" id="boards"></main>
+
+  <section class="bonus-section">
+    <div class="artboard-label">
+      <span><strong>BONUS · REBUILDING THE SIGNATURE GAME &amp; COMPANION</strong> (Zero-legacy Astro / Svelte / Canvas rewrite)</span>
+      <span>Keep what people love · Delete the bugs</span>
+    </div>
+    <div class="bonus-grid">
+      <div class="bonus-card">
+        <small>Idea 01 · Upgraded Classic</small>
+        <h3>“Signal Catch” → Roaming Companion v2</h3>
+        <p>
+          Keep the core joy people loved — a crisp 12-second micro-game that unlocks a persistent roaming cat or ghost companion — but rewrite it cleanly from scratch in ~6 KB of vanilla Canvas/SVG (no 87 KB eager Lottie bundle!) and persist it cleanly across pages with Astro View Transitions (<code>transition:persist</code>).
+        </p>
+      </div>
+      <div class="bonus-card">
+        <small>Idea 02 · Product-Builder Twist</small>
+        <h3>Interactive “Build &amp; Ship” Mini-Lab</h3>
+        <p>
+          Frame the game as a tactile product/systems challenge (e.g., route signals, ship a release before the sprint timer hits 0, unlock your companion + a secret badge on your local session). Connects directly to your product-builder identity while staying playful and unexpected.
+        </p>
+      </div>
+      <div class="bonus-card">
+        <small>Idea 03 · Secret Easter-Egg Arcade</small>
+        <h3>Homepage Spark + Full <code>/lab</code> Arcade</h3>
+        <p>
+          Put one unmistakable interactive spark right on the homepage (unlocking the companion), and let clicking into <code>/lab</code> reveal a growing arcade of your weird experiments (sound toys, physics sandboxes, Svelte/React creative demos) — zero JS cost until visited.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    // Exact vector path & dot from /home/akshay/lyra/packages/assets/brand/akshay-mono.svg
+    const AK_PATH = "m 15.483887,44.380859 q -2.989746,0 -4.665528,-1.618652 -1.6757809,-1.637695 -1.6757809,-4.589355 0,-3.199219 2.0756839,-4.875 2.094726,-1.675782 6.055664,-1.713868 l 4.437011,-0.07617 v -1.047363 q 0,-2.018554 -0.704589,-2.989746 -0.70459,-0.990234 -2.3042,-0.990234 -1.485351,0 -2.189941,0.685547 -0.685547,0.666504 -0.856934,2.228027 l -5.579589,-0.266602 q 0.51416,-3.008789 2.742187,-4.551269 2.24707,-1.561524 6.112793,-1.561524 3.903809,0 6.017578,1.92334 2.11377,1.92334 2.11377,5.465332 v 7.50293 q 0,1.73291 0.380859,2.399414 0.399902,0.647461 1.313965,0.647461 0.609375,0 1.180664,-0.114258 v 2.894531 q -0.476074,0.114258 -0.856934,0.209473 -0.380859,0.09522 -0.761718,0.152344 -0.38086,0.05713 -0.818848,0.09521 -0.418945,0.03809 -0.990234,0.03809 -2.018555,0 -2.989746,-0.990235 -0.952149,-0.990234 -1.142579,-2.913574 h -0.114257 q -2.247071,4.056152 -6.779297,4.056152 z m 6.22705,-9.921386 -2.742187,0.03809 q -1.866211,0.07617 -2.646973,0.418945 -0.780761,0.32373 -1.199707,1.009277 -0.399902,0.685547 -0.399902,1.828125 0,1.466309 0.666504,2.189942 0.685547,0.704589 1.809082,0.704589 1.256836,0 2.285156,-0.685546 1.047363,-0.685547 1.637695,-1.885254 0.590332,-1.21875 0.590332,-2.570801 z M 41.571777,44 36.068359,34.668945 33.76416,36.268555 V 44 H 28.413086 V 15.740234 h 5.351074 v 16.186524 l 7.350586,-8.53125 h 5.750977 L 39.629395,31.431641 47.417969,44 Z";
+
+    function monogramSVG({ size = 44, bg, text, dot, maskId, outline = false }) {
+      if (bg === 'cutout') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="ak. monogram">
+          <mask id="${maskId}">
+            <rect width="64" height="64" fill="#fff"/>
+            <path fill="#000" d="${AK_PATH}"/>
+            <circle cx="52" cy="40.5" r="3.5" fill="#000"/>
+          </mask>
+          <rect width="64" height="64" rx="16" fill="${text}" mask="url(#${maskId})"/>
+        </svg>`;
+      }
+      if (outline) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="ak. monogram">
+          <rect x="2" y="2" width="60" height="60" rx="15" fill="none" stroke="${text}" stroke-width="2.5"/>
+          <path fill="${text}" d="${AK_PATH}"/>
+          <circle cx="52" cy="40.5" r="3.8" fill="${dot}"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="ak. monogram">
+        <rect width="64" height="64" rx="16" fill="${bg}"/>
+        <path fill="${text}" d="${AK_PATH}"/>
+        <circle cx="52" cy="40.5" r="3.8" fill="${dot}"/>
+      </svg>`;
+    }
+
+    // Deterministic lively GitHub heatmap pattern (28 cols x 5 rows = 140 cells)
+    const HEATMAP_PATTERN = [
+      0,1,2,1,0,2,3,4,2,1,0,1,3,2,4,3,1,0,2,3,4,3,2,1,2,4,3,2,
+      1,2,3,2,1,0,2,3,4,2,1,2,4,3,2,1,2,3,4,4,3,2,1,3,4,3,4,3,
+      0,1,1,3,2,1,3,4,3,1,0,2,3,4,3,2,1,2,3,4,2,1,2,4,3,2,3,4,
+      1,0,2,4,3,2,1,2,3,2,1,1,2,3,4,3,2,0,1,2,3,4,3,2,1,3,4,2,
+      0,1,2,2,1,0,1,3,2,1,2,3,4,2,1,0,1,2,3,2,1,2,3,4,2,1,2,3
+    ];
+
+    const BRANDS = [
+      {
+        id: 'vermilion',
+        num: '01',
+        name: 'Signal Vermilion',
+        subtitle: 'Editorial Kinetic Studio',
+        tags: ['Warm Alabaster', 'Signal Red-Orange', 'Pine Contrast', 'High-Craft Founder'],
+        pitch: 'Fearless Swiss-magazine energy meets warm tactile paper. International Vermilion makes your brand impossible to miss at events while Instrument Serif italics give your writing & product stories real artistic soul.',
+        signature: 'Oversized editorial display type + kinetic rubber-stamp ak. seal + crisp Vermilion GitHub heatmap. Feels like an independent design-led product founder.',
+        fonts: ['Bricolage Grotesque (Display)', 'Instrument Serif (Accent)', 'Plus Jakarta Sans (Body)', 'JetBrains Mono (Data)'],
+        heroLead: 'I design and build products people actually feel — leading <strong>Lyra</strong> for deeper reasoning, alongside native Linux tools and human-centered experiments.',
+        swatches: [
+          { role: 'Canvas', hex: '#F6F2E9' },
+          { role: 'Surface', hex: '#FDFBF6' },
+          { role: 'Carbon Ink', hex: '#161412' },
+          { role: 'Vermilion', hex: '#E63B1E' },
+          { role: 'Deep Pine', hex: '#164A41' },
+        ],
+        mono: {
+          cutout: '#161412',
+          splitBg: '#161412', splitText: '#F6F2E9', splitDot: '#E63B1E',
+          accentBg: '#E63B1E', accentText: '#FFFDF9', accentDot: '#161412',
+          outlineInk: '#161412', outlineDot: '#E63B1E',
+        }
+      },
+      {
+        id: 'volt',
+        num: '02',
+        name: 'Volt Obsidian',
+        subtitle: 'Kinetic Systems & Industrial Lab',
+        tags: ['Carbon Dark', 'Volt Chartreuse', 'Thermal Orange', 'High Voltage'],
+        pitch: 'Unapologetic, futuristic, hardware-inspired precision. Zero generic SaaS gradients — razor-sharp carbon surfaces punctuated by electric chartreuse accents and Martian Mono telemetry. Built to drop jaws instantly.',
+        signature: 'Oscilloscope-glow GitHub contribution matrix + crisp 1px industrial grids + tactile spring feedback. Screams builder, systems thinker, and radical originality.',
+        fonts: ['Syne (Avant-Garde Display)', 'Instrument Serif (Contrast)', 'DM Sans (Body)', 'Martian Mono (Telemetry)'],
+        heroLead: 'Product builder & founder crafting <strong>Lyra</strong>, Rust Linux tools, and expressive interactive web experiences with zero bloat.',
+        swatches: [
+          { role: 'Obsidian', hex: '#0B0D0A' },
+          { role: 'Graphite', hex: '#151813' },
+          { role: 'Warm Chalk', hex: '#F2F0E6' },
+          { role: 'Volt Lime', hex: '#D4FF2A' },
+          { role: 'Thermal', hex: '#FF6B2C' },
+        ],
+        mono: {
+          cutout: '#F2F0E6',
+          splitBg: '#151813', splitText: '#F2F0E6', splitDot: '#D4FF2A',
+          accentBg: '#D4FF2A', accentText: '#0B0D0A', accentDot: '#0B0D0A',
+          outlineInk: '#F2F0E6', outlineDot: '#D4FF2A',
+        }
+      },
+      {
+        id: 'cobalt',
+        num: '03',
+        name: 'Klein Architect',
+        subtitle: 'Gallery Cobalt & Blueprint Craft',
+        tags: ['Gallery White', 'Pure Klein Blue', 'Drafting Tangerine', 'Zero Purple'],
+        pitch: 'Inspired by Yves Klein Blue and Bauhaus posters — pure electric cobalt (zero violet!) on crisp gallery paper with sculptural Fraunces typography. Looks simultaneously artistic, authoritative, and totally original.',
+        signature: 'Sculptural variable-serif headlines that feel museum-grade, cobalt contribution heatmap, and tangerine sparks reserved strictly for interactive experiments & awards.',
+        fonts: ['Fraunces (Optical Display Serif)', 'Space Grotesk (UI & Body)', 'IBM Plex Mono (Specs)'],
+        heroLead: 'Building <strong>Lyra</strong> and thoughtful software products from first principles — obsessed with user empathy, craft, and fast experiences.',
+        swatches: [
+          { role: 'Chalk', hex: '#F9FAFC' },
+          { role: 'Pure Paper', hex: '#FFFFFF' },
+          { role: 'Prussian Ink', hex: '#0A1329' },
+          { role: 'Klein Blue', hex: '#0047FF' },
+          { role: 'Tangerine', hex: '#FF5A1F' },
+        ],
+        mono: {
+          cutout: '#0A1329',
+          splitBg: '#0A1329', splitText: '#FFFFFF', splitDot: '#0047FF',
+          accentBg: '#0047FF', accentText: '#FFFFFF', accentDot: '#FF5A1F',
+          outlineInk: '#0A1329', outlineDot: '#0047FF',
+        }
+      },
+      {
+        id: 'emerald',
+        num: '04',
+        name: 'Malabar Emerald',
+        subtitle: 'Lush Deep Forest & Burnished Brass',
+        tags: ['Monsoon Deep Green', 'Luminous Jade', 'Burnished Brass', 'Rooted & Regal'],
+        pitch: 'Evolves Quantalink’s original teal DNA into something 10x richer and deeply personal — Kerala monsoon emerald paired with luminous jade and antique brass. Warm, confident, and unlike any tech portfolio on the internet.',
+        signature: 'Deep emerald editorial canvas with burnished brass CTAs, emerald-jade GitHub contribution heatmap, and Newsreader editorial blog pages that feel like a collector’s magazine.',
+        fonts: ['Outfit (Modern Geometric)', 'Newsreader (Editorial Serif)', 'JetBrains Mono (Code & Meta)'],
+        heroLead: 'Founder & product builder behind <strong>Lyra</strong>. Obsessed with turning complex AI and systems ideas into warm, intuitive products.',
+        swatches: [
+          { role: 'Monsoon', hex: '#0A1B17' },
+          { role: 'Canopy', hex: '#102721' },
+          { role: 'Ivory Ink', hex: '#F2EFE6' },
+          { role: 'Luminous Jade', hex: '#2EE59D' },
+          { role: 'Brass Gold', hex: '#E6B143' },
+        ],
+        mono: {
+          cutout: '#F2EFE6',
+          splitBg: '#102721', splitText: '#F2EFE6', splitDot: '#2EE59D',
+          accentBg: '#E6B143', accentText: '#0A1B17', accentDot: '#0A1B17',
+          outlineInk: '#F2EFE6', outlineDot: '#E6B143',
+        }
+      },
+      {
+        id: 'solar',
+        num: '05',
+        name: 'Solar Atelier',
+        subtitle: 'Sunlit Ochre & Sculptural Print',
+        tags: ['Sunlit Cream', 'Solar Ochre', 'Charcoal Ink', 'Bold Sculptural Type'],
+        pitch: 'Unmistakably optimistic, artistic, and tactile — inspired by risograph art prints and modern architectural zines. Unbounded display typography gives “Akshay Abraham” monumental presence without feeling cold or corporate.',
+        signature: 'Sculptural Unbounded wordmark, warm cream surfaces that harmonize gently with Lyra’s orange without copying it, and an amber-gold GitHub activity map.',
+        fonts: ['Unbounded (Sculptural Display)', 'Newsreader (Editorial Accent)', 'Plus Jakarta Sans (Body)', 'Space Mono (Index)'],
+        heroLead: 'Product thinker, founder of <strong>Lyra</strong>, and maker of expressive tools across AI, Linux, and mobile. Everything built with care.',
+        swatches: [
+          { role: 'Sunlit Cream', hex: '#FBF6E8' },
+          { role: 'Linen', hex: '#FFFDF7' },
+          { role: 'Charcoal', hex: '#1C1915' },
+          { role: 'Solar Ochre', hex: '#D96B00' },
+          { role: 'Marigold', hex: '#F5B82E' },
+        ],
+        mono: {
+          cutout: '#1C1915',
+          splitBg: '#1C1915', splitText: '#FBF6E8', splitDot: '#F5B82E',
+          accentBg: '#D96B00', accentText: '#FFFDF7', accentDot: '#1C1915',
+          outlineInk: '#1C1915', outlineDot: '#D96B00',
+        }
+      }
+    ];
+
+    const container = document.getElementById('boards');
+
+    BRANDS.forEach((b) => {
+      const article = document.createElement('article');
+      article.className = 'artboard is-selected';
+      article.dataset.brand = b.id;
+
+      const heatmapHTML = HEATMAP_PATTERN.map(
+        (lvl) => `<span class="gh-cell" data-l="${lvl}"></span>`
+      ).join('');
+
+      const swatchesHTML = b.swatches.map(
+        (s) => `<button type="button" class="swatch" data-hex="${s.hex}" title="Copy ${s.hex}">
+          <div class="swatch-chip" style="background:${s.hex}"></div>
+          <div class="swatch-info">
+            <span class="swatch-role">${s.role}</span>
+            <span class="swatch-hex">${s.hex}</span>
+          </div>
+        </button>`
+      ).join('');
+
+      const fontsHTML = b.fonts.map((f) => `<span>${f}</span>`).join('');
+
+      article.innerHTML = `
+        <div class="artboard-frame">
+          <div class="artboard-label">
+            <span><strong>BOARD ${b.num} / ${b.name.toUpperCase()}</strong> — ${b.subtitle}</span>
+            <div class="artboard-tags">${b.tags.map((t) => `<span>${t}</span>`).join('')}</div>
+          </div>
+
+          <section class="brand-board brand-${b.id}">
+            <div class="board-grid">
+              <!-- LEFT: BRAND IDENTITY SYSTEM -->
+              <div class="identity-col">
+                <div class="identity-top">
+                  <div>
+                    <div class="concept-kicker">Identity ${b.num} · ${b.subtitle}</div>
+                    <h3 class="concept-name">${b.name}</h3>
+                    <p class="concept-pitch">${b.pitch}</p>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="section-cap">Monogram System (Exact ak. Vector)</p>
+                  <div class="monogram-row">
+                    <div class="mono-tile">
+                      ${monogramSVG({ size: 46, bg: 'cutout', text: b.mono.cutout, maskId: `cut-${b.id}` })}
+                      <span>Cutout</span>
+                    </div>
+                    <div class="mono-tile">
+                      ${monogramSVG({ size: 46, bg: b.mono.splitBg, text: b.mono.splitText, dot: b.mono.splitDot })}
+                      <span>Accent Dot</span>
+                    </div>
+                    <div class="mono-tile">
+                      ${monogramSVG({ size: 46, bg: b.mono.accentBg, text: b.mono.accentText, dot: b.mono.accentDot })}
+                      <span>Signature</span>
+                    </div>
+                    <div class="mono-tile">
+                      ${monogramSVG({ size: 46, text: b.mono.outlineInk, dot: b.mono.outlineDot, outline: true })}
+                      <span>Stamp</span>
+                    </div>
+                    <div class="mono-lockup">
+                      ${monogramSVG({ size: 36, bg: b.mono.splitBg, text: b.mono.splitText, dot: b.mono.splitDot })}
+                      <div class="mono-lockup-text">
+                        <strong>Akshay Abraham</strong>
+                        <small>PRODUCT · SYSTEMS · LAB</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="section-cap">Color System (Click any swatch to copy hex)</p>
+                  <div class="swatches">${swatchesHTML}</div>
+                </div>
+
+                <div>
+                  <p class="section-cap">Typography Pairing</p>
+                  <div class="type-box">
+                    <div class="type-display-sample">
+                      Building products people <em>actually feel.</em>
+                    </div>
+                    <p class="type-body-sample">
+                      Akshay Abraham — founder of Lyra, product builder, and systems tinkerer crafting tools with empathy, precision, and personality.
+                    </p>
+                    <div class="type-fonts-list">${fontsHTML}</div>
+                  </div>
+                </div>
+
+                <div class="signature-note">
+                  <strong>Signature Radical Touch</strong>
+                  ${b.signature}
+                </div>
+              </div>
+
+              <!-- RIGHT: MINI LIVE WEBSITE PREVIEW -->
+              <div class="preview-col">
+                <div class="mini-nav">
+                  <div style="display:flex;align-items:center;gap:9px">
+                    ${monogramSVG({ size: 28, bg: b.mono.splitBg, text: b.mono.splitText, dot: b.mono.splitDot })}
+                    <strong style="font-family:var(--font-display);font-size:13.5px;letter-spacing:-0.02em">akshay.</strong>
+                  </div>
+                  <div class="mini-nav-links">
+                    <span>Home</span>
+                    <span>Projects</span>
+                    <span>Journey</span>
+                    <span>Resume</span>
+                    <span>Lab</span>
+                  </div>
+                  <span class="mini-cmd">⌘K</span>
+                </div>
+
+                <div class="mini-hero">
+                  <div>
+                    <span class="mini-status"><i></i> Leading Lyra · Kottayam</span>
+                    <h3>Akshay<br/><em>Abraham.</em></h3>
+                    <p>${b.heroLead}</p>
+                    <div class="mini-cta-row">
+                      <span class="btn-primary">Explore work ↗</span>
+                      <span class="btn-ghost">Read writing</span>
+                    </div>
+                  </div>
+                  <div class="mini-portrait">
+                    <img src="./assets/akshay-abraham-aiboomi-portrait.webp" alt="Akshay Abraham speaking at AIBoomi" />
+                    <div class="mini-portrait-tag">
+                      <span>AIBOOMI 1ST</span>
+                      <span>2026</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mini-bento">
+                  <div class="mini-card">
+                    <div class="mini-card-head">
+                      <span>Selected Builds</span>
+                      <span>01–03</span>
+                    </div>
+                    <div class="proj-item">
+                      <img src="./assets/lyra.svg" alt="Lyra" />
+                      <div>
+                        <strong>Lyra</strong>
+                        <small>AI reasoning &amp; learning</small>
+                      </div>
+                      <span class="proj-pill">Primary</span>
+                    </div>
+                    <div class="proj-item">
+                      <img src="./assets/blab.svg" alt="Blab" />
+                      <div>
+                        <strong>Blab</strong>
+                        <small>Native Rust Linux dictation</small>
+                      </div>
+                      <span class="proj-pill">Rust</span>
+                    </div>
+                    <div class="proj-item">
+                      <img src="./assets/rustle.svg" alt="Rustle" />
+                      <div>
+                        <strong>Rustle</strong>
+                        <small>Offline EPUB &amp; audio reader</small>
+                      </div>
+                      <span class="proj-pill">GPUI</span>
+                    </div>
+                  </div>
+
+                  <div class="mini-card">
+                    <div class="mini-card-head">
+                      <span>Impact &amp; Signature</span>
+                      <span>2025–2026</span>
+                    </div>
+                    <div class="writing-row">
+                      <strong>AIBoomi Startup Weekend · 1st Place</strong>
+                      <span>Lyra</span>
+                    </div>
+                    <div class="writing-row">
+                      <strong>HackTVM Access Point · 1st by Points</strong>
+                      <span>Mitra &amp; MNEMO</span>
+                    </div>
+                    <div class="writing-row">
+                      <strong>YC Startup School India · Selected</strong>
+                      <span>2026</span>
+                    </div>
+                    <div class="lab-strip">
+                      <span>✦ PLAY EXPERIMENT · UNLOCK COMPANION</span>
+                      <span>→</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="gh-card">
+                  <div class="gh-head">
+                    <strong>GitHub Activity · @akshay-abraham</strong>
+                    <span>Live build-time heatmap</span>
+                  </div>
+                  <div class="gh-grid" aria-hidden="true">${heatmapHTML}</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+
+      container.appendChild(article);
+    });
+
+    // View switching
+    const buttons = document.querySelectorAll('.pill-btn');
+    const boards = document.querySelectorAll('.artboard');
+    function selectView(view) {
+      buttons.forEach((btn) => btn.classList.toggle('active', btn.dataset.view === view));
+      if (view === 'all') {
+        container.classList.remove('single-mode');
+        boards.forEach((el) => el.classList.add('is-selected'));
+      } else {
+        container.classList.add('single-mode');
+        boards.forEach((el) => el.classList.toggle('is-selected', el.dataset.brand === view));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+    buttons.forEach((btn) => btn.addEventListener('click', () => selectView(btn.dataset.view)));
+
+    // Keyboard shortcuts 0..5
+    const keyMap = { '0': 'all', '1': 'vermilion', '2': 'volt', '3': 'cobalt', '4': 'emerald', '5': 'solar' };
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (keyMap[e.key]) selectView(keyMap[e.key]);
+    });
+
+    // Click swatch to copy hex
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    document.addEventListener('click', (e) => {
+      const swatch = e.target.closest('.swatch');
+      if (!swatch) return;
+      const hex = swatch.dataset.hex;
+      navigator.clipboard?.writeText(hex).catch(() => {});
+      toast.textContent = `Copied ${hex}`;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1500);
+    });
+  </script>
+</body>
+</html>

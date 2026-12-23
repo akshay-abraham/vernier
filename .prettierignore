@@ -4,3 +4,5 @@ dist
 pnpm-lock.yaml
 public/Portfolio.pdf
 public/films
+docs/prototypes
+docs/screenshots

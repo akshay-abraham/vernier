@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="google-site-verification" content="-ggF-eMSfmD9YH-4yLzcQDEjUmv9WBmZuwxjsFAHifA" />
+  <title>Akshay Abraham — The Kinetic Atelier (Stage 03 Complete Prototype)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- PERSISTENT LIVING ATELIER BACKGROUND CANVAS (Hybrid Compass + Resonance Nodes) -->
+  <canvas id="atelier-bg" aria-hidden="true"></canvas>
+
+  <!-- PERSISTENT SHEET-WIPE PAGE TRANSITION CURTAIN -->
+  <div id="sheet-curtain" aria-hidden="true">
+    <div class="curtain-bar"></div>
+    <div class="curtain-mark">
+      <svg width="58" height="58" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="16" fill="#F6F2E9"/>
+        <path fill="#161412" d="m 15.483887,44.380859 q -2.989746,0 -4.665528,-1.618652 -1.6757809,-1.637695 -1.6757809,-4.589355 0,-3.199219 2.0756839,-4.875 2.094726,-1.675782 6.055664,-1.713868 l 4.437011,-0.07617 v -1.047363 q 0,-2.018554 -0.704589,-2.989746 -0.70459,-0.990234 -2.3042,-0.990234 -1.485351,0 -2.189941,0.685547 -0.685547,0.666504 -0.856934,2.228027 l -5.579589,-0.266602 q 0.51416,-3.008789 2.742187,-4.551269 2.24707,-1.561524 6.112793,-1.561524 3.903809,0 6.017578,1.92334 2.11377,1.92334 2.11377,5.465332 v 7.50293 q 0,1.73291 0.380859,2.399414 0.399902,0.647461 1.313965,0.647461 0.609375,0 1.180664,-0.114258 v 2.894531 q -0.476074,0.114258 -0.856934,0.209473 -0.380859,0.09522 -0.761718,0.152344 -0.38086,0.05713 -0.818848,0.09521 -0.418945,0.03809 -0.990234,0.03809 -2.018555,0 -2.989746,-0.990235 -0.952149,-0.990234 -1.142579,-2.913574 h -0.114257 q -2.247071,4.056152 -6.779297,4.056152 z m 6.22705,-9.921386 -2.742187,0.03809 q -1.866211,0.07617 -2.646973,0.418945 -0.780761,0.32373 -1.199707,1.009277 -0.399902,0.685547 -0.399902,1.828125 0,1.466309 0.666504,2.189942 0.685547,0.704589 1.809082,0.704589 1.256836,0 2.285156,-0.685546 1.047363,-0.685547 1.637695,-1.885254 0.590332,-1.21875 0.590332,-2.570801 z M 41.571777,44 36.068359,34.668945 33.76416,36.268555 V 44 H 28.413086 V 15.740234 h 5.351074 v 16.186524 l 7.350586,-8.53125 h 5.750977 L 39.629395,31.431641 47.417969,44 Z"/>
+        <circle cx="52" cy="40.5" r="3.8" fill="#E63B1E"/>
+      </svg>
+      <span id="curtain-route">SHEET 01 · HOME</span>
+    </div>
+  </div>
+
+  <!-- RIGHT-EDGE MECHANICAL VERNIER SCROLL RULER (Desktop) -->
+  <aside class="vernier-ruler" aria-hidden="true">
+    <div class="vernier-track">
+      <div class="vernier-ticks" id="vernierTicks"></div>
+      <div class="vernier-needle" id="vernierNeedle">
+        <span id="vernierPct">00%</span>
+      </div>
+    </div>
+    <div class="vernier-chapter" id="vernierChapter">01 · COVER</div>
+  </aside>
+
+  <!-- PERSISTENT FLOATING HEADER & KINETIC PILL NAV -->
+  <header class="atelier-header">
+    <div class="header-left">
+      <button type="button" class="brand-pill" id="brandHomeBtn" aria-label="Akshay Abraham — Home">
+        <span class="brand-svg" id="secretMono">
+          <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#161412"/>
+            <path fill="#F6F2E9" d="m 15.483887,44.380859 q -2.989746,0 -4.665528,-1.618652 -1.6757809,-1.637695 -1.6757809,-4.589355 0,-3.199219 2.0756839,-4.875 2.094726,-1.675782 6.055664,-1.713868 l 4.437011,-0.07617 v -1.047363 q 0,-2.018554 -0.704589,-2.989746 -0.70459,-0.990234 -2.3042,-0.990234 -1.485351,0 -2.189941,0.685547 -0.685547,0.666504 -0.856934,2.228027 l -5.579589,-0.266602 q 0.51416,-3.008789 2.742187,-4.551269 2.24707,-1.561524 6.112793,-1.561524 3.903809,0 6.017578,1.92334 2.11377,1.92334 2.11377,5.465332 v 7.50293 q 0,1.73291 0.380859,2.399414 0.399902,0.647461 1.313965,0.647461 0.609375,0 1.180664,-0.114258 v 2.894531 q -0.476074,0.114258 -0.856934,0.209473 -0.380859,0.09522 -0.761718,0.152344 -0.38086,0.05713 -0.818848,0.09521 -0.418945,0.03809 -0.990234,0.03809 -2.018555,0 -2.989746,-0.990235 -0.952149,-0.990234 -1.142579,-2.913574 h -0.114257 q -2.247071,4.056152 -6.779297,4.056152 z m 6.22705,-9.921386 -2.742187,0.03809 q -1.866211,0.07617 -2.646973,0.418945 -0.780761,0.32373 -1.199707,1.009277 -0.399902,0.685547 -0.399902,1.828125 0,1.466309 0.666504,2.189942 0.685547,0.704589 1.809082,0.704589 1.256836,0 2.285156,-0.685546 1.047363,-0.685547 1.637695,-1.885254 0.590332,-1.21875 0.590332,-2.570801 z M 41.571777,44 36.068359,34.668945 33.76416,36.268555 V 44 H 28.413086 V 15.740234 h 5.351074 v 16.186524 l 7.350586,-8.53125 h 5.750977 L 39.629395,31.431641 47.417969,44 Z"/>
+            <circle cx="52" cy="40.5" r="4" fill="#E63B1E"/>
+          </svg>
+        </span>
+        <span class="brand-word">Akshay Abraham</span>
+      </button>
+
+      <div class="telemetry-pill" aria-label="Live local time in Kottayam">
+        <span class="live-dot"></span>
+        <span>KOTTAYAM</span>
+        <span id="istClock">--:-- IST</span>
+      </div>
+    </div>
+
+    <!-- DESKTOP MAGNETIC VERNIER NAV -->
+    <nav class="desk-nav" id="deskNav" aria-label="Primary navigation">
+      <div class="desk-indicator" id="deskIndicator"></div>
+      <button class="desk-item active" data-route="home"><span class="nav-dot"></span>Home</button>
+      <button class="desk-item" data-route="projects"><span class="nav-dot"></span>Projects</button>
+      <button class="desk-item" data-route="journey"><span class="nav-dot"></span>Journey</button>
+      <button class="desk-item" data-route="skills"><span class="nav-dot"></span>Skills</button>
+      <button class="desk-item" data-route="writing"><span class="nav-dot"></span>Writing</button>
+      <button class="desk-item" data-route="resume"><span class="nav-dot"></span>Résumé</button>
+    </nav>
+
+    <div class="header-right">
+      <!-- TACTILE SOUND SWITCH (Philosophy 03) -->
+      <button type="button" class="instrument-btn" id="sfxToggle" aria-pressed="false" title="Toggle tactile instrument sound effects">
+        <span class="sfx-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="sfxLabel">SFX OFF</span>
+      </button>
+
+      <!-- COMMAND PALETTE TRIGGER -->
+      <button type="button" class="instrument-btn cmd-btn" id="cmdTrigger" title="Open Command Portal (⌘K)">
+        <span>⌘K</span>
+      </button>
+
+      <!-- MOBILE EXPANDING FAN-OUT PILL NAV (Preserved & Upgraded) -->
+      <div class="mob-nav-anchor" id="mobNavWrap">
+        <nav class="mob-pill" id="mobPill" aria-label="Mobile navigation">
+          <div class="mob-links" id="mobLinks" aria-hidden="true">
+            <button class="mob-item active" data-route="home" style="--delay:125ms">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span>Home</span>
+            </button>
+            <button class="mob-item" data-route="projects" style="--delay:92ms">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <span>Work</span>
+            </button>
+            <button class="mob-item" data-route="journey" style="--delay:60ms">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+              <span>Story</span>
+            </button>
+            <button class="mob-item" data-route="skills" style="--delay:30ms">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span>Stack</span>
+            </button>
+            <button class="mob-item" data-route="writing" style="--delay:0ms">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Notes</span>
+            </button>
+          </div>
+          <button class="mob-toggle" id="mobToggle" aria-label="Toggle navigation" aria-expanded="false">
+            <svg class="ic-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>
+            <svg class="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================================================================
+       MAIN VIEWPORT — 6 COMPLETE PAGES INSIDE ONE COHESIVE ATELIER
+       ================================================================= -->
+  <main id="atelier-main">
+
+    <!-- ==================== PAGE 1: HOME ==================== -->
+    <section class="page-view active" id="page-home" data-title="01 · HOME">
+      <!-- 1A. KINETIC COVER SHEET HERO -->
+      <section class="cover-hero" data-chapter="01 · COVER">
+        <div class="cover-coords">
+          <span>FOLIO // AK-2026</span>
+          <span>LAT 9.5916° N · LON 76.5222° E</span>
+          <span class="coord-accent">SIGNAL VERMILION EDITION</span>
+        </div>
+
+        <div class="cover-grid">
+          <div class="cover-copy">
+            <div class="role-dial" id="roleDial">
+              <button type="button" class="dial-opt active" data-dial="0">01 · Leading Lyra</button>
+              <button type="button" class="dial-opt" data-dial="1">02 · Product &amp; UX</button>
+              <button type="button" class="dial-opt" data-dial="2">03 · Native Systems</button>
+            </div>
+
+            <h1 class="monumental-title" id="heroTitle">
+              <span class="title-line"><span>Akshay</span></span>
+              <span class="title-line"><em>Abraham<span class="vermilion-period">.</span></em></span>
+            </h1>
+
+            <p class="hero-statement" id="heroStatement">
+              I design and build products people genuinely <strong>feel</strong> — leading <strong>Lyra</strong> to rethink how students reason, alongside native Rust tools, care wearables, and deeply crafted experiences.
+            </p>
+
+            <div class="hero-actions">
+              <button type="button" class="btn-vermilion" data-scroll="#dossier-stack">
+                <span>Enter the Dossier</span>
+                <span class="btn-arrow">↓</span>
+              </button>
+              <button type="button" class="btn-outline" data-route="journey">
+                <span>The Story So Far</span>
+                <span>↗</span>
+              </button>
+              <button type="button" class="btn-ghost-link" data-scroll="#resonance-arena">
+                <span>✦ Play Resonance</span>
+              </button>
+            </div>
+
+            <div class="hero-proof-bar">
+              <div class="proof-cell">
+                <strong>1st / 76</strong>
+                <span>AIBoomi Startup Weekend</span>
+              </div>
+              <div class="proof-cell">
+                <strong>$10,000</strong>
+                <span>OpenAI API Credits</span>
+              </div>
+              <div class="proof-cell">
+                <strong>YC India</strong>
+                <span>Startup School ’26</span>
+              </div>
+              <div class="proof-cell">
+                <strong>1st Pts</strong>
+                <span>HackTVM Access Point</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PINNED TACTILE SPECIMEN ARTIFACT -->
+          <div class="specimen-column">
+            <!-- Intricate Engraved Astrolabe / Drafting Compass Backdrop -->
+            <svg class="hero-astrolabe" viewBox="0 0 480 480" aria-hidden="true">
+              <defs>
+                <radialGradient id="astroGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#E63B1E" stop-opacity="0.14"/>
+                  <stop offset="65%" stop-color="#164A41" stop-opacity="0.06"/>
+                  <stop offset="100%" stop-color="#F6F2E9" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="240" cy="240" r="230" fill="url(#astroGlow)"/>
+              <g class="astro-outer" stroke="#161412" stroke-opacity="0.18" fill="none">
+                <circle cx="240" cy="240" r="218" stroke-width="1"/>
+                <circle cx="240" cy="240" r="206" stroke-width="0.7" stroke-dasharray="2 6"/>
+                <circle cx="240" cy="240" r="184" stroke-width="0.8" stroke-dasharray="14 6 2 6"/>
+                <path d="M240 12 V34 M240 446 V468 M12 240 H34 M446 240 H468" stroke="#E63B1E" stroke-width="1.4"/>
+                <path d="M84 84 L98 98 M396 84 L382 98 M84 396 L98 382 M396 396 L382 382" stroke="#164A41" stroke-width="1.2"/>
+              </g>
+              <g class="astro-inner" stroke="#E63B1E" stroke-opacity="0.28" fill="none">
+                <circle cx="240" cy="240" r="154" stroke-width="0.9" stroke-dasharray="1 5"/>
+                <polygon points="240,68 247,82 233,82" fill="#E63B1E" fill-opacity="0.65"/>
+                <polygon points="240,412 247,398 233,398" fill="#164A41" fill-opacity="0.65"/>
+              </g>
+            </svg>
+            <div class="pinned-specimen" id="pinnedSpecimen">
+              <svg class="corner-bracket tl" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14 V2 H14 M2 2 L8 8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              <svg class="corner-bracket br" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 V22 H10 M22 22 L16 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              <div class="tape-strip" aria-hidden="true">SPECIMEN // 01-AK</div>
+              <div class="specimen-frame">
+                <img src="../assets/akshay-abraham-aiboomi-portrait.webp" alt="Akshay Abraham speaking at AIBoomi Startup Weekend Kochi" />
+                <div class="specimen-overlay-meta">
+                  <span>AIBOOMI KOCHI</span>
+                  <span>SOLO WINNER · 20H</span>
+                </div>
+              </div>
+              <div class="specimen-footer">
+                <div>
+                  <small>PRIMARY FOCUS</small>
+                  <strong>Lyra · AI Reasoning</strong>
+                </div>
+                <button type="button" class="specimen-go" data-project="lyra" aria-label="Open Lyra case study">↗</button>
+              </div>
+              <!-- Rotating Circular Seal -->
+              <svg class="atelier-seal" viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <path id="sealCircle" d="M 60,60 m -42,0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"/>
+                </defs>
+                <circle cx="60" cy="60" r="56" fill="#164A41"/>
+                <circle cx="60" cy="60" r="30" fill="none" stroke="rgba(246,242,233,0.3)" stroke-dasharray="2 3"/>
+                <text fill="#F6F2E9" font-family="JetBrains Mono, monospace" font-size="8.6" letter-spacing="2.4" font-weight="600">
+                  <textPath href="#sealCircle">PRODUCT · SYSTEMS · LYRA · KOTTAYAM · </textPath>
+                </text>
+                <circle cx="60" cy="60" r="6" fill="#E63B1E"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1B. FULL-BLEED CARBON MANIFESTO BAND (Philosophy 02) -->
+      <section class="manifesto-band" data-chapter="02 · ETHOS">
+        <svg class="manifesto-ornament" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 90 Q150 20 300 90 T600 90 T900 90 T1200 90" fill="none" stroke="#E63B1E" stroke-opacity="0.28" stroke-width="1.4"/>
+          <path d="M0 90 Q150 155 300 90 T600 90 T900 90 T1200 90" fill="none" stroke="#2EE59D" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="4 6"/>
+          <line x1="0" y1="90" x2="1200" y2="90" stroke="#F6F2E9" stroke-opacity="0.08" stroke-width="1"/>
+          <circle cx="300" cy="90" r="4" fill="#E63B1E"/>
+          <circle cx="600" cy="90" r="6" fill="none" stroke="#E63B1E" stroke-width="1.4"/>
+          <circle cx="900" cy="90" r="4" fill="#2EE59D"/>
+        </svg>
+        <div class="manifesto-inner">
+          <p class="manifesto-eyebrow">DESIGN PHILOSOPHY // USER EMPATHY + SYSTEMS CRAFT</p>
+          <h2 class="manifesto-quote">
+            Most software answers fast and fades faster. I build experiences that feel <em>alive</em>, respect human attention, and <em>actually stick</em>.
+          </h2>
+          <div class="manifesto-strip">
+            <span>LYRA — REASONING</span><i>✦</i>
+            <span>MITRA — CARE WEARABLE</span><i>✦</i>
+            <span>BLAB — RUST WAYLAND</span><i>✦</i>
+            <span>RUSTLE — OFFLINE GPUI</span><i>✦</i>
+            <span>MNEMO — VOICE OBSIDIAN</span><i>✦</i>
+            <span>M57 — DIGITAL HABITS</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1C. RADICAL STICKY STACKED PROJECT DOSSIERS (Philosophy 01) -->
+      <section class="dossier-section" id="dossier-stack" data-chapter="03 · DOSSIER">
+        <div class="section-intro-row">
+          <div>
+            <p class="eyebrow">01–04 · Flagship Dossiers</p>
+            <h2 class="section-h2">Selected <em>systems.</em></h2>
+          </div>
+          <div class="section-intro-right">
+            <p>Each build starts from watching real people struggle — then engineering every pixel, millisecond, and edge case until it disappears into flow.</p>
+            <button type="button" class="text-cta" data-route="projects">Explore all 10 builds →</button>
+          </div>
+        </div>
+
+        <div class="sticky-stack">
+          <!-- SHEET 01: LYRA -->
+          <article class="dossier-sheet sheet-lyra">
+            <div class="sheet-tab"><span>DOSSIER 01</span><span>PRIMARY FOCUS · AI &amp; LEARNING</span></div>
+            <div class="sheet-body">
+              <div class="sheet-left">
+                <div class="sheet-brand-row">
+                  <img src="../assets/lyra.svg" alt="Lyra mark" width="38" height="38" />
+                  <h3>Lyra</h3>
+                </div>
+                <p class="sheet-lead">An AI learning system built to guide students through reasoning — never cheap shortcuts.</p>
+                <p class="sheet-desc">
+                  Born from watching how AI answers vanish from memory in five minutes. Designed end-to-end across Student, Parent, and Teacher workflows, winning 1st place at AIBoomi Startup Weekend Kochi out of 76 teams as the youngest solo builder.
+                </p>
+                <div class="sheet-tags">
+                  <span>Product Strategy</span><span>TypeScript</span><span>Astro</span><span>React</span><span>Supabase</span>
+                </div>
+                <div class="sheet-actions">
+                  <button type="button" class="btn-vermilion" data-project="lyra">Open Case Study ↗</button>
+                  <a class="btn-light-outline" href="https://lyraedu.app" target="_blank" rel="noopener">Visit lyraedu.app ↗</a>
+                </div>
+              </div>
+              <div class="sheet-right">
+                <div class="telemetry-grid">
+                  <div class="t-box"><strong>1st</strong><span>of 76 teams · AIBoomi</span></div>
+                  <div class="t-box"><strong>$10k</strong><span>OpenAI API Credits</span></div>
+                  <div class="t-box"><strong>3×</strong><span>1st Place Awards</span></div>
+                  <div class="t-box"><strong>3 Apps</strong><span>Student · Parent · Teacher</span></div>
+                </div>
+                <div class="sheet-quote">
+                  “I’ll wait for Lyra to come out and ask my kids to use it.”
+                  <span>— Vineeth Rajagopal, AIBoomi Judge</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SHEET 02: MITRA -->
+          <article class="dossier-sheet sheet-mitra">
+            <div class="sheet-tab"><span>DOSSIER 02</span><span>HARDWARE + CARE · WITH CHRIS V JACOB</span></div>
+            <div class="sheet-body">
+              <div class="sheet-left">
+                <div class="sheet-brand-row">
+                  <span class="sheet-mono-badge">M</span>
+                  <h3>Mitra</h3>
+                </div>
+                <p class="sheet-lead">A human-first wearable caretaker ecosystem connecting ESP32 sensors, a home base, and mobile alerts.</p>
+                <p class="sheet-desc">
+                  Shaped in a 7-hour live sprint at HackTVM Access Point alongside Chris V Jacob, finishing 1st by points among Phase 2 qualifiers. Tracks motion events, location context, and instant panic signals for families.
+                </p>
+                <div class="sheet-tags">
+                  <span>ESP32</span><span>Kotlin</span><span>TypeScript</span><span>React</span><span>SQLite</span>
+                </div>
+                <div class="sheet-actions">
+                  <button type="button" class="btn-dark" data-project="mitra">Open Case Study ↗</button>
+                </div>
+              </div>
+              <div class="sheet-right">
+                <div class="architecture-diagram">
+                  <div class="arch-node"><span>01</span><strong>ESP32 Wearable</strong><small>Motion · Panic</small></div>
+                  <div class="arch-arrow">→</div>
+                  <div class="arch-node"><span>02</span><strong>Home Base</strong><small>Local Relay</small></div>
+                  <div class="arch-arrow">→</div>
+                  <div class="arch-node accent"><span>03</span><strong>Care App</strong><small>Instant Alert</small></div>
+                </div>
+                <div class="sheet-metric-strip">
+                  <span>HACKTVM ACCESS POINT</span>
+                  <strong>1ST BY POINTS · PHASE 2</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SHEET 03: BLAB -->
+          <article class="dossier-sheet sheet-blab">
+            <div class="sheet-tab"><span>DOSSIER 03</span><span>NATIVE RUST · LINUX WAYLAND · CRATES.IO</span></div>
+            <div class="sheet-body">
+              <div class="sheet-left">
+                <div class="sheet-brand-row">
+                  <img src="../assets/blab.svg" alt="Blab icon" width="34" height="34" />
+                  <h3>Blab</h3>
+                </div>
+                <p class="sheet-lead">Hold a shortcut, speak, release — pause-aware Groq Whisper dictation delivered straight to your Linux clipboard.</p>
+                <p class="sheet-desc">
+                  Built because voice-to-text on Linux Wayland deserved native speed and zero Electron bloat. Published on crates.io under GPL v3 with Ratatui TUI diagnostics and Tokio async pipelines.
+                </p>
+                <div class="sheet-tags">
+                  <span>Rust</span><span>Wayland</span><span>Ratatui</span><span>Tokio</span><span>Groq Whisper</span>
+                </div>
+                <div class="sheet-actions">
+                  <button type="button" class="btn-vermilion" data-project="blab">Open Case Study ↗</button>
+                  <a class="btn-light-outline" href="https://crates.io/crates/blab" target="_blank" rel="noopener">crates.io/crates/blab ↗</a>
+                </div>
+              </div>
+              <div class="sheet-right">
+                <div class="ram-gauge-card">
+                  <div class="ram-head"><span>MEASURED MEMORY FOOTPRINT</span><span>FEDORA KDE</span></div>
+                  <div class="ram-row">
+                    <span>Blab Idle</span>
+                    <div class="ram-track"><div class="ram-fill" style="width:14%"></div></div>
+                    <strong>~9 MB</strong>
+                  </div>
+                  <div class="ram-row">
+                    <span>Blab Active</span>
+                    <div class="ram-track"><div class="ram-fill active" style="width:24%"></div></div>
+                    <strong>&lt; 15 MB</strong>
+                  </div>
+                  <div class="ram-row muted">
+                    <span>Typical Electron App</span>
+                    <div class="ram-track"><div class="ram-fill heavy" style="width:95%"></div></div>
+                    <strong>~280 MB</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SHEET 04: RUSTLE -->
+          <article class="dossier-sheet sheet-rustle">
+            <div class="sheet-tab"><span>DOSSIER 04</span><span>NATIVE GPUI · OFFLINE READING + AUDIO</span></div>
+            <div class="sheet-body">
+              <div class="sheet-left">
+                <div class="sheet-brand-row">
+                  <img src="../assets/rustle.svg" alt="Rustle icon" width="34" height="34" />
+                  <h3>Rustle</h3>
+                </div>
+                <p class="sheet-lead">A GPU-accelerated native Linux reader that binds your Economist EPUB editions to synchronized offline audio.</p>
+                <p class="sheet-desc">
+                  Read and listen completely offline, jump cleanly between linked articles and audio tracks via libmpv, and keep every bookmark and reading position locally in SQLite.
+                </p>
+                <div class="sheet-tags">
+                  <span>Rust</span><span>GPUI</span><span>SQLite</span><span>libmpv</span><span>EPUB</span>
+                </div>
+                <div class="sheet-actions">
+                  <button type="button" class="btn-dark" data-project="rustle">Open Case Study ↗</button>
+                  <a class="btn-outline" href="https://github.com/akshay-abraham/rustle" target="_blank" rel="noopener">GitHub Source ↗</a>
+                </div>
+              </div>
+              <div class="sheet-right">
+                <div class="rustle-spec">
+                  <div><span>RENDERER</span><strong>GPUI (120fps Native)</strong></div>
+                  <div><span>AUDIO ENGINE</span><strong>libmpv Embedded</strong></div>
+                  <div><span>STORAGE</span><strong>100% Local SQLite</strong></div>
+                  <div><span>LICENSE</span><strong>GPL v3 Open Source</strong></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 1D. GITHUB CONTRIBUTION OSCILLOGRAPH -->
+      <section class="section-shell" data-chapter="04 · PULSE">
+        <div class="gh-atelier-card">
+          <div class="gh-top">
+            <div>
+              <p class="eyebrow">Shipping Telemetry · @akshay-abraham</p>
+              <h2 class="section-h2" style="font-size:clamp(1.7rem,3vw,2.5rem)">GitHub <em>Activity Map.</em></h2>
+            </div>
+            <div class="gh-controls">
+              <span class="gh-live-pill" id="ghInspect">Hover or tap any square to inspect</span>
+              <div class="gh-legend" aria-hidden="true">
+                <span>Less</span>
+                <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i>
+                <span>More</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="gh-matrix-wrap">
+            <div class="gh-matrix" id="ghMatrix"></div>
+          </div>
+
+          <div class="gh-bottom-bar">
+            <div class="gh-stat"><strong>684</strong><span>Contributions (Build-time GraphQL)</span></div>
+            <div class="gh-stat"><strong>24d</strong><span>Longest Streak</span></div>
+            <div class="gh-stat"><strong>Rust · TS · Kotlin</strong><span>Primary Languages</span></div>
+            <a href="https://github.com/akshay-abraham/" target="_blank" rel="noopener" class="text-cta">Open @akshay-abraham ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1E. JOURNEY FILMSTRIP PREVIEW + FEDORA KDE SETUP -->
+      <section class="section-shell" data-chapter="05 · STORY">
+        <div class="section-intro-row">
+          <div>
+            <p class="eyebrow">Real Rooms, Real Feedback</p>
+            <h2 class="section-h2">Moments <em>along the way.</em></h2>
+          </div>
+          <button type="button" class="text-cta" data-route="journey">Open full 7-moment timeline →</button>
+        </div>
+
+        <div class="home-filmstrip">
+          <button type="button" class="photo-print" data-lightbox="../assets/akshay-abraham-aiboomi-kochi.webp" data-caption="AIBoomi Startup Weekend Kochi — 1st place out of 76 teams with Lyra ($10k OpenAI credits)">
+            <img src="../assets/akshay-abraham-aiboomi-kochi.webp" alt="AIBoomi Kochi 1st place" />
+            <span><strong>01 · AIBoomi Kochi</strong><small>1st Place · Oct 2026</small></span>
+          </button>
+          <button type="button" class="photo-print" data-lightbox="../assets/akshay-abraham-yc-startup-school-india.webp" data-caption="Y Combinator Startup School India — April 2026">
+            <img src="../assets/akshay-abraham-yc-startup-school-india.webp" alt="YC Startup School India" />
+            <span><strong>02 · YC Startup School</strong><small>Selected · Apr 2026</small></span>
+          </button>
+          <button type="button" class="photo-print" data-lightbox="../assets/akshay-abraham-hacktvm-access-point-2026.webp" data-caption="HackTVM Access Point — 1st by points with Chris V Jacob (Mitra & MNEMO)">
+            <img src="../assets/akshay-abraham-hacktvm-access-point-2026.webp" alt="HackTVM Access Point" />
+            <span><strong>03 · HackTVM</strong><small>1st by Points · Oct 2026</small></span>
+          </button>
+          <button type="button" class="photo-print" data-lightbox="../assets/akshay-abraham-sameeksha-2026.webp" data-caption="SAMEEKSHA 2026 — 1st place at Saintgits College of Engineering">
+            <img src="../assets/akshay-abraham-sameeksha-2026.webp" alt="SAMEEKSHA 2026" />
+            <span><strong>04 · SAMEEKSHA</strong><small>1st Place · Feb 2026</small></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 1F. PLAYABLE INTRICATE SIGNATURE GAME: "RESONANCE" -->
+      <section class="section-shell" id="resonance-arena" data-chapter="06 · LAB">
+        <div class="resonance-shell">
+          <div class="resonance-header">
+            <div>
+              <p class="eyebrow" style="color:#F7A894">SIGNATURE EXPERIMENT 01 // REBUILT FROM SCRATCH</p>
+              <h2>Resonance — <em>Wake your companion.</em></h2>
+              <p class="resonance-sub">
+                A two-phase kinetic canvas experiment. Catch drifting harmonic signals to chain combos, then lock the resonant wave — unlocking a persistent procedural companion that follows you across every page.
+              </p>
+            </div>
+            <div class="resonance-hud">
+              <div class="hud-chip"><small>PHASE</small><strong id="gPhase">STANDBY</strong></div>
+              <div class="hud-chip"><small>COMBO</small><strong id="gCombo">×1</strong></div>
+              <div class="hud-chip"><small>CHARGE</small><strong id="gCharge">0%</strong></div>
+              <div class="hud-chip"><small>TIME</small><strong id="gTime">15s</strong></div>
+            </div>
+          </div>
+
+          <div class="resonance-board" id="gameBoard">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Start Overlay -->
+            <div class="game-overlay" id="gameIntro">
+              <div class="game-orb-icon">✦</div>
+              <h3>Two phases. Fifteen seconds. Three companions.</h3>
+              <p>
+                <strong>Phase 1:</strong> Tap or click <strong>6 harmonic orbs</strong> before their rings decay — fast hits multiply your charge.<br/>
+                <strong>Phase 2:</strong> Press &amp; hold to lock the Vermilion wave inside the Pine sweet-spot.
+              </p>
+              <div class="game-cta-row">
+                <button type="button" class="btn-vermilion" id="btnStartGame">Launch Resonance →</button>
+                <button type="button" class="btn-light-outline" id="btnQuickSpawn">Preview Companion Instantly</button>
+              </div>
+            </div>
+
+            <!-- Phase 2 Lock Prompt -->
+            <div class="game-lock-bar hidden" id="gameLockBar">
+              <span>PHASE 2 · HOLD BUTTON OR SPACEBAR TO LOCK WAVE IN ZONE</span>
+              <button type="button" class="btn-vermilion" id="btnWaveHold">HOLD TO TUNE</button>
+            </div>
+
+            <!-- Result Overlay -->
+            <div class="game-overlay hidden" id="gameResult">
+              <p class="eyebrow" style="color:#F7A894">OBSERVATION COMPLETE</p>
+              <h3 id="resultTitle">A companion has entered the atelier.</h3>
+              <p id="resultDesc">It will roam with you across Projects, Journey, Skills, Writing, and Résumé. Tap it anytime.</p>
+              <div class="game-cta-row">
+                <button type="button" class="btn-vermilion" id="btnPlayAgain">Play Again</button>
+                <button type="button" class="btn-light-outline" id="btnSwitchPet">Switch Companion</button>
+                <button type="button" class="btn-light-outline" id="btnDismissPet">Rest Companion</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1G. CONTACT & SOCIAL PORTAL -->
+      <section class="section-shell" data-chapter="07 · CONTACT">
+        <div class="contact-atelier">
+          <div>
+            <p class="eyebrow">Direct Line</p>
+            <h2 class="section-h2">Let’s build something <em>unforgettable.</em></h2>
+            <p class="contact-lead">For product collaborations, hackathons, feedback on Lyra, or just an interesting conversation.</p>
+            <div class="email-row">
+              <a href="mailto:akshay@lyraedu.app" class="btn-vermilion">Email akshay@lyraedu.app ↗</a>
+              <button type="button" class="btn-outline" id="copyEmailBtn">Copy address</button>
+            </div>
+          </div>
+          <div class="social-grid">
+            <a class="social-tile" href="https://github.com/akshay-abraham/" target="_blank" rel="noopener">
+              <span>01</span><strong>GitHub</strong><small>@akshay-abraham ↗</small>
+            </a>
+            <a class="social-tile" href="https://www.linkedin.com/in/akshayabraham37/" target="_blank" rel="noopener">
+              <span>02</span><strong>LinkedIn</strong><small>/in/akshayabraham37 ↗</small>
+            </a>
+            <a class="social-tile" href="https://www.instagram.com/akshay.abraham/" target="_blank" rel="noopener">
+              <span>03</span><strong>Instagram</strong><small>@akshay.abraham ↗</small>
+            </a>
+            <a class="social-tile" href="https://wa.me/919946141445" target="_blank" rel="noopener">
+              <span>04</span><strong>WhatsApp</strong><small>Direct chat ↗</small>
+            </a>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== PAGE 2: PROJECTS ==================== -->
+    <section class="page-view" id="page-projects" data-title="02 · PROJECTS">
+      <div class="section-shell inner-top">
+        <p class="eyebrow">Complete Index · 10 Shipped Systems</p>
+        <h1 class="inner-h1">Projects &amp; <em>Builds.</em></h1>
+        <p class="inner-lead">
+          Every build is powered by one Astro Content Collection (<code>src/content/projects/*.mdx</code>). Filter by discipline or click any artifact to open its full case study sheet.
+        </p>
+
+        <div class="filter-bar" id="projFilters">
+          <button class="f-pill active" data-cat="all">All (10)</button>
+          <button class="f-pill" data-cat="ai">AI &amp; Knowledge</button>
+          <button class="f-pill" data-cat="rust">Native Rust &amp; Linux</button>
+          <button class="f-pill" data-cat="hardware">Hardware &amp; Care</button>
+          <button class="f-pill" data-cat="apps">Android &amp; Web</button>
+        </div>
+
+        <div class="projects-catalog" id="projectsCatalog"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: JOURNEY / ABOUT ==================== -->
+    <section class="page-view" id="page-journey" data-title="03 · JOURNEY">
+      <div class="section-shell inner-top">
+        <p class="eyebrow">The Story Behind the Builds</p>
+        <h1 class="inner-h1">Journey &amp; <em>Craft.</em></h1>
+
+        <div class="about-manifesto-grid">
+          <div class="about-bio">
+            <p class="about-big">
+              I’m Akshay Abraham — a product builder and systems tinkerer from Kottayam, obsessed with turning genuine user empathy into software that feels extraordinary.
+            </p>
+            <p>
+              <strong>Lyra</strong> is my primary focus: an AI reasoning system built to help learners actually understand instead of passively copying answers. Alongside it, I partner with <strong>Chris V Jacob</strong> on <strong>Mitra</strong> (wearable care) and <strong>MNEMO</strong> (voice-first Obsidian knowledge), and craft ultra-lean native Linux tools in Rust like <strong>Blab</strong> and <strong>Rustle</strong> on Fedora KDE.
+            </p>
+          </div>
+          <div class="about-facts">
+            <div><span>DAILY WORKSPACE</span><strong>Fedora KDE · tachyon-dots</strong></div>
+            <div><span>PRIMARY FOCUS</span><strong>Lyra (AI Reasoning)</strong></div>
+            <div><span>COLLABORATORS</span><strong>Chris V Jacob · Adwaith R Krishna US</strong></div>
+            <div><span>FOUNDATIONS</span><strong>CS50x · CS50P · CS50W · Scrimba</strong></div>
+          </div>
+        </div>
+
+        <div class="timeline-atelier" id="journeyTimeline"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: SKILLS PATCHBAY ==================== -->
+    <section class="page-view" id="page-skills" data-title="04 · SKILLS">
+      <div class="section-shell inner-top">
+        <p class="eyebrow">Interactive Systems Patchbay · Zero Generic Icon Marquees</p>
+        <h1 class="inner-h1">Stack &amp; <em>Capabilities.</em></h1>
+        <p class="inner-lead">
+          Select any <strong>project</strong> below to light up the exact tools powering it — or click any <strong>skill</strong> to trace every system I’ve shipped with it.
+        </p>
+
+        <div class="patchbay-bar">
+          <div class="patchbay-projects" id="patchProjects"></div>
+          <div class="patchbay-readout" id="patchReadout">Showing all 34 technologies across 10 builds</div>
+        </div>
+
+        <div class="patchbay-banks" id="patchBanks"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: WRITING (SCALABLE BLOG) ==================== -->
+    <section class="page-view" id="page-writing" data-title="05 · WRITING">
+      <div class="section-shell inner-top">
+        <div class="writing-top-row">
+          <div>
+            <p class="eyebrow">Near-Future Monograph Engine · MDX + RSS + Tufte Sidenotes</p>
+            <h1 class="inner-h1">Writing &amp; <em>Notes.</em></h1>
+          </div>
+          <div class="scale-switch" id="writingScaleSwitch">
+            <button class="f-pill active" data-wmode="essay">Sample Monograph View</button>
+            <button class="f-pill" data-wmode="archive">Archive View (10+ Posts)</button>
+          </div>
+        </div>
+
+        <div id="writingContent"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: RÉSUMÉ ==================== -->
+    <section class="page-view" id="page-resume" data-title="06 · RÉSUMÉ">
+      <div class="section-shell inner-top">
+        <div class="resume-actions-bar">
+          <div>
+            <p class="eyebrow">Precision Monograph · Single-Source Data</p>
+            <h1 class="inner-h1" style="margin-bottom:0">Résumé<em>.</em></h1>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn-vermilion" onclick="window.print()">Print / Save PDF</button>
+            <button type="button" class="btn-outline" data-route="projects">Explore Projects →</button>
+          </div>
+        </div>
+
+        <article class="resume-sheet" id="resumeSheet"></article>
+      </div>
+    </section>
+
+    <!-- MONUMENTAL FOOTER -->
+    <footer class="atelier-footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div>
+            <span class="footer-kicker">THE KINETIC ATELIER · SIGNAL VERMILION</span>
+            <p class="footer-sign">Crafted from first principles in Astro + Vanilla TS + Svelte Islands.</p>
+          </div>
+          <div class="footer-links">
+            <button data-route="home">Home</button>
+            <button data-route="projects">Projects</button>
+            <button data-route="journey">Journey</button>
+            <button data-route="skills">Skills</button>
+            <button data-route="writing">Writing</button>
+            <button data-route="resume">Résumé</button>
+          </div>
+        </div>
+        <div class="footer-watermark" aria-hidden="true">AKSHAY ABRAHAM</div>
+        <div class="footer-bottom">
+          <span>© 2026 Akshay Abraham · Kottayam, India</span>
+          <span>Zero Purple · Zero Desktop Bloat · 100/100 Target</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- CASE STUDY SLIDE-OVER SHEET -->
+  <div class="modal-backdrop hidden" id="caseModal" role="dialog" aria-modal="true">
+    <div class="case-sheet" id="caseSheetBody"></div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX -->
+  <div class="modal-backdrop hidden" id="photoModal" role="dialog" aria-modal="true">
+    <div class="lightbox-card">
+      <button type="button" class="close-x" id="closeLightbox" aria-label="Close photo">✕</button>
+      <img id="lightboxImg" src="" alt="" />
+      <p id="lightboxCap"></p>
+    </div>
+  </div>
+
+  <!-- COMMAND PORTAL (⌘K) -->
+  <div class="modal-backdrop hidden" id="cmdModal" role="dialog" aria-modal="true">
+    <div class="cmd-card">
+      <div class="cmd-input-row">
+        <span>⌘</span>
+        <input type="text" id="cmdInput" placeholder="Jump to page, project, or trigger Resonance..." autocomplete="off" />
+        <kbd>ESC</kbd>
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <!-- PERSISTENT PROCEDURAL ROAMING COMPANION LAYER -->
+  <div id="companion-layer" aria-live="polite"></div>
+
+  <!-- TOAST -->
+  <div class="atelier-toast" id="toast"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

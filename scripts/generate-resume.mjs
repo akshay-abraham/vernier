@@ -1,8 +1,11 @@
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
 
 /**
  * Precision A4 Resume PDF Exporter
@@ -196,7 +199,7 @@ async function main() {
 
   try {
     const browser = findBrowser();
-    execFileSync(
+    await execFileAsync(
       browser,
       [
         '--headless=new',
@@ -208,7 +211,7 @@ async function main() {
         `--print-to-pdf=${outputPdf}`,
         printUrl,
       ],
-      { stdio: 'pipe' }
+      { maxBuffer: 10 * 1024 * 1024 }
     );
 
     const info = assertPdfQuality(outputPdf);
