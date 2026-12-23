@@ -374,31 +374,13 @@
 .gh-stack-seg:last-child::before {
   border-radius: 0 9px 9px 0;
 }
-.gh-stack-seg::after {
-  content: attr(aria-label);
-  position: absolute;
-  bottom: 100%;
-  left: clamp(70px, var(--center), 100% - 70px);
-  width: 140px;
-  padding: 7px 0;
-  border-radius: 5px;
-  background: var(--ink);
-  color: var(--bg);
-  font: 11px var(--font-mono);
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, 4px);
+.gh-stack-seg.is-showing::before {
+  transform: scaleY(1.65);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .gh-stack-seg::after {
-    transition:
-      opacity 120ms,
-      transform 150ms var(--ease-mechanical);
+  .gh-stack-seg::before {
+    transition: transform 160ms var(--ease-mechanical);
   }
-}
-.gh-stack-seg.is-showing::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
 }
 
 .gh-stack-legend {

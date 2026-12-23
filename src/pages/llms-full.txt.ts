@@ -21,7 +21,7 @@ export const GET: APIRoute = async () => {
     '',
     ...IDENTITY.bioParagraphs,
     '',
-    '## Verified Same-Entity Links',
+    '## Same-Entity Links',
     ...IDENTITY.officialProfiles.map((p) => `- ${p.label}: ${p.url}`),
     '',
     '## GitHub roles and contributions',

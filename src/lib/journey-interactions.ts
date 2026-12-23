@@ -199,28 +199,6 @@ export function bootJourneyViewfinder(): void {
     );
   });
 
-  // Prev / Next viewfinder controls
-  const prevBtn = document.getElementById('vfPrevBtn');
-  const nextBtn = document.getElementById('vfNextBtn');
-  prevBtn?.addEventListener(
-    'click',
-    () => {
-      const targetIdx = (activeIndex - 1 + slides.length) % slides.length;
-      setFrame(targetIdx, 'control');
-      if (window.innerWidth <= 980) scrollChapterIntoView(targetIdx);
-    },
-    { signal }
-  );
-  nextBtn?.addEventListener(
-    'click',
-    () => {
-      const targetIdx = (activeIndex + 1) % slides.length;
-      setFrame(targetIdx, 'control');
-      if (window.innerWidth <= 980) scrollChapterIntoView(targetIdx);
-    },
-    { signal }
-  );
-
   // A finger taking over a programmatic jump should regain control immediately.
   const releaseJump = () => {
     programmaticLockUntil = 0;
@@ -317,8 +295,15 @@ export function bootJourneyViewfinder(): void {
     );
   };
 
-  document
-    .getElementById('vfInspectBtn')
-    ?.addEventListener('click', openFullScreen, { signal });
+  aperture?.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openFullScreen();
+      }
+    },
+    { signal }
+  );
   aperture?.addEventListener('click', openFullScreen, { signal });
 }

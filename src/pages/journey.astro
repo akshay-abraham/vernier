@@ -69,7 +69,7 @@ const journeyJsonLd = [
     src: '/og/journey.png',
     width: 1200,
     height: 630,
-    alt: 'Akshay Abraham Field Journey and Verified Hackathon Wins',
+    alt: 'Akshay Abraham Field Journey and Hackathon Wins',
   }}
   extraJsonLd={journeyJsonLd}
 >
@@ -237,17 +237,14 @@ const journeyJsonLd = [
                 {firstFrame?.data.isoDate}
               </span>
             </div>
-            <div class="vf-hud-right">
-              <button type="button" id="vfInspectBtn" class="vf-inspect-btn">
-                Inspect Full ↗
-              </button>
-            </div>
           </div>
 
           <div
             id="vfAperture"
             class="vf-aperture"
-            title="Click to inspect full resolution"
+            role="button"
+            tabindex="0"
+            aria-label="Open current photo full screen"
           >
             {milestones.map((m, idx) => {
               const imgMeta = PHOTO_MAP[m.data.photo.src];
@@ -289,26 +286,6 @@ const journeyJsonLd = [
               <h3 id="vfCaptionTitle" class="vf-caption-title">
                 {firstFrame?.data.title}
               </h3>
-            </div>
-            <div class="vf-nav-btns">
-              <button
-                type="button"
-                id="vfPrevBtn"
-                class="vf-inspect-btn"
-                aria-label="Previous journey frame"
-              >
-                <span aria-hidden="true">←</span>
-                <span class="vf-btn-label">PREV</span>
-              </button>
-              <button
-                type="button"
-                id="vfNextBtn"
-                class="vf-inspect-btn"
-                aria-label="Next journey frame"
-              >
-                <span class="vf-btn-label">NEXT</span>
-                <span aria-hidden="true">→</span>
-              </button>
             </div>
           </div>
 
@@ -469,7 +446,7 @@ const journeyJsonLd = [
     </div>
   </section>
 
-  <!-- 04 · COMPLETE VERIFIED AWARDS & RECOGNITION LEDGER -->
+  <!-- 04 · COMPLETE AWARDS & RECOGNITION LEDGER -->
   <section
     class="atelier-shell home-band"
     data-chapter="04 · LEDGER"
@@ -477,15 +454,13 @@ const journeyJsonLd = [
   >
     <div class="section-header-bar">
       <div>
-        <p class="eyebrow">
-          Verified Record // 4 For Lyra · 1 For Mitra &amp; MNEMO
-        </p>
+        <p class="eyebrow">4 For Lyra · 1 For Mitra &amp; MNEMO</p>
         <h2 id="awards-ledger-heading" class="section-title">
           Awards &amp; <em>Selections.</em>
         </h2>
       </div>
       <a href="/resume" class="btn-machined is-secondary" data-foley="detent">
-        <span>Print Resume</span>
+        <span>Resume</span>
         <span aria-hidden="true">↗</span>
       </a>
     </div>
@@ -525,7 +500,11 @@ const journeyJsonLd = [
                   class="vf-ch-link"
                   data-foley="tick"
                 >
-                  <span>Verify</span>
+                  <span>
+                    {new URL(award.url).hostname === 'lnkd.in'
+                      ? 'LinkedIn'
+                      : 'AIBoomi'}
+                  </span>
                   <span aria-hidden="true">↗</span>
                 </a>
               ) : (

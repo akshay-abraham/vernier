@@ -319,7 +319,7 @@ function getDirectoryEntries(
         perms: 'drwxr-xr-x',
         modified: 'Dec 22 19:00',
         href: '/links',
-        note: 'verified identity portal',
+        note: 'identity portal',
       },
       {
         name: 'README.md',
@@ -420,7 +420,7 @@ function getDirectoryEntries(
         perms: '.rw-r--r--',
         modified: 'Dec 22 18:40',
         href: '/journey',
-        note: `${snapshot.awards.length} verified records`,
+        note: `${snapshot.awards.length} records`,
       },
       {
         name: 'timeline.log',
@@ -502,7 +502,7 @@ function getDirectoryEntries(
         perms: '.rw-r--r--',
         modified: 'Dec 22 19:00',
         href: '/links',
-        note: `${snapshot.profiles.length} verified profiles`,
+        note: `${snapshot.profiles.length} profiles`,
       },
     ];
   }

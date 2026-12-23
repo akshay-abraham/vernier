@@ -7,7 +7,7 @@ const allProjects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
 );
 
-const flagshipIds = ['lyra', 'mitra', 'blab', 'rustle'] as const;
+const flagshipIds = ['lyra', 'mitra', 'blab'] as const;
 const flagshipProjects = flagshipIds
   .map((id) => allProjects.find((p) => p.id === id))
   .filter((p): p is (typeof allProjects)[number] => Boolean(p));
@@ -39,12 +39,6 @@ const DOSSIER_META: Record<
     serial: '03 // RUST WAYLAND DICTATION',
     freq: 660,
   },
-  rustle: {
-    theme: 'theme-pine',
-    surface: 'pine',
-    serial: '04 // GPUI + LIBMPV READER',
-    freq: 440,
-  },
 };
 
 const blabWaveformBars = [
@@ -61,7 +55,7 @@ const blabWaveformBars = [
 >
   <div class="section-header-bar">
     <div>
-      <p class="eyebrow">Selected Instruments // 01 to 04</p>
+      <p class="eyebrow">Selected Instruments // 01 to 03</p>
       <h2 id="dossiers-heading" class="section-title">
         Flagship <em>Dossiers.</em>
       </h2>
@@ -127,42 +121,18 @@ const blabWaveformBars = [
               <p class="dossier-tagline">{project.data.tagline}</p>
               <p class="dossier-desc">{project.data.description}</p>
 
-              {project.data.metrics && project.data.metrics.length > 0 && (
-                <div class="dossier-metrics">
-                  {project.data.metrics.map((m) => (
-                    <div class="dossier-metric">
-                      <span class="dossier-metric-val">{m.value}</span>
-                      <span class="dossier-metric-lbl">{m.label}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Lyra: Full 4-Podium Recognition Ledger */}
-              {project.id === 'lyra' && (
-                <div class="wins-strip">
-                  <div class="wins-strip-head">
-                    <span>VERIFIED LYRA PODIUMS</span>
-                    <span style="color: var(--vermilion); font-weight: 700;">
-                      4 OF 4 AWARDS
-                    </span>
+              {project.id !== 'blab' &&
+                project.data.metrics &&
+                project.data.metrics.length > 0 && (
+                  <div class="dossier-metrics">
+                    {project.data.metrics.map((m) => (
+                      <div class="dossier-metric">
+                        <span class="dossier-metric-val">{m.value}</span>
+                        <span class="dossier-metric-lbl">{m.label}</span>
+                      </div>
+                    ))}
                   </div>
-                  <div class="wins-pills">
-                    <span class="win-badge">
-                      <strong>1ST</strong> AIBoomi Kochi
-                    </span>
-                    <span class="win-badge">
-                      <strong>1ST</strong> SAMEEKSHA
-                    </span>
-                    <span class="win-badge">
-                      <strong>1ST</strong> Hackfinity
-                    </span>
-                    <span class="win-badge">
-                      <strong>2ND</strong> Hack4Future
-                    </span>
-                  </div>
-                </div>
-              )}
+                )}
 
               {/* Blab: Exact Measured PSS Gauge from blab/docs/PERFORMANCE.md */}
               {project.id === 'blab' && (
@@ -540,81 +510,6 @@ const blabWaveformBars = [
                       />
                     ))}
                   </svg>
-
-                  <div class="blab-cmd">
-                    <span>$ cargo install blab --locked</span>
-                    <span style="color: rgba(246,242,233,0.58);">
-                      GROQ WHISPER · 25S CHUNKS
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {project.id === 'rustle' && (
-                <div
-                  class="specimen-panel is-rustle"
-                  role="img"
-                  aria-label="Rustle native GPUI desktop reader showing synchronized EPUB article and libmpv audio playback"
-                >
-                  <div class="panel-chrome">
-                    <span class="panel-chrome-left">
-                      <span class="signal-led" aria-hidden="true" />
-                      <span>RUSTLE · GPUI NATIVE</span>
-                    </span>
-                    <span style="color: var(--pine); font-weight: 700;">
-                      OFFLINE SQLITE
-                    </span>
-                  </div>
-
-                  <div class="rustle-split">
-                    <div class="rustle-article">
-                      <div>
-                        <span class="rustle-article-tag">
-                          LINKED EDITION · EPUB
-                        </span>
-                        <h4 class="rustle-article-title">
-                          Weekly reading &amp; listening, kept locally.
-                        </h4>
-                      </div>
-                      <div class="rustle-lines" aria-hidden="true">
-                        <span style="width: 96%;" />
-                        <span class="is-active" style="width: 88%;" />
-                        <span class="is-active" style="width: 72%;" />
-                        <span style="width: 91%;" />
-                      </div>
-                    </div>
-
-                    <div class="rustle-audio">
-                      <div style="display: flex; justify-content: space-between; opacity: 0.78;">
-                        <span>LIBMPV AUDIO</span>
-                        <span style="color: var(--brass);">1.25X</span>
-                      </div>
-                      <div>
-                        <div style="font-weight: 700; font-size: 10.5px;">
-                          Track 04 · Synced
-                        </div>
-                        <div class="rustle-scrub">
-                          <i />
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 8.5px; opacity: 0.72;">
-                          <span>14:22</span>
-                          <span>26:40</span>
-                        </div>
-                      </div>
-                      <div style="display: flex; gap: 6px; font-size: 8.5px; color: var(--jade);">
-                        <span>● QUEUE</span>
-                        <span>● BOOKMARKS</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div
-                    class="panel-chrome"
-                    style="border-bottom: 0; border-top: 1px solid rgba(22, 20, 18, 0.14); padding-top: 7px; padding-bottom: 0;"
-                  >
-                    <span>ZERO CLOUD · ZERO ACCOUNT</span>
-                    <span>GPL-3.0</span>
-                  </div>
                 </div>
               )}
 

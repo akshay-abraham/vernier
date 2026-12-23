@@ -54,7 +54,7 @@ export const GET: APIRoute = async () => {
       images: [
         {
           loc: absoluteUrl('/og/journey.png'),
-          title: `${IDENTITY.name} Field Journey and Verified Hackathon Wins`,
+          title: `${IDENTITY.name} Field Journey and Hackathon Wins`,
           caption:
             'Seven documented milestones from building Lyra, Mitra, and MNEMO across Kerala and India.',
           geoLocation: IDENTITY.location.label,
@@ -122,7 +122,7 @@ export const GET: APIRoute = async () => {
           loc: absoluteUrl('/og/links.png'),
           title: `${IDENTITY.name} Official Profiles and Direct Contact`,
           caption:
-            'Verified GitHub, LinkedIn, Instagram, X, crates.io, and Fedora Copr links for Akshay Abraham.',
+            'GitHub, LinkedIn, Instagram, X, crates.io, and Fedora Copr links for Akshay Abraham.',
           geoLocation: IDENTITY.location.label,
         },
       ],

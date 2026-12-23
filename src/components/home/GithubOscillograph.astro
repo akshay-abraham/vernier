@@ -105,7 +105,7 @@ const orgItems = GITHUB_ORGS.map((org) => ({
     <div class="gh-top-bar">
       <div class="gh-top-left">
         <span class="signal-led" aria-hidden="true"></span>
-        <span>CONTRIBUTION MATRIX // 53 WEEKS</span>
+        <span>CONTRIBUTION MATRIX</span>
       </div>
       <div class="gh-top-right">
         <span>{gh.total.toLocaleString()} YEARLY CONTRIBUTIONS</span>
@@ -246,12 +246,12 @@ const orgItems = GITHUB_ORGS.map((org) => ({
           <span>PRIMARY LANGUAGES</span>
         </div>
         <div class="gh-stack-track">
-          {stackDistribution.map((item, i) => (
+          {stackDistribution.map((item) => (
             <button
               type="button"
               class="gh-stack-seg"
               aria-label={`${item.name} · ${item.pct}%`}
-              style={`width: ${item.pct}%; --segment: ${item.color}; --center: ${stackDistribution.slice(0, i).reduce((sum, lang) => sum + lang.pct, item.pct / 2)}%;`}
+              style={`width: ${item.pct}%; --segment: ${item.color};`}
             />
           ))}
         </div>

@@ -1335,12 +1335,6 @@
   color: var(--surface-elevated);
 }
 
-.specimen-panel.is-rustle {
-  background-color: #f6f2e9;
-  color: var(--ink);
-  border: 1px solid rgba(22, 20, 18, 0.14);
-}
-
 .panel-chrome {
   display: flex;
   align-items: center;
@@ -1351,11 +1345,6 @@
   font-size: 9.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-}
-
-.specimen-panel.is-rustle .panel-chrome {
-  border-bottom-color: rgba(22, 20, 18, 0.14);
-  color: var(--muted);
 }
 
 .panel-chrome-left {
@@ -1391,99 +1380,6 @@
 .keycap.is-vermilion {
   background: var(--vermilion);
   border-color: var(--vermilion-deep);
-}
-
-.blab-cmd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 7px 10px;
-  border-radius: 8px;
-  background: #1a1816;
-  border: 1px solid rgba(246, 242, 233, 0.14);
-  font-size: 10px;
-  color: var(--jade);
-}
-
-/* Rustle Split GPUI Reader Preview */
-.rustle-split {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 12px;
-  flex: 1;
-  padding-block: 10px;
-  align-items: stretch;
-}
-
-.rustle-article {
-  background: var(--surface-elevated);
-  border: 1px solid var(--hairline-strong);
-  border-radius: 9px;
-  padding: 11px 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  font-family: var(--font-body);
-}
-
-.rustle-article-tag {
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--vermilion);
-  font-weight: 700;
-}
-
-.rustle-article-title {
-  font-family: var(--font-serif);
-  font-size: clamp(14px, 1.5vw, 18px);
-  line-height: 1.15;
-  color: var(--ink);
-  margin: 4px 0 6px;
-}
-
-.rustle-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.rustle-lines span {
-  display: block;
-  height: 4px;
-  border-radius: 99px;
-  background: rgba(22, 20, 18, 0.14);
-}
-
-.rustle-lines span.is-active {
-  background: rgba(230, 59, 30, 0.35);
-}
-
-.rustle-audio {
-  background: #12332d;
-  color: var(--surface-elevated);
-  border-radius: 9px;
-  padding: 11px 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  font-size: 9.5px;
-}
-
-.rustle-scrub {
-  height: 5px;
-  border-radius: 99px;
-  background: rgba(246, 242, 233, 0.18);
-  overflow: hidden;
-  margin-block: 8px 4px;
-}
-
-.rustle-scrub > i {
-  display: block;
-  width: 58%;
-  height: 100%;
-  background: var(--brass);
 }
 
 .plate-caption {
@@ -1630,10 +1526,16 @@
   }
 
   .role-dial-btn {
+    flex: 1 0 auto;
+    justify-content: center;
+    min-height: 36px;
     font-size: 9.5px;
-    padding: 6px 10px;
+    padding: 6px 3px;
   }
 
+  .role-dial-mobile .dial-idx {
+    display: none;
+  }
   .cover-lead {
     margin-top: 0;
     font-size: 14.5px;
@@ -1767,16 +1669,6 @@
 
   .specimen-panel {
     padding: 10px 11px;
-  }
-
-  .rustle-split {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding-block: 6px;
-  }
-
-  .rustle-audio {
-    display: none;
   }
 
   .ram-row {
