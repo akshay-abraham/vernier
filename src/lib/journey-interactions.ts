@@ -66,7 +66,7 @@ export function bootJourneyViewfinder(): void {
     if (capTitle) capTitle.textContent = activeSlide.dataset.title ?? '';
 
     if (withAudio && changed) {
-      foley.tick();
+      foley.shutterTick();
     }
   };
 
@@ -85,7 +85,7 @@ export function bootJourneyViewfinder(): void {
     if (thumb.dataset.bound === 'true') return;
     thumb.dataset.bound = 'true';
     thumb.addEventListener('click', () => {
-      foley.detent(1.04);
+      foley.shutterTick();
       setFrame(idx, false);
     });
   });
@@ -96,14 +96,14 @@ export function bootJourneyViewfinder(): void {
   if (prevBtn && prevBtn.dataset.bound !== 'true') {
     prevBtn.dataset.bound = 'true';
     prevBtn.addEventListener('click', () => {
-      foley.detent(0.98);
+      foley.shutterTick();
       setFrame(activeIndex - 1, false);
     });
   }
   if (nextBtn && nextBtn.dataset.bound !== 'true') {
     nextBtn.dataset.bound = 'true';
     nextBtn.addEventListener('click', () => {
-      foley.detent(1.04);
+      foley.shutterTick();
       setFrame(activeIndex + 1, false);
     });
   }

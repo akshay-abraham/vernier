@@ -152,18 +152,19 @@
   );
 
   function setScope(next: FilterScope) {
-    getFoley().detent(1.02);
+    getFoley().verdict(next);
     scope = next;
     visibleLimit = PAGE_STEP;
   }
 
   function setLayout(next: ViewLayout) {
-    getFoley().tick();
+    const scale = next === 'grid' ? 0.96 : next === 'compact' ? 1.04 : 1.12;
+    getFoley().tick(scale);
     layout = next;
   }
 
   function resetAll() {
-    getFoley().detent(0.94);
+    getFoley().confirm();
     scope = 'all';
     selectedDecade = 'all';
     selectedGenre = 'all';
@@ -174,7 +175,7 @@
   }
 
   function openDetail(slug: string) {
-    getFoley().detent(1.04);
+    getFoley().drawer(true);
     activeSlug = slug;
     if (typeof document !== 'undefined') {
       document.body.style.overflow = 'hidden';
@@ -183,7 +184,7 @@
 
   function closeDetail() {
     if (!activeSlug) return;
-    getFoley().tick();
+    getFoley().drawer(false);
     activeSlug = null;
     if (typeof document !== 'undefined') {
       document.body.style.overflow = '';
@@ -192,7 +193,7 @@
 
   function stepDetail(delta: number) {
     if (filteredFilms.length <= 1 || activeIndex < 0) return;
-    getFoley().tick();
+    getFoley().tick(delta > 0 ? 1.08 : 0.92);
     const nextIdx =
       (activeIndex + delta + filteredFilms.length) % filteredFilms.length;
     activeSlug = filteredFilms[nextIdx].slug;

@@ -34,9 +34,7 @@ export interface GithubOrganization {
   website: string;
   websiteLabel: string;
   githubUrl: string;
-  verified: boolean;
-  iconType: 'image' | 'brand';
-  iconRef: string;
+  iconSlug: string;
 }
 
 export const SITE_URL = 'https://akshayabraham.vercel.app';
@@ -327,9 +325,7 @@ export const GITHUB_ORGS: GithubOrganization[] = [
     website: 'https://lyraedu.app',
     websiteLabel: 'lyraedu.app',
     githubUrl: 'https://github.com/lyraedu',
-    verified: true,
-    iconType: 'image',
-    iconRef: '/projects/lyra.svg',
+    iconSlug: 'lyra',
   },
   {
     id: 'brave',
@@ -339,9 +335,7 @@ export const GITHUB_ORGS: GithubOrganization[] = [
     website: 'https://brave.com',
     websiteLabel: 'brave.com',
     githubUrl: 'https://github.com/brave',
-    verified: true,
-    iconType: 'brand',
-    iconRef: 'brave',
+    iconSlug: 'brave',
   },
   {
     id: 'zen-browser',
@@ -351,8 +345,6 @@ export const GITHUB_ORGS: GithubOrganization[] = [
     website: 'https://zen-browser.app',
     websiteLabel: 'zen-browser.app',
     githubUrl: 'https://github.com/zen-browser',
-    verified: false,
-    iconType: 'brand',
-    iconRef: 'zenbrowser',
+    iconSlug: 'zenbrowser',
   },
 ];

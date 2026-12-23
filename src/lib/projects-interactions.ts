@@ -34,7 +34,13 @@ export function bootProjectsCatalog(): void {
     }
 
     if (withAudio) {
-      foley.detent(1.06);
+      const activeIdx = Math.max(
+        0,
+        buttons.findIndex(
+          (b) => (b.dataset.disciplineFilter ?? 'all') === discipline
+        )
+      );
+      foley.detent(0.94 + activeIdx * 0.055);
       window.dispatchEvent(
         new CustomEvent('atelier:pulse', {
           detail: {

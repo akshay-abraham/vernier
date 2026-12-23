@@ -39,7 +39,7 @@
   const isFiltered = $derived(value !== defaultValue);
 
   function handleSelect(nextVal: string) {
-    getFoley().tick();
+    getFoley().tick(1.1);
     onSelect(nextVal);
   }
 
@@ -47,7 +47,7 @@
     if (!isOpen) {
       if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        getFoley().tick();
+        getFoley().drawer(true);
         onToggle(id);
       }
       return;
@@ -60,17 +60,21 @@
 
     if (e.key === 'Escape') {
       e.preventDefault();
+      getFoley().drawer(false);
       onToggle('');
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
+      getFoley().tick(1.05);
       const next = options[(currentIdx + 1) % options.length];
       if (next) onSelect(next.value);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
+      getFoley().tick(0.95);
       const prev = options[(currentIdx - 1 + options.length) % options.length];
       if (prev) onSelect(prev.value);
     } else if (e.key === 'Enter') {
       e.preventDefault();
+      getFoley().drawer(false);
       onToggle('');
     }
   }
@@ -91,7 +95,7 @@
     aria-expanded={isOpen}
     onclick={(e) => {
       e.stopPropagation();
-      getFoley().tick();
+      getFoley().drawer(!isOpen);
       onToggle(isOpen ? '' : id);
     }}
     onkeydown={handleKeydown}

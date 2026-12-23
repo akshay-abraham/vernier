@@ -76,14 +76,14 @@
   function openWindow() {
     if (!isDesktopCapable()) return;
     isOpen = true;
-    getFoley().detent(1.04);
+    getFoley().drawer(true);
     void focusAndScroll();
   }
 
   function closeWindow() {
     if (!isOpen) return;
     isOpen = false;
-    getFoley().tick();
+    getFoley().drawer(false);
   }
 
   function toggleWindow() {
@@ -97,7 +97,7 @@
 
     const startMs = performance.now();
     const foley = getFoley();
-    foley.tick();
+    foley.keystroke('enter');
 
     cmdHistory = [trimmed, ...cmdHistory.filter((c) => c !== trimmed)].slice(
       0,
@@ -109,6 +109,9 @@
     const result = executeTerminalCommand(trimmed, snapshot, cwd);
     lastExitCode = result.exitCode;
     lastDurationMs = Math.max(2, Math.round(performance.now() - startMs) + 7);
+    if (result.exitCode === 1) {
+      foley.keystroke('error');
+    }
     if (result.cwd) {
       cwd = result.cwd;
     }
@@ -171,7 +174,7 @@
   function acceptInlineGhost(): boolean {
     if (!ghostSuffix || !inlineSuggestion) return false;
     input = inlineSuggestion;
-    getFoley().tick();
+    getFoley().tick(1.18);
     return true;
   }
 
@@ -179,6 +182,10 @@
     if (e.key === 'Enter') {
       e.preventDefault();
       runCommand(input);
+    } else if (e.key === 'Backspace') {
+      getFoley().keystroke('backspace');
+    } else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      getFoley().keystroke('char');
     } else if (e.ctrlKey && e.key.toLowerCase() === 'l') {
       e.preventDefault();
       entries = [];

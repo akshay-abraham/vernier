@@ -133,12 +133,12 @@
     const foley = getFoley();
     if (activeProjectId === projectId) {
       activeProjectId = null;
-      foley.tick();
+      foley.patch('disconnect');
       return;
     }
     activeProjectId = projectId;
     activeSkillName = null;
-    foley.detent(1.04);
+    foley.patch('connect');
     emitPulse(event.clientX, event.clientY);
   }
 
@@ -146,22 +146,22 @@
     const foley = getFoley();
     if (activeSkillName === skillName) {
       activeSkillName = null;
-      foley.tick();
+      foley.patch('disconnect');
       return;
     }
     activeSkillName = skillName;
     activeProjectId = null;
-    foley.detent(0.98);
+    foley.patch('connect');
     emitPulse(event.clientX, event.clientY);
   }
 
   function selectBank(bankId: string) {
-    getFoley().tick();
+    getFoley().patch('bank');
     activeBankId = bankId;
   }
 
   function resetPatch() {
-    getFoley().detent(0.92);
+    getFoley().confirm();
     activeProjectId = null;
     activeSkillName = null;
     activeBankId = 'all';

@@ -35,7 +35,7 @@ export function bootHomeCover(): void {
   const tagEl = document.getElementById('roleDialTag');
   const copyEl = document.getElementById('roleDialCopy');
 
-  dialButtons.forEach((btn) => {
+  dialButtons.forEach((btn, idx) => {
     if (btn.dataset.bound === 'true') return;
     btn.dataset.bound = 'true';
 
@@ -51,7 +51,7 @@ export function bootHomeCover(): void {
       if (tagEl) tagEl.textContent = note.tag;
       if (copyEl) copyEl.textContent = note.copy;
 
-      foley.detent(1.06);
+      foley.detent(0.95 + idx * 0.065);
       const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
       window.dispatchEvent(
         new CustomEvent('atelier:pulse', {
@@ -189,7 +189,8 @@ export function bootHomeCover(): void {
       if (ghSwatchEl) {
         ghSwatchEl.setAttribute('data-lv', cell.dataset.level ?? '0');
       }
-      if (withTick) foley.tick();
+      const lv = Number(cell.dataset.level ?? '0');
+      foley.cell(lv, withTick);
     };
 
     ghCells.forEach((cell) => {
@@ -274,7 +275,7 @@ export function bootHomeCover(): void {
       btn.dataset.bound = 'true';
       btn.addEventListener('click', () => {
         const email = btn.dataset.copyEmail ?? '';
-        foley.detent(1.08);
+        foley.confirm();
         navigator.clipboard?.writeText(email).catch(() => undefined);
         window.__vernierToast?.(`Copied ${email}`);
       });

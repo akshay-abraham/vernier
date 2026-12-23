@@ -121,12 +121,23 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
       'utf8'
     );
     expect(identity).toContain("id: 'lyraedu'");
+    expect(identity).toContain("iconSlug: 'lyra'");
     expect(identity).toContain("id: 'brave'");
     expect(identity).toContain("id: 'zen-browser'");
     expect(identity).not.toMatch(/me50|code50|revanth/i);
     expect(ghComp).toContain('GITHUB_ORGS');
     expect(ghComp).not.toContain('LYRA · MITRA · BLAB · RUSTLE');
+    expect(ghComp).not.toContain('gh-org-verified');
     expect(ribbon).toContain('EconomistWordmark');
+
+    const foley = fs.readFileSync(path.join(ROOT, 'src/lib/foley.ts'), 'utf8');
+    expect(foley).toContain('public hover(');
+    expect(foley).toContain('public cell(');
+    expect(foley).toContain('public verdict(');
+    expect(foley).toContain('public drawer(');
+    expect(foley).toContain('public patch(');
+    expect(foley).toContain('public shutterTick(');
+    expect(foley).toContain('public ripple(');
   });
 
   it('wires Option A nightly deploy-hook static rebuild with safe fallback', () => {

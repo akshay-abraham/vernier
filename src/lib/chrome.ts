@@ -189,38 +189,42 @@ function bootGlobalLightbox(): void {
     ).detail;
     if (!detail?.slides?.length) return;
     slides = detail.slides;
-    foley.detent(1.05);
+    foley.drawer(true);
     renderSlide(detail.index ?? 0);
     lb.hidden = false;
     document.body.style.overflow = 'hidden';
   });
 
   document.getElementById('glbClose')?.addEventListener('click', () => {
-    foley.detent(0.95);
+    foley.drawer(false);
     close();
   });
 
   prevBtn?.addEventListener('click', () => {
-    foley.tick();
+    foley.tick(0.94);
     renderSlide(index - 1);
   });
   nextBtn?.addEventListener('click', () => {
-    foley.tick();
+    foley.tick(1.06);
     renderSlide(index + 1);
   });
 
   document.getElementById('glbZoomIn')?.addEventListener('click', () => {
-    foley.tick();
+    foley.zoom('in');
     setZoom(scale + 0.5);
   });
   document.getElementById('glbZoomOut')?.addEventListener('click', () => {
-    foley.tick();
+    foley.zoom('out');
     setZoom(scale - 0.5);
   });
   zoomReadout?.addEventListener('click', () => {
-    foley.tick();
-    if (scale > 1) resetZoom();
-    else setZoom(2);
+    if (scale > 1) {
+      foley.zoom('reset');
+      resetZoom();
+    } else {
+      foley.zoom('in');
+      setZoom(2);
+    }
   });
 
   // Click image to toggle 1x <-> 2x zoom; drag to pan when zoomed
@@ -365,7 +369,7 @@ export function bootVernierChrome(): void {
     updateVernierRuler();
   });
 
-  // 3. Bottom-right corner SFX toggle + global detent click delegation
+  // 3. Bottom-right corner SFX toggle + directed global click, hover & open-canvas ripple choreography
   const sfxBtn = document.getElementById('vernierSfxToggle');
   const sfxLabel = document.getElementById('vernierSfxLabel');
   foley.subscribe((enabled) => {
@@ -378,12 +382,52 @@ export function bootVernierChrome(): void {
   });
 
   document.addEventListener('click', (e) => {
-    const el = (e.target as HTMLElement | null)?.closest('[data-foley]');
-    if (!el) return;
-    const kind = el.getAttribute('data-foley');
-    if (kind === 'detent') foley.detent();
-    else if (kind === 'tick') foley.tick();
+    const target = e.target as HTMLElement | null;
+    const el = target?.closest('[data-foley]');
+    if (el) {
+      const kind = el.getAttribute('data-foley');
+      if (kind === 'detent') foley.detent();
+      else if (kind === 'tick') foley.tick();
+      else if (kind === 'confirm') foley.confirm();
+      return;
+    }
+
+    // Open archival paper click couples delicately to the WebGL2 orbital ripple
+    const interactive = target?.closest(
+      'button, a, input, select, textarea, label, [role="button"], [role="tab"], [role="dialog"], .kde-term-window, .fm-sheet, .vs-menu'
+    );
+    if (!interactive) {
+      foley.ripple();
+    }
   });
+
+  // Subtle fine-pointer desktop hover whisper on primary tactile controls (zero hover SFX on touch)
+  const fineHoverQuery = window.matchMedia('(any-hover: hover)');
+  let lastHoveredEl: Element | null = null;
+  document.addEventListener(
+    'pointerover',
+    (e) => {
+      if (!fineHoverQuery.matches || e.pointerType === 'touch') return;
+      const hit = (e.target as HTMLElement | null)?.closest(
+        'a.desk-link, a.btn-machined, a.dossier-link, a.portal-row, a.footer-icon-btn, a.gh-org-trigger, button.sr-pill, button.vs-trigger, button.vs-option, button.instrument-btn, button.filter-btn'
+      );
+      if (!hit || hit === lastHoveredEl) return;
+      lastHoveredEl = hit;
+      foley.hover();
+    },
+    { passive: true }
+  );
+  document.addEventListener(
+    'pointerout',
+    (e) => {
+      if (!lastHoveredEl) return;
+      const related = e.relatedTarget as Node | null;
+      if (!related || !lastHoveredEl.contains(related)) {
+        lastHoveredEl = null;
+      }
+    },
+    { passive: true }
+  );
 
   // 4. Desktop KDE Foot Terminal & Global Full-Screen Photo Lightbox
   document
@@ -441,11 +485,11 @@ export function bootVernierChrome(): void {
   };
 
   mobToggle?.addEventListener('click', () => {
-    foley.detent(1.08);
     clearFlourishTimers();
     awaitingExpandEnd = false;
     mobFlourishing = false;
     mobOpen = !mobOpen;
+    foley.drawer(mobOpen);
     applyMobVisual(mobOpen);
     resetInactivity();
   });
@@ -493,7 +537,7 @@ export function bootVernierChrome(): void {
   let shutterResetTimer: ReturnType<typeof setTimeout> | null = null;
 
   document.addEventListener('astro:before-preparation', (event) => {
-    foley.paperSweep();
+    foley.paperSweep('close');
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
@@ -517,6 +561,7 @@ export function bootVernierChrome(): void {
   });
 
   document.addEventListener('astro:after-swap', () => {
+    foley.paperSweep('open');
     triggerPageEnterLift();
     if (shutter) {
       shutter.setAttribute('data-state', 'opening');

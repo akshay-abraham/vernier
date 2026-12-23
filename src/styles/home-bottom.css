@@ -438,12 +438,6 @@
   white-space: nowrap;
 }
 
-.gh-org-verified-dot {
-  display: inline-flex;
-  align-items: center;
-  color: var(--pine);
-}
-
 .gh-org-popover {
   position: absolute;
   bottom: 100%;
@@ -542,19 +536,6 @@
   font-weight: 800;
   color: var(--ink);
   line-height: 1.15;
-}
-
-.gh-org-verified-badge {
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(22, 74, 65, 0.12);
-  color: var(--pine);
-  border: 1px solid rgba(22, 74, 65, 0.25);
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 
 .gh-org-card-handle {
