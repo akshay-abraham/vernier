@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getFoley } from '@/lib/foley';
   let { level = $bindable(80) }: { level: number } = $props();
-  let drag = $state<{
+  let drag = $state.raw<{
     x: number;
     y: number;
     start: number;

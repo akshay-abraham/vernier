@@ -621,9 +621,7 @@
       0 2px #c6c3ba,
       0 5px #a39f95,
       0 7px 6px #3a352d55;
-    transition:
-      transform 70ms,
-      box-shadow 70ms;
+    transition: transform 70ms;
   }
   .face img {
     display: block;
