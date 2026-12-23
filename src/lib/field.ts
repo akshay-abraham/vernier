@@ -314,7 +314,6 @@ void main() {
 
   // uStep is elapsed time in reference 60 Hz frames.
   float retention = pow(0.8, uStep);
-  vec2 pos = (pFrame.xy - refPos) * retention;
 
   float dist = distance(curentPos, uRingPos);
   float noise0 = snoise(vec3(curentPos * 0.2 + vec2(18.4924, 72.9744), time * 0.5));
@@ -367,13 +366,16 @@ void main() {
   disp += (refPos - uRipplePos) * (0.006 * rBand / max(0.025, rDist));
 
   // Viscous elastic radial surge along the sharp ring crest
-  pos -= (uRingPos - (curentPos + disp)) * pow(max(0.0, t2), 0.75) * uRingDisplacement;
+  vec2 surge = (curentPos + disp - uRingPos) * pow(max(0.0, t2), 0.75) * uRingDisplacement;
 
   // Spring-lagged scale & velocity (creates hypnotic trailing wake)
   float scaleDiff = max(0.0, t) - scale;
   scale += scaleDiff * (1.0 - retention);
 
-  vec2 finalPos = curentPos + disp + (pos * 0.25);
+  // Preserve the original 60 Hz equilibrium: offset = disp + surge/4 + offset/5.
+  // Elapsed time changes convergence only, never the target displacement.
+  vec2 target = refPos + (disp + surge * 0.25) / 0.8;
+  vec2 finalPos = mix(target, pFrame.xy, pow(0.2, uStep));
 
   velocity = mix(scale * 0.5, velocity, pow(0.5, uStep));
 
