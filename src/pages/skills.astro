@@ -46,7 +46,7 @@ const patchBanks: PatchBank[] = SKILL_BANKS.map((bank, idx) => ({
 const skillsJsonLd = {
   '@type': 'DefinedTermSet',
   '@id': `${SITE_URL}/skills#patchbay`,
-  name: 'Akshay Abraham Technical Stack & Systems Patchbay',
+  name: 'Akshay Abraham Technical Stack',
   description: `Interactive index of ${ALL_SKILLS.length} languages, web frameworks, native Rust/Linux systems, AI pipelines, and embedded hardware used across Akshay Abraham builds.`,
   url: `${SITE_URL}/skills`,
   creator: { '@id': `${SITE_URL}/#person` },
@@ -59,85 +59,42 @@ const skillsJsonLd = {
 ---
 
 <AtelierLayout
-  title="Skills Patchbay | Akshay Abraham"
-  description={`Interactive ${ALL_SKILLS.length}-tool systems patchbay mapping languages, web apps, native Rust/Linux tools, AI pipelines, and embedded hardware to Akshay Abraham's builds.`}
+  title="Skills | Akshay Abraham"
+  description={`Explore the languages, frameworks and hardware Akshay Abraham uses in Lyra, Mitra and other projects.`}
   canonicalPath="/skills"
   ogImage={{
     src: '/og/skills.png',
     width: 1200,
     height: 630,
-    alt: 'Akshay Abraham Systems Patchbay technical stack and tool matrix',
+    alt: 'Akshay Abraham technical skills and projects',
   }}
   extraJsonLd={[skillsJsonLd]}
 >
-  <section class="atelier-shell skills-cover-band" data-chapter="01 · PATCHBAY">
-    <div class="skills-top-meta">
-      <span class="skills-meta-live">
-        <span class="skills-led" aria-hidden="true"></span>
-        <span>
-          SYSTEMS PATCHBAY // {ALL_SKILLS.length} INSTRUMENTS /{' '}
-          {SKILL_BANKS.length} BANKS
-        </span>
-      </span>
-      <span>
-        BIDIRECTIONAL ROUTING / <strong>TOOL ↔ BUILD</strong>
-      </span>
-    </div>
-
-    <div class="skills-cover-grid">
-      <div>
-        <p class="eyebrow">Tactile Tooling &amp; Stack Matrix</p>
-        <h1 class="skills-display-title">
-          Systems <em>Patchbay</em>
-          <span class="skills-display-dot">.</span>
-        </h1>
-        <p class="skills-intro">
-          Every tool below is backed by shipped work. Tap any project switch on
-          the console to illuminate its exact stack, or tap any instrument
-          keycap to route straight to the builds that use it.
-        </p>
-      </div>
-
-      <div class="skills-kpi-ledger" aria-label="Technical stack summary">
-        <div class="skills-kpi-cell">
-          <span class="skills-kpi-num">
-            {ALL_SKILLS.length}
-            <b>+</b>
-          </span>
-          <span class="skills-kpi-label">Active Tools</span>
-        </div>
-        <div class="skills-kpi-cell">
-          <span class="skills-kpi-num">0{SKILL_BANKS.length}</span>
-          <span class="skills-kpi-label">Discipline Banks</span>
-        </div>
-        <div class="skills-kpi-cell">
-          <span class="skills-kpi-num">{patchProjects.length}</span>
-          <span class="skills-kpi-label">Routed Builds</span>
-        </div>
-        <div class="skills-kpi-cell">
-          <span class="skills-kpi-num">KDE</span>
-          <span class="skills-kpi-label">Fedora Wayland Base</span>
-        </div>
-      </div>
-    </div>
+  <section class="atelier-shell skills-cover-band" data-chapter="01 · STACK">
+    <h1 class="skills-display-title">
+      My <em>stack</em>
+      <span class="skills-display-dot">.</span>
+    </h1>
+    <p class="skills-intro">
+      Pick a project to see its tools, or a tool to see where I use it.
+    </p>
   </section>
 
   <section
     class="atelier-shell patchbay-section"
-    data-chapter="02 · INSTRUMENTS"
-    aria-label="Interactive skill and project patchbay"
+    data-chapter="02 · TOOLS"
+    aria-label="Tools and projects"
   >
     <SkillsPatchbay client:load banks={patchBanks} projects={patchProjects} />
 
     <div class="skills-bottom-cta">
-      <p>Want the one-page summary for hiring, collaborations, or events?</p>
       <div class="skills-cta-row">
         <a href="/resume" class="skills-btn is-primary" data-foley="detent">
-          <span>Open Print Resume</span>
+          <span>Resume</span>
           <span aria-hidden="true">↗</span>
         </a>
         <a href="/projects" class="skills-btn" data-foley="tick">
-          <span>Explore All {patchProjects.length} Builds</span>
+          <span>All projects</span>
           <span aria-hidden="true">↗</span>
         </a>
         <a

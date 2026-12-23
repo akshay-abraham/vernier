@@ -103,18 +103,11 @@
     )
   );
 
-  const readoutText = $derived.by(() => {
-    if (activeProject && activeProjectSkillSet) {
-      return `PROJECT PATCH // ${activeProject.name.toUpperCase()} -> ${String(activeProjectSkillSet.size).padStart(2, '0')} TOOLS LIT`;
-    }
-    if (activeSkill) {
-      return `TOOL PATCH // ${activeSkill.name.toUpperCase()} -> ${String(activeSkill.projects.length).padStart(2, '0')} BUILDS ROUTED`;
-    }
-    if (normalizedQuery) {
-      return `QUERY // "${query.trim().toUpperCase()}" -> ${String(visibleSkillCount).padStart(2, '0')} MATCHES`;
-    }
-    return `PATCHBAY READY // ${totalSkills} INSTRUMENTS · ${String(banks.length).padStart(2, '0')} BANKS · ${projects.length} BUILDS`;
-  });
+  const readoutText = $derived(
+    normalizedQuery
+      ? `${visibleSkillCount} matching ${visibleSkillCount === 1 ? 'tool' : 'tools'}`
+      : (activeProject?.name ?? activeSkill?.name ?? 'Projects')
+  );
 
   function emitPulse(clientX?: number, clientY?: number) {
     if (typeof window === 'undefined') return;
@@ -198,7 +191,7 @@
   <section
     class="patch-console"
     data-compass-surface="dark"
-    aria-label="Interactive signal patchbay console"
+    aria-label="Project filters"
   >
     <div class="patch-console-top">
       <div class="patch-readout" role="status" aria-live="polite">
@@ -228,14 +221,14 @@
           <input
             type="search"
             class="patch-search-input"
-            placeholder="Filter tool or build..."
+            placeholder="Search tools or projects"
             bind:value={query}
           />
         </label>
 
         {#if hasFilterOrPatch}
           <button type="button" class="patch-reset-btn" onclick={resetPatch}>
-            RESET PATCH
+            Reset
           </button>
         {/if}
       </div>
@@ -243,11 +236,6 @@
 
     <!-- 10-Channel Project Routing Rail -->
     <div class="patch-rail-block">
-      <div class="patch-rail-label">
-        <span>ROUTE BY BUILD (CLICK ANY PROJECT TO ILLUMINATE ITS STACK)</span>
-        <span>{projects.length} CHANNELS</span>
-      </div>
-
       <div
         class="project-switch-rail"
         role="group"
@@ -276,21 +264,21 @@
       <div class="signal-inspector">
         <div class="inspector-main">
           <span class="inspector-kicker">
-            ACTIVE BUILD // {activeProject.category.toUpperCase()} · {activeProject.status.toUpperCase()}
+            {activeProject.category.toUpperCase()} · {activeProject.status.toUpperCase()}
           </span>
           <h2 class="inspector-title">{activeProject.name}</h2>
           <p class="inspector-desc">{activeProject.tagline}</p>
         </div>
         <div class="inspector-actions">
           <span class="inspector-stat">
-            {activeProjectSkillSet.size} PATCHED TOOLS
+            {activeProjectSkillSet.size} TOOLS
           </span>
           <a
             href={activeProject.href}
             class="inspector-cta"
             data-foley="detent"
           >
-            <span>OPEN DOSSIER</span>
+            <span>View project</span>
             <span aria-hidden="true">↗</span>
           </a>
         </div>
@@ -299,8 +287,8 @@
       <div class="signal-inspector">
         <div class="inspector-main">
           <span class="inspector-kicker">
-            ACTIVE INSTRUMENT // USED IN {activeSkill.projects.length}
-            {activeSkill.projects.length === 1 ? 'BUILD' : 'BUILDS'}
+            Used in {activeSkill.projects.length}
+            {activeSkill.projects.length === 1 ? 'project' : 'projects'}
           </span>
           <div class="inspector-skill-head">
             <span class="inspector-skill-icon" aria-hidden="true">
@@ -331,20 +319,11 @@
             {/each}
           </div>
         </div>
-        <div class="inspector-actions">
-          <button type="button" class="patch-reset-btn" onclick={resetPatch}>
-            CLEAR SIGNAL
-          </button>
-        </div>
       </div>
     {/if}
 
     <!-- Discipline Bank Switcher -->
-    <div
-      class="bank-tabs"
-      role="tablist"
-      aria-label="Filter by discipline bank"
-    >
+    <div class="bank-tabs" role="tablist" aria-label="Filter by category">
       <button
         type="button"
         role="tab"
@@ -353,7 +332,7 @@
         aria-selected={activeBankId === 'all'}
         onclick={() => selectBank('all')}
       >
-        <span>ALL BANKS</span>
+        <span>All tools</span>
         <em>{totalSkills}</em>
       </button>
       {#each banks as bank (bank.id)}
@@ -365,7 +344,7 @@
           aria-selected={activeBankId === bank.id}
           onclick={() => selectBank(bank.id)}
         >
-          <span>{bank.index} · {bank.title}</span>
+          <span>{bank.title}</span>
           <em>{bank.skills.length}</em>
         </button>
       {/each}
@@ -375,7 +354,7 @@
   <!-- 5 Discipline Banks of Tactile Machined Keycaps -->
   {#if visibleBanks.length === 0}
     <div class="patch-empty">
-      <p>No instruments matched "{query}".</p>
+      <p>No tools matched "{query}".</p>
       <button
         type="button"
         class="patch-reset-btn is-light"
@@ -392,12 +371,9 @@
           <header class="bank-rack-head">
             <div>
               <span class="bank-rack-code">
-                BANK {bank.index} // {String(bank.skills.length).padStart(
-                  2,
-                  '0'
-                )} KEYS
+                {bank.skills.length} tools
                 {#if litInBank > 0}
-                  <strong class="bank-lit-badge">· {litInBank} LIT</strong>
+                  <strong class="bank-lit-badge">· {litInBank} selected</strong>
                 {/if}
               </span>
               <h2 id={`bank-${bank.id}`} class="bank-rack-title">
@@ -438,7 +414,7 @@
                   <span class="key-name">{skill.name}</span>
                   <span class="key-meta">
                     {String(skill.projects.length).padStart(2, '0')}
-                    {skill.projects.length === 1 ? 'BUILD' : 'BUILDS'}
+                    {skill.projects.length === 1 ? 'project' : 'projects'}
                   </span>
                 </span>
               </button>
