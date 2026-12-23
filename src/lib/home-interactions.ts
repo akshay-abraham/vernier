@@ -230,7 +230,43 @@ export function bootHomeCover(): void {
     });
   }
 
-  // 7. Contact Portal Copy Email
+  // 7. Randomize Standout Film Reel order on every visit across both seamless duplicate strips
+  const reelTrack = document.querySelector<HTMLElement>('[data-film-reel]');
+  if (reelTrack && reelTrack.dataset.shuffled !== 'true') {
+    reelTrack.dataset.shuffled = 'true';
+    const strips = Array.from(
+      reelTrack.querySelectorAll<HTMLElement>('[data-film-strip]')
+    );
+    if (strips.length === 2) {
+      const primaryCells = Array.from(strips[0].children) as HTMLElement[];
+      const cloneCells = Array.from(strips[1].children) as HTMLElement[];
+      if (
+        primaryCells.length > 1 &&
+        primaryCells.length === cloneCells.length
+      ) {
+        const order = primaryCells.map((_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = order[i];
+          order[i] = order[j];
+          order[j] = tmp;
+        }
+        order.forEach((origIdx, newPos) => {
+          const code = `${String(newPos + 1).padStart(2, '0')}A`;
+          const pCell = primaryCells[origIdx];
+          const cCell = cloneCells[origIdx];
+          const pCode = pCell.querySelector('.film-edge-code');
+          const cCode = cCell.querySelector('.film-edge-code');
+          if (pCode) pCode.textContent = code;
+          if (cCode) cCode.textContent = code;
+          strips[0].appendChild(pCell);
+          strips[1].appendChild(cCell);
+        });
+      }
+    }
+  }
+
+  // 8. Contact Portal Copy Email
   document
     .querySelectorAll<HTMLButtonElement>('[data-copy-email]')
     .forEach((btn) => {

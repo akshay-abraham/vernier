@@ -56,14 +56,25 @@
     background: transparent;
   }
 
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   ::selection {
     background-color: var(--vermilion);
     color: var(--surface-elevated);
   }
 
-  :focus-visible {
-    outline: 2px solid var(--vermilion);
-    outline-offset: 3px;
+  :focus {
+    outline: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :focus-visible {
+      outline: 2px solid var(--vermilion);
+      outline-offset: 2px;
+    }
   }
 }
 

@@ -170,6 +170,9 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
     expect(footer).not.toContain('statically');
     expect(reel).not.toContain('VERNIER');
     expect(reel).not.toContain('LAZY-LOADED');
+    expect(reel).not.toContain('rolling on 35mm');
+    expect(reel).not.toContain('35MM FAVORITES REEL');
+    expect(reel).toContain('data-film-reel');
     expect(ghComp).not.toContain('STATIC SNAPSHOT');
     expect(ghComp).not.toContain('Zero Client Fetch');
   });

@@ -129,10 +129,7 @@ export function sortFilms(
 export const FILMS: FilmRecord[] = sortFilmsByRelease(filmsRaw as FilmRecord[]);
 
 export const FEATURED_FILMS: FilmRecord[] = FILMS.filter(
-  (film) =>
-    Boolean(film.poster) &&
-    (film.verdict === 'standout' || Boolean(film.featured)) &&
-    film.verdict !== 'pass'
+  (film) => Boolean(film.poster) && film.verdict === 'standout'
 );
 
 export function getFilmFacets(list: readonly FilmRecord[] = FILMS) {

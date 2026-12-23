@@ -33,23 +33,24 @@ const reelFilms = FEATURED_FILMS;
             <span class="signal-led" aria-hidden="true"></span>
             <span>CINEMA LOG</span>
           </span>
-          <h3 class="cinema-ribbon-title">Favorites, rolling on 35mm.</h3>
+          <h3 class="cinema-ribbon-title">Films that stayed with me.</h3>
           <p class="cinema-ribbon-sub">
-            Films and series that stayed with me. Open the Screening Room to
-            browse verdicts, personal notes, and filters.
+            Standout picks from the archive. Open the Screening Room to browse
+            verdicts, personal notes, and filters.
           </p>
         </div>
       </div>
 
-      <!-- Physical 35mm Film Strip: Sprockets, Minimal Frame Numbers & Posters Move Together -->
+      <!-- Moving Film Strip: Sprockets, Frame Numbers & Standout Posters Move Together -->
       <div
         class="filmstrip-viewport"
-        aria-label="Moving 35mm film reel of favorite movies and series"
+        aria-label="Moving film reel of standout favorite movies and series"
       >
-        <div class="filmstrip-track">
+        <div class="filmstrip-track" data-film-reel>
           {[0, 1].map((dup) => (
             <div
               class="filmstrip-strip"
+              data-film-strip
               aria-hidden={dup === 1 ? 'true' : undefined}
             >
               {reelFilms.map((film, idx) => {
@@ -58,6 +59,7 @@ const reelFilms = FEATURED_FILMS;
                   <a
                     href="/watch"
                     class="film-cell"
+                    data-film-slug={film.slug}
                     tabindex={dup === 1 ? -1 : 0}
                     data-foley="tick"
                     title={`${film.title} (${film.year})`}
@@ -87,9 +89,6 @@ const reelFilms = FEATURED_FILMS;
                       <i />
                       <i />
                       <i />
-                      <em class="film-edge-code">
-                        {idx % 2 === 0 ? '35MM' : ''}
-                      </em>
                     </span>
                   </a>
                 );
@@ -100,7 +99,7 @@ const reelFilms = FEATURED_FILMS;
       </div>
 
       <div class="cinema-ribbon-foot">
-        <span>35MM FAVORITES REEL</span>
+        <span>STANDOUT PICKS</span>
         <a href="/watch" class="inline-action-link" data-foley="detent">
           <span>See all</span>
           <span aria-hidden="true">↗</span>

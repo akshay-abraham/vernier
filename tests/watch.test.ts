@@ -15,6 +15,7 @@ describe('Slice R2: Screening Room 2.0, 3-Tier Verdicts & Local Movie Studio', (
   it('enforces Solid Matte Law (zero glass blur, zero purple, zero em dashes)', () => {
     const files = [
       'src/components/islands/ScreeningRoom.svelte',
+      'src/components/islands/VernierSelect.svelte',
       'src/styles/watch.css',
       'src/pages/watch.astro',
       'src/lib/films.ts',
@@ -63,9 +64,13 @@ describe('Slice R2: Screening Room 2.0, 3-Tier Verdicts & Local Movie Studio', (
     );
     expect(svelte).not.toContain('TMDB SCORE');
     expect(svelte).not.toContain('RUNTIME');
+    expect(svelte).not.toContain('<select');
+    expect(svelte).toContain('VernierSelect');
+    expect(svelte).toContain('const PAGE_STEP = 60');
     expect(svelte).toContain('letterboxdUrl');
     expect(watchPage).not.toContain('ZERO RUNTIME API');
     expect(watchPage).not.toContain('pnpm run films:add');
+    expect(FEATURED_FILMS.every((f) => f.verdict === 'standout')).toBe(true);
 
     const byVerdict = sortFilms(FILMS, 'verdict-desc');
     expect(byVerdict[0].verdict).toBe('standout');

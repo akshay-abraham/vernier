@@ -1,4 +1,7 @@
 <script lang="ts">
+  import VernierSelect, {
+    type SelectOption,
+  } from '@/components/islands/VernierSelect.svelte';
   import {
     VERDICT_META,
     getDecadeLabel,
@@ -23,7 +26,8 @@
   type FilterScope = 'all' | FilmVerdict | 'reviewed' | 'tv';
   type ViewLayout = 'grid' | 'compact' | 'list';
 
-  const PAGE_STEP = 48;
+  // LCM(2, 3, 4, 5, 6) = 60 ensures symmetrical complete rows across every breakpoint
+  const PAGE_STEP = 60;
 
   let scope = $state<FilterScope>('all');
   let selectedDecade = $state<string>('all');
@@ -34,6 +38,33 @@
   let query = $state('');
   let visibleLimit = $state(PAGE_STEP);
   let activeSlug = $state<string | null>(null);
+  let openMenu = $state<string>('');
+
+  const decadeOptions = $derived<SelectOption[]>([
+    { value: 'all', label: 'All Decades' },
+    ...decades.map((dec) => ({ value: dec, label: dec })),
+  ]);
+
+  const genreOptions = $derived<SelectOption[]>([
+    { value: 'all', label: 'All Genres' },
+    ...genres.map((genre) => ({ value: genre, label: genre })),
+  ]);
+
+  const languageOptions = $derived<SelectOption[]>([
+    { value: 'all', label: 'All Languages' },
+    ...languages.map((lang) => ({
+      value: lang.code,
+      label: lang.label,
+      meta: String(lang.count),
+    })),
+  ]);
+
+  const sortOptions: SelectOption[] = [
+    { value: 'release-desc', label: 'Newest First' },
+    { value: 'release-asc', label: 'Oldest First' },
+    { value: 'verdict-desc', label: 'By Verdict' },
+    { value: 'title-asc', label: 'Title (A to Z)' },
+  ];
 
   const standoutCount = $derived(
     films.filter((f) => f.verdict === 'standout').length
@@ -168,6 +199,11 @@
   }
 
   function handleWindowKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape' && openMenu) {
+      e.preventDefault();
+      openMenu = '';
+      return;
+    }
     if (!activeSlug) return;
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -180,9 +216,13 @@
       stepDetail(-1);
     }
   }
+
+  function handleWindowClick() {
+    if (openMenu) openMenu = '';
+  }
 </script>
 
-<svelte:window onkeydown={handleWindowKeydown} />
+<svelte:window onkeydown={handleWindowKeydown} onclick={handleWindowClick} />
 
 <div class="sr-root">
   <!-- Clean Architectural Filter Bar (Solid Archival Paper) -->
@@ -198,8 +238,8 @@
           aria-selected={scope === 'all'}
           onclick={() => setScope('all')}
         >
-          <span>All</span>
-          <em>{films.length}</em>
+          <span class="sr-pill-label">All</span>
+          <em class="sr-pill-count">{films.length}</em>
         </button>
 
         <button
@@ -223,8 +263,8 @@
               d="M12 1.8 14.9 9.1 22.2 12 14.9 14.9 12 22.2 9.1 14.9 1.8 12 9.1 9.1 12 1.8Z"
             />
           </svg>
-          <span>Standout</span>
-          <em>{standoutCount}</em>
+          <span class="sr-pill-label">Standout</span>
+          <em class="sr-pill-count">{standoutCount}</em>
         </button>
 
         <button
@@ -251,8 +291,8 @@
             <circle cx="12" cy="12" r="9" />
             <path d="m8.5 12.4 2.4 2.4 4.8-5.2" />
           </svg>
-          <span>Worth It</span>
-          <em>{worthCount}</em>
+          <span class="sr-pill-label">Worth It</span>
+          <em class="sr-pill-count">{worthCount}</em>
         </button>
 
         <button
@@ -278,8 +318,8 @@
             <circle cx="12" cy="12" r="9" />
             <path d="m6.2 6.2 11.6 11.6" />
           </svg>
-          <span>Pass</span>
-          <em>{passCount}</em>
+          <span class="sr-pill-label">Pass</span>
+          <em class="sr-pill-count">{passCount}</em>
         </button>
 
         {#if reviewedCount > 0}
@@ -291,8 +331,8 @@
             aria-selected={scope === 'reviewed'}
             onclick={() => setScope('reviewed')}
           >
-            <span>Reviews</span>
-            <em>{reviewedCount}</em>
+            <span class="sr-pill-label">Reviews</span>
+            <em class="sr-pill-count">{reviewedCount}</em>
           </button>
         {/if}
 
@@ -304,8 +344,8 @@
           aria-selected={scope === 'tv'}
           onclick={() => setScope('tv')}
         >
-          <span>Series</span>
-          <em>{seriesCount}</em>
+          <span class="sr-pill-label">Series</span>
+          <em class="sr-pill-count">{seriesCount}</em>
         </button>
       </div>
 
@@ -367,62 +407,62 @@
       </label>
 
       <div class="sr-selects">
-        <select
-          class="sr-select"
-          aria-label="Filter by decade"
-          bind:value={selectedDecade}
-          onchange={() => {
-            getFoley().tick();
+        <VernierSelect
+          id="decade"
+          ariaLabel="Filter by decade"
+          value={selectedDecade}
+          options={decadeOptions}
+          isOpen={openMenu === 'decade'}
+          onToggle={(next) => (openMenu = next)}
+          onSelect={(val) => {
+            selectedDecade = val;
             visibleLimit = PAGE_STEP;
+            openMenu = '';
           }}
-        >
-          <option value="all">All Decades</option>
-          {#each decades as dec (dec)}
-            <option value={dec}>{dec}</option>
-          {/each}
-        </select>
+        />
 
-        <select
-          class="sr-select"
-          aria-label="Filter by genre"
-          bind:value={selectedGenre}
-          onchange={() => {
-            getFoley().tick();
+        <VernierSelect
+          id="genre"
+          ariaLabel="Filter by genre"
+          value={selectedGenre}
+          options={genreOptions}
+          isOpen={openMenu === 'genre'}
+          onToggle={(next) => (openMenu = next)}
+          onSelect={(val) => {
+            selectedGenre = val;
             visibleLimit = PAGE_STEP;
+            openMenu = '';
           }}
-        >
-          <option value="all">All Genres</option>
-          {#each genres as genre (genre)}
-            <option value={genre}>{genre}</option>
-          {/each}
-        </select>
+        />
 
-        <select
-          class="sr-select"
-          aria-label="Filter by language"
-          bind:value={selectedLanguage}
-          onchange={() => {
-            getFoley().tick();
+        <VernierSelect
+          id="language"
+          ariaLabel="Filter by language"
+          value={selectedLanguage}
+          options={languageOptions}
+          isOpen={openMenu === 'language'}
+          onToggle={(next) => (openMenu = next)}
+          onSelect={(val) => {
+            selectedLanguage = val;
             visibleLimit = PAGE_STEP;
+            openMenu = '';
           }}
-        >
-          <option value="all">All Languages</option>
-          {#each languages as lang (lang.code)}
-            <option value={lang.code}>{lang.label} ({lang.count})</option>
-          {/each}
-        </select>
+        />
 
-        <select
-          class="sr-select"
-          aria-label="Sort titles"
-          bind:value={sortMode}
-          onchange={() => getFoley().tick()}
-        >
-          <option value="release-desc">Newest First</option>
-          <option value="release-asc">Oldest First</option>
-          <option value="verdict-desc">By Verdict</option>
-          <option value="title-asc">Title (A to Z)</option>
-        </select>
+        <VernierSelect
+          id="sort"
+          ariaLabel="Sort titles"
+          value={sortMode}
+          defaultValue="release-desc"
+          align="right"
+          options={sortOptions}
+          isOpen={openMenu === 'sort'}
+          onToggle={(next) => (openMenu = next)}
+          onSelect={(val) => {
+            sortMode = val as FilmSortMode;
+            openMenu = '';
+          }}
+        />
       </div>
     </div>
 
