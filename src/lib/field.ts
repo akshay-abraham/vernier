@@ -336,7 +336,7 @@ void main() {
           - smoothstep(uRingRadius, uRingRadius + uRingWidth, dist1);
   float t2 = smoothstep(uRingRadius - (uRingWidth2 * 2.0), uRingRadius, dist)
            - smoothstep(uRingRadius, uRingRadius + uRingWidth2, dist1);
-  float t3 = smoothstep(uRingRadius + uRingWidth2, uRingRadius, dist);
+  float t3 = 1.0 - smoothstep(uRingRadius, uRingRadius + uRingWidth2, dist);
 
   t = pow(max(0.0, t), 2.0);
   t2 = pow(max(0.0, t2), 3.0);
@@ -445,7 +445,7 @@ void main() {
           - smoothstep(uRingRadius, uRingRadius + uRingWidth, dist1);
   float t2 = smoothstep(uRingRadius - (uRingWidth2 * 2.0), uRingRadius, dist)
            - smoothstep(uRingRadius, uRingRadius + uRingWidth2, dist1);
-  float t3 = smoothstep(uRingRadius + uRingWidth2, uRingRadius, dist);
+  float t3 = 1.0 - smoothstep(uRingRadius, uRingRadius + uRingWidth2, dist);
 
   t = pow(max(0.0, t), 2.0) + pow(max(0.0, t2), 3.0) * 3.0 + t3 * 0.4;
   float nS = snoise(vec3(refPos * 2.0 + vec2(18.4924, 72.9744), time * 0.5));
@@ -516,13 +516,13 @@ void main() {
   uv = rotate2d(uv, -angle + (noiseAngle * 0.5));
 
   float rounded = sdRoundBox(uv, vec2(0.46, 0.175), 0.175);
-  rounded = smoothstep(0.1, 0.0, rounded);
+  rounded = 1.0 - smoothstep(0.0, 0.1, rounded);
   float a = uAlpha * rounded * vis;
   if (a < 0.01) discard;
 
   // Vivid 3-stop flowing chromatic wave: Signal Vermilion -> Solar Brass -> Pine Teal
   float h = 0.62;
-  float progress = smoothstep(0.0, 0.78, pow(noiseColor, 1.55));
+  float progress = smoothstep(0.0, 0.78, pow(max(0.0, noiseColor), 1.55));
   vec3 col = progress < h
     ? mix(uColor1, uColor2, progress / h)
     : mix(uColor2, uColor3, (progress - h) / (1.0 - h));
