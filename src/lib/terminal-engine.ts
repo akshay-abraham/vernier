@@ -599,39 +599,44 @@ function buildAkMonogramFetch(
   snapshot: TerminalSnapshot,
   compact: boolean
 ): TerminalLine[] {
-  const art: Array<{ glyph: string; dot?: string }> = [
+  const ART_WIDTH = 28;
+  const blankRow: { glyph: string; dot?: string } = {
+    glyph: ' '.repeat(ART_WIDTH),
+  };
+  const mark: Array<{ glyph: string; dot?: string }> = [
     { glyph: '             ██             ' },
     { glyph: '             ██             ' },
     { glyph: '  ▄████▄     ██   ▄██       ' },
     { glyph: ' ▀▀   ▀██    ██ ▄██▀        ' },
     { glyph: '  ▄██████    █████▄         ' },
-    { glyph: ' ██▀  ▀██    ██  ▀██▄   ', dot: '▄▄ ' },
-    { glyph: ' ▀███████    ██    ▀██  ', dot: '██ ' },
-    { glyph: '                            ' },
+    { glyph: ' ██▀  ▀██    ██  ▀██▄   ', dot: '▄▄  ' },
+    { glyph: ' ▀███████    ██    ▀██  ', dot: '██  ' },
   ];
 
   const meta: Array<{ key?: string; val: string; valTone?: TerminalTone }> =
     compact
       ? [
           { val: 'akshay@fedora', valTone: 'vermilion' },
-          { val: '──────────────────────', valTone: 'dim' },
-          { key: 'OS', val: 'Fedora Linux 43 (KDE Plasma)' },
-          { key: 'DE', val: 'Plasma 6.3 · kwin_wayland' },
+          { val: '──────────────────────────────────', valTone: 'dim' },
+          { key: 'OS', val: 'Fedora Linux 45 (KDE Plasma)' },
+          { key: 'Kernel', val: '7.3.10-300.fc45.x86_64' },
+          { key: 'DE', val: 'KDE Plasma 6.8.4 · Wayland' },
           { key: 'Shell', val: 'zsh + oh-my-posh' },
-          { key: 'Terminal', val: 'foot 1.28.0 · JetBrains Mono' },
+          { key: 'Term', val: 'foot 1.28.0 · JetBrains Mono' },
           { key: 'Focus', val: snapshot.role, valTone: 'brass' },
-          {
-            key: 'Builds',
-            val: `${snapshot.projects.length} shipped · Lyra · Mitra · Blab`,
-          },
         ]
       : [
           { val: 'akshay@fedora · vernier', valTone: 'vermilion' },
-          { val: '─────────────────────────────', valTone: 'dim' },
-          { key: 'OS', val: 'Fedora Linux 43 (KDE Plasma Desktop) x86_64' },
-          { key: 'DE', val: 'KDE Plasma 6.3 (KWin Wayland)' },
+          {
+            val: '────────────────────────────────────────────',
+            valTone: 'dim',
+          },
+          { key: 'OS', val: 'Fedora Linux 45 (KDE Plasma Desktop) x86_64' },
+          { key: 'Kernel', val: '7.3.10-300.fc45.x86_64' },
+          { key: 'DE', val: 'KDE Plasma 6.8.4 (kwin_wayland)' },
           { key: 'Shell', val: 'zsh + oh-my-posh (akshay.omp.json)' },
-          { key: 'Term', val: 'foot 1.28.0 (JetBrains Mono)' },
+          { key: 'Term', val: 'foot 1.28.0 · JetBrains Mono' },
+          { key: 'Host', val: 'Vostro 3446 · Intel Core i3-4005U' },
           {
             key: 'Builds',
             val: `${snapshot.projects.length} shipped · Lyra · Mitra · Blab · Rustle`,
@@ -639,18 +644,24 @@ function buildAkMonogramFetch(
           },
           {
             key: 'Stats',
-            val: `${snapshot.github.total.toLocaleString()}+ GH contribs · ${snapshot.cinema.total} titles logged`,
+            val: `${snapshot.github.total.toLocaleString()}+ GH contribs · ${snapshot.cinema.total} cinema titles`,
           },
         ];
 
-  const lines: TerminalLine[] = art.map((row, idx) => {
+  const rows = compact
+    ? [...mark, blankRow]
+    : [blankRow, ...mark, blankRow, blankRow];
+
+  const lines: TerminalLine[] = rows.map((row, idx) => {
+    const dot = row.dot ?? '';
+    const glyph = row.glyph.padEnd(ART_WIDTH - dot.length, ' ');
     const info = meta[idx];
     const segments: TerminalSegment[] = [
-      { text: row.glyph, tone: 'ivory' },
-      ...(row.dot ? [{ text: row.dot, tone: 'vermilion' as const }] : []),
+      { text: glyph, tone: 'ivory' },
+      ...(dot ? [{ text: dot, tone: 'vermilion' as const }] : []),
       { text: '  ', tone: 'dim' },
     ];
-    let raw = `${row.glyph}${row.dot ?? ''}  `;
+    let raw = `${glyph}${dot}  `;
     if (info) {
       if (info.key) {
         const k = `${info.key.padEnd(8)} `;
@@ -663,23 +674,25 @@ function buildAkMonogramFetch(
       }
     }
     return {
-      kind: idx === 0 ? 'ascii' : 'text',
+      kind: 'ascii',
       text: raw,
       segments,
     };
   });
 
-  // 5-chip Vernier brand palette swatch row
+  // 6-chip Vernier brand palette swatch row aligned to exact spec column
+  const swatchPad = ' '.repeat(ART_WIDTH + 2);
   lines.push({
-    kind: 'text',
-    text: '                              ███ ███ ███ ███ ███',
+    kind: 'ascii',
+    text: `${swatchPad}███ ███ ███ ███ ███ ███`,
     segments: [
-      { text: '                              ', tone: 'dim' },
+      { text: swatchPad, tone: 'dim' },
       { text: '███ ', tone: 'vermilion' },
       { text: '███ ', tone: 'brass' },
       { text: '███ ', tone: 'pine' },
       { text: '███ ', tone: 'fedora' },
-      { text: '███', tone: 'ivory' },
+      { text: '███ ', tone: 'ivory' },
+      { text: '███', tone: 'muted' },
     ],
   });
 
@@ -1080,13 +1093,13 @@ export function executeTerminalCommand(
       exitCode: 0,
       cwd: currentCwd,
       lines: [
-        { kind: 'text', text: 'Operating System: Fedora Linux 43' },
-        { kind: 'text', text: 'KDE Plasma Version: 6.3.4' },
-        { kind: 'text', text: 'KDE Frameworks Version: 6.12.0' },
-        { kind: 'text', text: 'Qt Version: 6.8.2' },
+        { kind: 'text', text: 'Operating System: Fedora Linux 45' },
+        { kind: 'text', text: 'KDE Plasma Version: 6.8.4' },
+        { kind: 'text', text: 'KDE Frameworks Version: 6.22.0' },
+        { kind: 'text', text: 'Qt Version: 6.10.2' },
         {
           kind: 'text',
-          text: 'Kernel Version: 6.13.8-200.fc43.x86_64 (64-bit)',
+          text: 'Kernel Version: 7.3.10-300.fc45.x86_64 (64-bit)',
         },
         { kind: 'success', text: 'Graphics Platform: Wayland' },
       ],
@@ -1097,7 +1110,7 @@ export function executeTerminalCommand(
     return {
       exitCode: 0,
       cwd: currentCwd,
-      lines: [{ kind: 'text', text: 'plasmashell 6.3.4' }],
+      lines: [{ kind: 'text', text: 'plasmashell 6.8.4' }],
     };
   }
 
@@ -1106,9 +1119,9 @@ export function executeTerminalCommand(
       exitCode: 0,
       cwd: currentCwd,
       lines: [
-        { kind: 'accent', text: 'Output: 1 eDP-1' },
+        { kind: 'accent', text: 'Output: 1 eDP-1 (BOE05F3 14")' },
         { kind: 'success', text: '  enabled  connected  priority 1' },
-        { kind: 'text', text: '  Geometry: 0,0 1920x1080  Scale: 1' },
+        { kind: 'text', text: '  Geometry: 0,0 1366x768 @ 60 Hz  Scale: 1' },
         { kind: 'muted', text: '  Compositor: kwin_wayland (direct scanout)' },
       ],
     };
@@ -1122,31 +1135,43 @@ export function executeTerminalCommand(
         lines: [
           {
             kind: 'accent',
-            text: 'Installed Packages (selected workshop tools)',
+            text: 'Installed Packages (curated workshop tools · Fedora 45)',
           },
           {
             kind: 'text',
-            text: '  blab.x86_64         0.3.0-1.fc43   @copr:akshayabraham:blab',
+            text: '  blab.x86_64          0.3.0-1.fc45    @copr:akshayabraham:blab',
           },
           {
             kind: 'text',
-            text: '  eza.x86_64          0.20.24-1.fc43 @fedora',
+            text: '  brave-browser.x86_64 latest          @brave-browser',
           },
           {
             kind: 'text',
-            text: '  foot.x86_64         1.28.0-1.fc43  @fedora',
+            text: '  eza.x86_64           0.21.3-1.fc45   @fedora',
           },
           {
             kind: 'text',
-            text: '  mpv-libs.x86_64     0.39.0-2.fc43  @rpmfusion-free',
+            text: '  fastfetch.x86_64     2.48.0-1.fc45   @fedora',
           },
           {
             kind: 'text',
-            text: '  rust.x86_64         1.86.0-1.fc43  @updates',
+            text: '  foot.x86_64          1.28.0-1.fc45   @fedora',
           },
           {
             kind: 'text',
-            text: '  zsh.x86_64          5.9-16.fc43    @fedora',
+            text: '  gh.x86_64            2.76.0-1.fc45   @gh-cli',
+          },
+          {
+            kind: 'text',
+            text: '  mpv-libs.x86_64      0.40.0-1.fc45   @rpmfusion-free',
+          },
+          {
+            kind: 'text',
+            text: '  yazi.x86_64          25.5.31-1.fc45  @copr:lihaohong:yazi',
+          },
+          {
+            kind: 'text',
+            text: '  zsh.x86_64           5.9-18.fc45     @fedora',
           },
         ],
       };
@@ -1185,15 +1210,31 @@ export function executeTerminalCommand(
         },
         {
           kind: 'text',
-          text: 'fedora                                           Fedora 43 - x86_64',
+          text: 'fedora                                           Fedora 45 - x86_64',
         },
         {
           kind: 'text',
-          text: 'updates                                          Fedora 43 - x86_64 - Updates',
+          text: 'updates                                          Fedora 45 - x86_64 - Updates',
+        },
+        {
+          kind: 'text',
+          text: 'brave-browser                                    Brave Browser',
+        },
+        {
+          kind: 'text',
+          text: 'gh-cli                                           packages for the GitHub CLI',
         },
         {
           kind: 'success',
           text: 'copr:copr.fedorainfracloud.org:akshayabraham:blab Copr repo for blab owned by akshayabraham',
+        },
+        {
+          kind: 'text',
+          text: 'copr:copr.fedorainfracloud.org:lihaohong:yazi    Copr repo for yazi owned by lihaohong',
+        },
+        {
+          kind: 'text',
+          text: 'rpmfusion-free                                   RPM Fusion for Fedora 45 - Free',
         },
       ],
     };
@@ -1278,8 +1319,9 @@ export function executeTerminalCommand(
         cwd: currentCwd,
         lines: [
           { kind: 'text', text: 'NAME="Fedora Linux"' },
-          { kind: 'text', text: 'VERSION="43 (KDE Plasma Desktop Edition)"' },
+          { kind: 'text', text: 'VERSION="45 (KDE Plasma Desktop Edition)"' },
           { kind: 'text', text: 'ID=fedora' },
+          { kind: 'text', text: 'VERSION_ID=45' },
           { kind: 'text', text: 'VARIANT="KDE Plasma Desktop Edition"' },
           { kind: 'text', text: 'HOME_URL="https://fedoraproject.org/"' },
         ],
@@ -1676,7 +1718,7 @@ export function executeTerminalCommand(
       lines: [
         {
           kind: 'text',
-          text: 'Linux fedora 6.13.8-200.fc43.x86_64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux',
+          text: 'Linux fedora 7.3.10-300.fc45.x86_64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux',
         },
       ],
     };

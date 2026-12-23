@@ -157,7 +157,11 @@ describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt',
 
     const ff = executeTerminalCommand('fastfetch', snap);
     expect(ff.exitCode).toBe(0);
-    expect(ff.lines.some((l) => l.text.includes('Fedora Linux'))).toBe(true);
+    expect(ff.lines.some((l) => l.text.includes('Fedora Linux 45'))).toBe(true);
+    expect(ff.lines.some((l) => l.text.includes('7.3.10-300.fc45'))).toBe(true);
+    expect(ff.lines.some((l) => l.text.includes('KDE Plasma 6.8.4'))).toBe(
+      true
+    );
     expect(ff.lines.some((l) => l.text.includes('foot 1.28.0'))).toBe(true);
     expect(
       ff.lines.some((l) => l.segments?.some((s) => s.tone === 'vermilion'))
@@ -165,7 +169,9 @@ describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt',
 
     const nf = executeTerminalCommand('neofetch', snap);
     expect(nf.exitCode).toBe(0);
-    expect(nf.lines.some((l) => l.text.includes('Plasma 6.3'))).toBe(true);
+    expect(nf.lines.some((l) => l.text.includes('KDE Plasma 6.8.4'))).toBe(
+      true
+    );
 
     // Stateful cd & pwd & eza-style ls
     const cdProj = executeTerminalCommand('cd projects', snap);
@@ -201,6 +207,9 @@ describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt',
     expect(dnf.lines.some((l) => l.text.includes('akshayabraham:blab'))).toBe(
       true
     );
+    expect(dnf.lines.some((l) => l.text.includes('brave-browser'))).toBe(true);
+    expect(dnf.lines.some((l) => l.text.includes('lihaohong:yazi'))).toBe(true);
+    expect(dnf.lines.some((l) => l.text.includes('gh-cli'))).toBe(true);
 
     const blabSvc = executeTerminalCommand(
       'systemctl --user status blab',

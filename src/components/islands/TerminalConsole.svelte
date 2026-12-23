@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { cubicOut } from 'svelte/easing';
+  import { fade, scale } from 'svelte/transition';
   import { getFoley } from '@/lib/foley';
   import {
     executeTerminalCommand,
@@ -33,18 +35,9 @@
   let lastExitCode = $state<0 | 1>(0);
   let lastDurationMs = $state(11);
   let seq = 1;
+  let hasLaunched = false;
 
-  let entries = $state<HistoryEntry[]>([
-    {
-      id: seq++,
-      lines: [
-        {
-          kind: 'muted',
-          text: 'vernier shell · zsh · try `fastfetch`, `eza -la`, `cd projects`, or `help` (Tab / → accepts inline hints)',
-        },
-      ],
-    },
-  ]);
+  let entries = $state<HistoryEntry[]>([]);
 
   let inputEl = $state<HTMLInputElement | null>(null);
   let scrollEl = $state<HTMLDivElement | null>(null);
@@ -75,6 +68,28 @@
 
   function openWindow() {
     if (!isDesktopCapable()) return;
+    if (!hasLaunched) {
+      hasLaunched = true;
+      const bootFetch = executeTerminalCommand('fastfetch', snapshot, cwd);
+      entries = [
+        {
+          id: seq++,
+          command: 'fastfetch',
+          cwd,
+          exitCode: 0,
+          lines: bootFetch.lines,
+        },
+        {
+          id: seq++,
+          lines: [
+            {
+              kind: 'muted',
+              text: 'zsh · try `eza -la`, `cd projects`, `dnf repolist`, `kinfo`, or `help` · Ctrl+L clear · Ctrl+D close',
+            },
+          ],
+        },
+      ];
+    }
     isOpen = true;
     getFoley().drawer(true);
     void focusAndScroll();
@@ -186,10 +201,22 @@
       getFoley().keystroke('backspace');
     } else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
       getFoley().keystroke('char');
+    } else if (e.ctrlKey && e.key.toLowerCase() === 'd') {
+      e.preventDefault();
+      if (!input) {
+        closeWindow();
+      }
     } else if (e.ctrlKey && e.key.toLowerCase() === 'l') {
       e.preventDefault();
       entries = [];
       getFoley().tick();
+      if (scrollEl) scrollEl.scrollTop = 0;
+    } else if (e.ctrlKey && e.key.toLowerCase() === 'u') {
+      e.preventDefault();
+      if (input) {
+        input = '';
+        getFoley().keystroke('backspace');
+      }
     } else if (e.ctrlKey && e.key.toLowerCase() === 'c') {
       e.preventDefault();
       if (input) {
@@ -261,6 +288,18 @@
         toggleWindow();
         return;
       }
+      if (isOpen && e.ctrlKey && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        entries = [];
+        getFoley().tick();
+        if (scrollEl) scrollEl.scrollTop = 0;
+        return;
+      }
+      if (isOpen && e.ctrlKey && e.key.toLowerCase() === 'd' && !input) {
+        e.preventDefault();
+        closeWindow();
+        return;
+      }
       const target = e.target as HTMLElement | null;
       const isEditable =
         target &&
@@ -301,6 +340,7 @@
   <div
     class="kde-term-backdrop"
     role="presentation"
+    transition:fade={{ duration: 160, easing: cubicOut }}
     onclick={closeWindow}
   ></div>
 
@@ -310,6 +350,7 @@
     role="dialog"
     aria-modal="true"
     aria-label="Vernier Terminal"
+    transition:scale={{ duration: 200, start: 0.96, easing: cubicOut }}
   >
     <!-- Ultra-thin Modernized KDE Plasma Titlebar -->
     <header class="kde-titlebar">
@@ -519,7 +560,7 @@
               class="foot-input"
               bind:value={input}
               onkeydown={handleKeydown}
-              placeholder="fastfetch · eza -la · cd projects · kinfo · help"
+              placeholder="eza -la · cd projects · dnf repolist · kinfo · help"
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
