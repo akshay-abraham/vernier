@@ -1,3 +1,4 @@
+import { reelLevel } from './projector';
 import { getFoley } from '@/lib/foley';
 
 const ROLE_NOTES: Record<string, { tag: string; copy: string }> = {
@@ -582,42 +583,85 @@ export function bootHomeCover(): void {
     gate.addEventListener('pointerenter', hoverGate);
     gate.addEventListener('pointerleave', hoverGate);
     gate.addEventListener('pointercancel', hoverGate);
+    const controller = new AbortController();
+    const { signal } = controller;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
     let primed = false;
+    let frame = 0;
+    const running = () =>
+      !document.hidden &&
+      !motion.matches &&
+      reelTrack
+        .getAnimations()
+        .some((animation) => animation.playState === 'running');
+    const sync = () => {
+      frame = 0;
+      if (!visible || !running()) {
+        foley.setTransport(0, visible && !document.hidden && !motion.matches);
+        return;
+      }
+      const rect = gate.getBoundingClientRect();
+      foley.setTransport(reelLevel(rect.top, rect.height, innerHeight));
+    };
+    const requestSync = () => {
+      if (visible && !frame) frame = requestAnimationFrame(sync);
+    };
     const perforations = new IntersectionObserver(
       (entries) => {
-        if (
-          primed &&
-          entries.some(
-            (entry) =>
+        if (primed && visible && running()) {
+          for (const entry of entries) {
+            if (
               entry.intersectionRatio >= 0.5 &&
               entry.boundingClientRect.left > (entry.rootBounds?.left ?? 0) + 1
-          ) &&
-          reelTrack
-            .getAnimations()
-            .some((animation) => animation.playState === 'running')
-        ) {
-          foley.filmAdvance();
+            )
+              foley.transportStep(entry.target.tagName === 'I');
+          }
         }
         primed = true;
       },
       { root: gate, threshold: 0.5 }
     );
-    const visibility = new IntersectionObserver(
-      ([entry]) => {
-        perforations.disconnect();
-        primed = false;
-        if (entry.intersectionRatio >= 0.6) {
-          reelTrack
-            .querySelectorAll('.film-cell')
-            .forEach((cell) => perforations.observe(cell));
-        }
-      },
-      { threshold: 0.6 }
-    );
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      perforations.disconnect();
+      primed = false;
+      if (visible) {
+        reelTrack
+          .querySelectorAll('.film-cell, .film-perf-strip.top i')
+          .forEach((cell) => perforations.observe(cell));
+      }
+      if (frame) cancelAnimationFrame(frame);
+      sync();
+    });
     visibility.observe(gate);
+    const unsubscribe = foley.subscribe(requestSync);
+    window.addEventListener('scroll', requestSync, { passive: true, signal });
+    window.addEventListener('resize', requestSync, { signal });
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (document.hidden) foley.setTransport(0);
+        else requestSync();
+      },
+      { signal }
+    );
+    motion.addEventListener('change', requestSync, { signal });
+    for (const name of [
+      'pointerenter',
+      'pointerleave',
+      'pointercancel',
+      'focusin',
+      'focusout',
+    ])
+      gate.addEventListener(name, requestSync, { signal });
     document.addEventListener(
       'astro:before-swap',
       () => {
+        controller.abort();
+        unsubscribe();
+        cancelAnimationFrame(frame);
+        foley.setTransport(0);
         visibility.disconnect();
         perforations.disconnect();
         gate.removeEventListener('pointerenter', hoverGate);

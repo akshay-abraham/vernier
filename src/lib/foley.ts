@@ -1,3 +1,4 @@
+import { motorLoop, startMotor } from './projector';
 /**
  * Vernier Tactile Foley 2.0 (Physically Modeled Web Audio Engine)
  *
@@ -47,6 +48,10 @@ class AtelierFoleyEngine {
   private pinkNoise: AudioBuffer | null = null;
   private listeners = new Set<(enabled: boolean) => void>();
   private lastHoverAt = 0;
+  private motor?: ReturnType<typeof startMotor>;
+  private motorBuffer?: AudioBuffer;
+  private transportLevel = 0;
+  private lastHoleAt = -Infinity;
   private lastSeatAt = -Infinity;
   private lastCellAt = -Infinity;
   private noteEnds: number[] = [];
@@ -80,6 +85,7 @@ class AtelierFoleyEngine {
 
   public setEnabled(next: boolean): boolean {
     this.enabled = next;
+    if (!next) this.setTransport(0);
     if (typeof window !== 'undefined') {
       try {
         window.localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off');
@@ -122,6 +128,10 @@ class AtelierFoleyEngine {
         // An unavailable audio output must never block navigation or a dialog.
         return null;
       }
+      this.ac.addEventListener('statechange', () => {
+        if (this.ac?.state === 'running')
+          this.setTransport(this.transportLevel);
+      });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden && this.ac?.state === 'running') {
           void this.ac.suspend().catch(() => undefined);
@@ -533,16 +543,24 @@ class AtelierFoleyEngine {
       | 'folder'
       | 'frame'
       | 'film'
+      | 'hole'
       | 'sheet'
       | 'tab',
     pitch: number,
-    passive: boolean
+    passive: boolean,
+    volume = 1
   ): void {
     const stamp = performance.now();
-    if (passive && stamp - this.lastSeatAt < 120) return;
+    const hole = kind === 'hole';
+    if (
+      passive &&
+      (hole ? stamp - this.lastHoleAt < 85 : stamp - this.lastSeatAt < 120)
+    )
+      return;
     const engine = this.ensureContext(passive);
     if (!engine) return;
-    this.lastSeatAt = stamp;
+    if (hole) this.lastHoleAt = stamp;
+    else this.lastSeatAt = stamp;
     const { ac, out } = engine;
     const start = ac.currentTime;
     const p = pitch * jitter(0.018);
@@ -568,7 +586,7 @@ class AtelierFoleyEngine {
       soft.frequency.value = Math.max(from, to) * 1.25;
       const env = ac.createGain();
       env.gain.setValueAtTime(0, t);
-      env.gain.linearRampToValueAtTime(level, t + attack);
+      env.gain.linearRampToValueAtTime(level * volume, t + attack);
       env.gain.exponentialRampToValueAtTime(0.0001, t + length);
       noise.connect(band).connect(soft).connect(env).connect(out);
       noise.start(t, Math.random() * (grain.duration - length - 0.01));
@@ -589,7 +607,7 @@ class AtelierFoleyEngine {
       );
       const env = ac.createGain();
       env.gain.setValueAtTime(0, t);
-      env.gain.linearRampToValueAtTime(level, t + 0.005);
+      env.gain.linearRampToValueAtTime(level * volume, t + 0.005);
       env.gain.exponentialRampToValueAtTime(0.0001, t + length);
       body.connect(env).connect(out);
       body.start(t);
@@ -616,10 +634,17 @@ class AtelierFoleyEngine {
         rub(0, 540, 1320, 0.038, 0.19, 0.18);
         rub(0.057, 1150, 430, 0.026, 0.154, 0.17);
         break;
+      case 'hole':
+        rub(0, 1650, 980, 0.002, 0.022, 0.089);
+        contact(0.007, 460, 0.021, 0.009);
+        break;
       case 'film':
-        rub(0, 1400, 800, 0.004, 0.047, 0.15);
-        contact(0.004, 350, 0.038, 0.021);
-        rub(0.036, 920, 640, 0.004, 0.043, 0.1);
+        // The strip bows, snaps over the guide, then springs back against it.
+        rub(0, 630, 1680, 0.009, 0.04, 0.14);
+        rub(0.011, 1940, 810, 0.002, 0.038, 0.23);
+        contact(0.012, 490, 0.034, 0.031);
+        rub(0.045, 1300, 650, 0.003, 0.036, 0.15);
+        contact(0.046, 330, 0.028, 0.017);
         break;
       case 'frame':
         rub(0, 1850, 960, 0.004, 0.042, 0.23);
@@ -643,6 +668,31 @@ class AtelierFoleyEngine {
   public brush(pitch = 1): void {
     this.material('brush', pitch, true);
   }
+  public setTransport(amount: number, brake = false): void {
+    this.transportLevel = amount;
+    const engine = amount > 0 ? this.ensureContext(true) : null;
+    if (!engine) {
+      this.motor?.stop(brake);
+      this.motor = undefined;
+      return;
+    }
+    if (!this.motor) {
+      this.motorBuffer ??= motorLoop(engine.ac);
+      this.motor = startMotor(engine.ac, engine.out, this.motorBuffer);
+    }
+    this.motor.level(amount);
+  }
+
+  public transportStep(hole: boolean): void {
+    if (!this.motor || this.transportLevel < 0.08) return;
+    this.material(
+      hole ? 'hole' : 'film',
+      0.94,
+      true,
+      this.transportLevel * (hole ? 0.76 : 0.62)
+    );
+  }
+
   public filmAdvance(passive = true): void {
     this.material('film', passive ? 0.94 : 1.08, passive);
   }
