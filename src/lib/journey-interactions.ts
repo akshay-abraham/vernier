@@ -128,71 +128,30 @@ export function bootJourneyViewfinder(): void {
     vfObserverCleanup = () => observer.disconnect();
   }
 
-  // Solid Matte Full-Resolution Optical Lightbox
-  const lb = document.getElementById('journeyLightbox');
-  const lbImg = document.getElementById('jlbImg') as HTMLImageElement | null;
-  const lbCounter = document.getElementById('jlbCounter');
-  const lbTag = document.getElementById('jlbTag');
-  const lbTitle = document.getElementById('jlbTitle');
-  const lbDetail = document.getElementById('jlbDetail');
+  // Open Global Body-Level Full-Screen Zoomable Optical Lightbox
+  const allSlides = slides.map((s) => ({
+    src: s.dataset.src ?? '',
+    alt: s.dataset.alt ?? '',
+    title: s.dataset.title ?? '',
+    tag: s.dataset.tag ?? '',
+    detail: s.dataset.detail ?? '',
+  }));
 
-  if (lb && lbImg && lb.dataset.bound !== 'true') {
-    lb.dataset.bound = 'true';
-    let lbIndex = 0;
+  const openFullScreen = () => {
+    window.dispatchEvent(
+      new CustomEvent('vernier:lightbox-open', {
+        detail: { slides: allSlides, index: activeIndex },
+      })
+    );
+  };
 
-    const renderLb = (idx: number) => {
-      lbIndex = (idx + slides.length) % slides.length;
-      const s = slides[lbIndex];
-      lbImg.src = s.dataset.src ?? '';
-      lbImg.alt = s.dataset.alt ?? '';
-      if (lbCounter) {
-        lbCounter.textContent = `FRAME ${String(lbIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
-      }
-      if (lbTag) lbTag.textContent = s.dataset.tag ?? '';
-      if (lbTitle) lbTitle.textContent = s.dataset.title ?? '';
-      if (lbDetail) lbDetail.textContent = s.dataset.detail ?? '';
-    };
-
-    const openLb = () => {
-      foley.detent(1.06);
-      renderLb(activeIndex);
-      lb.hidden = false;
-      document.body.style.overflow = 'hidden';
-    };
-
-    const closeLb = () => {
-      lb.hidden = true;
-      document.body.style.overflow = '';
-    };
-
-    document.getElementById('vfInspectBtn')?.addEventListener('click', openLb);
-    aperture?.addEventListener('click', openLb);
-
-    document.getElementById('jlbPrev')?.addEventListener('click', () => {
-      foley.tick();
-      renderLb(lbIndex - 1);
-    });
-    document.getElementById('jlbNext')?.addEventListener('click', () => {
-      foley.tick();
-      renderLb(lbIndex + 1);
-    });
-    document.getElementById('jlbClose')?.addEventListener('click', () => {
-      foley.detent(0.95);
-      closeLb();
-    });
-    lb.addEventListener('click', (e) => {
-      if (e.target === lb) closeLb();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (lb.hidden) return;
-      if (e.key === 'Escape') closeLb();
-      else if (e.key === 'ArrowLeft') {
-        foley.tick();
-        renderLb(lbIndex - 1);
-      } else if (e.key === 'ArrowRight') {
-        foley.tick();
-        renderLb(lbIndex + 1);
-      }
-    });
+  const inspectBtn = document.getElementById('vfInspectBtn');
+  if (inspectBtn && inspectBtn.dataset.bound !== 'true') {
+    inspectBtn.dataset.bound = 'true';
+    inspectBtn.addEventListener('click', openFullScreen);
+  }
+  if (aperture && aperture.dataset.bound !== 'true') {
+    aperture.dataset.bound = 'true';
+    aperture.addEventListener('click', openFullScreen);
   }
 }

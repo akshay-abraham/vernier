@@ -1,29 +1,7 @@
 ---
-import { FILMS } from '@/lib/films';
+import { FEATURED_FILMS, FILMS } from '@/lib/films';
 
-const FEATURED_SLUGS = [
-  'dune-part-two-2024',
-  'oppenheimer-2023',
-  'kishkindha-kaandam-2024',
-  'anora-2024',
-  'the-brutalist-2024',
-  'spider-man-across-the-spider-verse-2023',
-  'parasite-2019',
-  'manichitrathazhu-1993',
-  'interstellar-2014',
-  'whiplash-2014',
-  'spirited-away-2001',
-  'the-truman-show-1998',
-  'the-shawshank-redemption-1994',
-  'modern-times-1936',
-  'attack-on-titan-2013',
-  'squid-game-2021',
-];
-
-const reelFilms = FEATURED_SLUGS.map((slug) =>
-  FILMS.find((f) => f.slug === slug)
-).filter((f): f is (typeof FILMS)[number] => Boolean(f && f.poster));
-
+const reelFilms = FEATURED_FILMS.slice(0, 30);
 const totalFilms = FILMS.length;
 const earliestYear = FILMS[FILMS.length - 1]?.year ?? 1925;
 const latestYear = FILMS[0]?.year ?? 2026;
@@ -44,70 +22,93 @@ const latestYear = FILMS[0]?.year ?? 2026;
     </div>
     <a href="/watch" class="btn-machined is-secondary" data-foley="detent">
       <span>Screening Room ({totalFilms})</span>
-      <span aria-hidden="true">→</span>
+      <span aria-hidden="true">↗</span>
     </a>
   </div>
 
   <div class="field-notes-grid">
-    <!-- Left: Quiet 35mm Animated Cinema Reel -->
+    <!-- Left: Authentic Moving 35mm Celluloid Film Reel (Curated Featured Selection) -->
     <article class="cinema-ribbon-card">
       <div class="cinema-ribbon-head">
         <div>
           <span class="cinema-kicker">
             <span class="signal-led" aria-hidden="true"></span>
             <span>
-              PART-TIME FILM CRITIC · {earliestYear} TO {latestYear}
+              CURATED REEL · {reelFilms.length} FEATURED OF {totalFilms} (
+              {earliestYear} TO {latestYear})
             </span>
           </span>
           <h3 class="cinema-ribbon-title">
-            {totalFilms} films &amp; series, cataloged by release.
+            Selected favorites, rolling on 35mm.
           </h3>
           <p class="cinema-ribbon-sub">
-            From 1920s silent Chaplin and Malayalam classics to contemporary
-            independent releases. Filterable by decade, genre, language, and
-            runtime inside the Screening Room.
+            A curated strip of favorite films and series, lazy-loaded as a real
+            moving reel. Open the Screening Room to filter and sort all{' '}
+            {totalFilms} watched titles.
           </p>
         </div>
       </div>
 
-      <!-- Tasteful, Non-Screaming 35mm Optical Filmstrip Marquee -->
+      <!-- Physical 35mm Film Strip: Sprockets, Edge Codes & Frames Move Together -->
       <div
         class="filmstrip-viewport"
-        aria-label="Animated preview of watched films"
+        aria-label="Moving 35mm film reel of curated favorite movies and series"
       >
-        <div class="sprocket-row" aria-hidden="true"></div>
         <div class="filmstrip-track">
-          {[...reelFilms, ...reelFilms].map((film, idx) => (
-            <a
-              href="/watch"
-              class="filmstrip-frame"
-              aria-hidden={idx >= reelFilms.length ? 'true' : undefined}
-              tabindex={idx >= reelFilms.length ? -1 : 0}
-              data-foley="tick"
+          {[0, 1].map((dup) => (
+            <div
+              class="filmstrip-strip"
+              aria-hidden={dup === 1 ? 'true' : undefined}
             >
-              <img
-                src={film.poster}
-                alt={
-                  idx >= reelFilms.length
-                    ? ''
-                    : `${film.title} (${film.year}) poster`
-                }
-                width="96"
-                height="144"
-                loading="lazy"
-                decoding="async"
-              />
-              <span class="filmstrip-yr">{film.year}</span>
-            </a>
+              {reelFilms.map((film, idx) => {
+                const frameCode = `${String(idx + 1).padStart(2, '0')}A`;
+                return (
+                  <a
+                    href="/watch"
+                    class="film-cell"
+                    tabindex={dup === 1 ? -1 : 0}
+                    data-foley="tick"
+                    title={`${film.title} (${film.year})`}
+                  >
+                    <span class="film-perf-strip top" aria-hidden="true">
+                      <i></i>
+                      <i></i>
+                      <i></i>
+                      <em class="film-edge-code">VERNIER {frameCode}</em>
+                    </span>
+
+                    <span class="film-frame-box">
+                      <img
+                        src={film.poster}
+                        alt={
+                          dup === 1 ? '' : `${film.title} (${film.year}) poster`
+                        }
+                        width="92"
+                        height="138"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span class="filmstrip-yr">{film.year}</span>
+                    </span>
+
+                    <span class="film-perf-strip bottom" aria-hidden="true">
+                      <i></i>
+                      <i></i>
+                      <i></i>
+                      <em class="film-edge-code">35MM</em>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
           ))}
         </div>
-        <div class="sprocket-row" aria-hidden="true"></div>
       </div>
 
       <div class="cinema-ribbon-foot">
-        <span>REAL LOCAL WEBP COVERS · ZERO EXTERNAL CDN</span>
+        <span>LAZY-LOADED FEATURED SELECTION · {reelFilms.length} TITLES</span>
         <a href="/watch" class="inline-action-link" data-foley="detent">
-          <span>Open full archive</span>
+          <span>All {totalFilms} in Screening Room</span>
           <span aria-hidden="true">↗</span>
         </a>
       </div>

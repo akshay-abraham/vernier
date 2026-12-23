@@ -4,8 +4,8 @@
  *
  * Usage:
  *   pnpm run films:add "Anora" 2024
- *   pnpm run films:add "Attack on Titan" 2013 --tv --note "Unmatched plotting."
- *   pnpm run films:add "Dune: Part Two" 2024 --sync
+ *   pnpm run films:add "Dune: Part Three" 2026 --featured --sync
+ *   pnpm run films:add "Attack on Titan" 2013 --tv --featured --note "Unmatched plotting."
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -20,10 +20,12 @@ const positional = [];
 let mediaType = 'movie';
 let note = undefined;
 let shouldSync = false;
+let featured = false;
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--tv' || args[i] === '--series') mediaType = 'tv';
   else if (args[i] === '--sync') shouldSync = true;
+  else if (args[i] === '--featured' || args[i] === '-f') featured = true;
   else if (args[i] === '--note') note = args[++i];
   else positional.push(args[i]);
 }
@@ -33,7 +35,7 @@ const year = Number(positional[1]);
 
 if (!title || !Number.isInteger(year) || year < 1900 || year > 2100) {
   console.error(
-    'Usage: pnpm run films:add "Film Title" 2026 [--tv] [--note "..."] [--sync]'
+    'Usage: pnpm run films:add "Film Title" 2026 [--tv] [--featured] [--note "..."] [--sync]'
   );
   process.exit(1);
 }
@@ -46,12 +48,20 @@ const slug = `${title
   .replace(/^-+|-+$/g, '')}-${year}`;
 
 const films = JSON.parse(readFileSync(FILMS_JSON, 'utf8'));
-if (films.some((f) => f.slug === slug)) {
+const existing = films.find((f) => f.slug === slug);
+if (existing) {
+  if (featured && !existing.featured) {
+    existing.featured = true;
+    writeFileSync(FILMS_JSON, `${JSON.stringify(films, null, 2)}\n`, 'utf8');
+    console.log(`Marked existing entry as featured: ${slug}`);
+    process.exit(0);
+  }
   console.log(`Already exists in films.json: ${slug}`);
   process.exit(0);
 }
 
 const entry = { slug, title, year, mediaType };
+if (featured) entry.featured = true;
 if (note) entry.note = note.replace(/\u2014/g, ',');
 films.push(entry);
 
@@ -63,10 +73,12 @@ films.sort((a, b) => {
 });
 
 writeFileSync(FILMS_JSON, `${JSON.stringify(films, null, 2)}\n`, 'utf8');
-console.log(`Added ${title} (${year}, ${mediaType}) as ${slug}.`);
+console.log(
+  `Added ${title} (${year}) [${mediaType}${featured ? ', featured' : ''}] -> ${slug}`
+);
 
 if (shouldSync) {
-  execFileSync('node', ['scripts/sync-films.mjs', '--only', slug], {
+  execFileSync('node', [join(ROOT, 'scripts/sync-films.mjs'), '--only', slug], {
     stdio: 'inherit',
   });
 }

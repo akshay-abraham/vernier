@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { FEATURED_FILMS } from '../src/lib/films';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
-describe('Slice 4A & 4B: Full Homepage Material Law, Visuals & Automation', () => {
+describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrome', () => {
   it('ships the authentic Lyra product art plate in src/assets/plates', () => {
     const full = path.join(ROOT, 'src/assets/plates/lyra-product.webp');
     expect(fs.existsSync(full), 'Missing authentic lyra-product.webp').toBe(
@@ -15,10 +16,13 @@ describe('Slice 4A & 4B: Full Homepage Material Law, Visuals & Automation', () =
 
   it('enforces Zero Frosted Glassmorphism (no backdrop-filter blur) and zero purple across all homepage & shell files', () => {
     const files = [
+      'src/styles/tokens.css',
       'src/styles/chrome.css',
       'src/styles/home.css',
       'src/styles/home-bottom.css',
       'src/components/islands/CommandPortal.svelte',
+      'src/components/chrome/Header.astro',
+      'src/components/chrome/PhotoLightbox.astro',
       'src/components/chrome/SiteFooter.astro',
       'src/components/home/HeroCover.astro',
       'src/components/home/ManifestoBand.astro',
@@ -28,6 +32,7 @@ describe('Slice 4A & 4B: Full Homepage Material Law, Visuals & Automation', () =
       'src/components/home/JourneyPreview.astro',
       'src/components/home/ContactPortal.astro',
       'src/lib/home-interactions.ts',
+      'src/lib/brand-icons.ts',
     ];
     for (const rel of files) {
       const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -44,6 +49,41 @@ describe('Slice 4A & 4B: Full Homepage Material Law, Visuals & Automation', () =
         `Frosted glass backdrop-filter found in ${rel}`
       ).toBe(false);
     }
+  });
+
+  it('curates 30 featured favorites for the moving 35mm reel', () => {
+    expect(FEATURED_FILMS.length).toBe(30);
+    const titles = FEATURED_FILMS.map((f) => f.title);
+    expect(titles).toContain('Dune: Part Three');
+    expect(titles).toContain('Wildwood');
+    expect(titles).toContain('You Can See Everything');
+    expect(titles).toContain('Parasite');
+    expect(titles).toContain('Kishkindha Kaandam');
+    expect(titles).toContain('Attack on Titan');
+    expect(titles).toContain('Squid Game');
+    expect(titles).toContain('Spider-Man: Across the Spider-Verse');
+    expect(titles).toContain('The Shawshank Redemption');
+    expect(titles).not.toContain('The Brutalist');
+  });
+
+  it('keeps top header uncluttered, moves SFX to bottom-right pill, and mounts global lightbox on body', () => {
+    const header = fs.readFileSync(
+      path.join(ROOT, 'src/components/chrome/Header.astro'),
+      'utf8'
+    );
+    const layout = fs.readFileSync(
+      path.join(ROOT, 'src/layouts/AtelierLayout.astro'),
+      'utf8'
+    );
+    const portal = fs.readFileSync(
+      path.join(ROOT, 'src/components/home/ContactPortal.astro'),
+      'utf8'
+    );
+    expect(header).not.toContain('kottayamClock');
+    expect(header).not.toContain('sfxToggleBtn');
+    expect(layout).toContain('corner-sfx-pill');
+    expect(layout).toContain('<PhotoLightbox />');
+    expect(portal).not.toContain('Verified External References');
   });
 
   it('documents all 4 Lyra podiums, HackTVM, YC, and exact Blab RSS specs', () => {

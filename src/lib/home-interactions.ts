@@ -199,73 +199,30 @@ export function bootHomeCover(): void {
     });
   }
 
-  // 6. Journey Contact Sheet Solid Matte Optical Lightbox
-  const lb = document.getElementById('vernierLightbox');
-  const lbImg = document.getElementById('lbImg') as HTMLImageElement | null;
-  const lbTag = document.getElementById('lbTag');
-  const lbTitle = document.getElementById('lbTitle');
-  const lbDetail = document.getElementById('lbDetail');
-  const lbCounter = document.getElementById('lbCounter');
+  // 6. Journey Contact Sheet -> Global Body-Level Full-Screen Zoomable Lightbox
   const lbTriggers = Array.from(
     document.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]')
   );
 
-  if (lb && lbImg && lbTriggers.length > 0 && lb.dataset.bound !== 'true') {
-    lb.dataset.bound = 'true';
-    let currentIndex = 0;
-
-    const showSlide = (idx: number) => {
-      currentIndex = (idx + lbTriggers.length) % lbTriggers.length;
-      const t = lbTriggers[currentIndex];
-      lbImg.src = t.dataset.lbSrc ?? '';
-      lbImg.alt = t.dataset.lbAlt ?? '';
-      if (lbTag) lbTag.textContent = t.dataset.lbTag ?? '';
-      if (lbTitle) lbTitle.textContent = t.dataset.lbTitle ?? '';
-      if (lbDetail) lbDetail.textContent = t.dataset.lbDetail ?? '';
-      if (lbCounter) {
-        lbCounter.textContent = `FRAME ${String(currentIndex + 1).padStart(2, '0')} / ${String(lbTriggers.length).padStart(2, '0')}`;
-      }
-    };
-
-    const closeLb = () => {
-      lb.hidden = true;
-      document.body.style.overflow = '';
-    };
+  if (lbTriggers.length > 0) {
+    const slides = lbTriggers.map((t) => ({
+      src: t.dataset.lbSrc ?? '',
+      alt: t.dataset.lbAlt ?? '',
+      title: t.dataset.lbTitle ?? '',
+      tag: t.dataset.lbTag ?? '',
+      detail: t.dataset.lbDetail ?? '',
+    }));
 
     lbTriggers.forEach((btn, idx) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
       btn.addEventListener('click', () => {
-        foley.detent(1.04);
-        showSlide(idx);
-        lb.hidden = false;
-        document.body.style.overflow = 'hidden';
+        window.dispatchEvent(
+          new CustomEvent('vernier:lightbox-open', {
+            detail: { slides, index: idx },
+          })
+        );
       });
-    });
-
-    document.getElementById('lbPrev')?.addEventListener('click', () => {
-      foley.tick();
-      showSlide(currentIndex - 1);
-    });
-    document.getElementById('lbNext')?.addEventListener('click', () => {
-      foley.tick();
-      showSlide(currentIndex + 1);
-    });
-    document.getElementById('lbClose')?.addEventListener('click', () => {
-      foley.detent(0.95);
-      closeLb();
-    });
-    lb.addEventListener('click', (e) => {
-      if (e.target === lb) closeLb();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (lb.hidden) return;
-      if (e.key === 'Escape') closeLb();
-      else if (e.key === 'ArrowLeft') {
-        foley.tick();
-        showSlide(currentIndex - 1);
-      } else if (e.key === 'ArrowRight') {
-        foley.tick();
-        showSlide(currentIndex + 1);
-      }
     });
   }
 

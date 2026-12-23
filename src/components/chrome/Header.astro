@@ -25,12 +25,6 @@ const pathname = Astro.url.pathname;
       <span class="brand-divider" aria-hidden="true"></span>
       <span class="brand-word">Akshay Abraham</span>
     </a>
-
-    <div class="telemetry-pill" aria-label="Live local time in Kottayam">
-      <span class="clock-led" aria-hidden="true"></span>
-      <span>KOTTAYAM</span>
-      <span id="vernierIstClock">--:-- IST</span>
-    </div>
   </div>
 
   <div class="header-center">
@@ -59,24 +53,6 @@ const pathname = Astro.url.pathname;
   </div>
 
   <div class="header-right">
-    <button
-      type="button"
-      class="instrument-btn"
-      id="vernierSfxToggle"
-      aria-pressed="true"
-      aria-label="Toggle tactile foley sound effects"
-      title="Toggle tactile foley sound"
-    >
-      <span class="sfx-eq" aria-hidden="true">
-        <i></i>
-        <i></i>
-        <i></i>
-      </span>
-      <span class="sfx-label-text" id="vernierSfxLabel">
-        SFX ON
-      </span>
-    </button>
-
     <button
       type="button"
       class="instrument-btn desk-only-btn"

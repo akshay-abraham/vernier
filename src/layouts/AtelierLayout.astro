@@ -9,6 +9,7 @@ import '@/styles/chrome.css';
 import { ClientRouter } from 'astro:transitions';
 import { getCollection } from 'astro:content';
 import Header from '@/components/chrome/Header.astro';
+import PhotoLightbox from '@/components/chrome/PhotoLightbox.astro';
 import SiteFooter from '@/components/chrome/SiteFooter.astro';
 import VernierRuler from '@/components/chrome/VernierRuler.astro';
 import BrandMark from '@/components/icons/BrandMark.astro';
@@ -201,6 +202,26 @@ const commandItems: CommandEntry[] = [
     </main>
 
     <SiteFooter />
+
+    <!-- Minimal bottom-right corner tactile foley pill (Lyra-inspired form factor, Vernier solid matte) -->
+    <button
+      type="button"
+      class="corner-sfx-pill"
+      id="vernierSfxToggle"
+      aria-pressed="true"
+      aria-label="Toggle tactile foley sound effects"
+      title="Toggle tactile foley sound"
+      transition:persist="vernier-sfx-corner"
+    >
+      <span class="sfx-eq" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      <span id="vernierSfxLabel">Sound on</span>
+    </button>
+
+    <PhotoLightbox />
 
     <div
       id="vernier-companion-layer"

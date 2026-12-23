@@ -22,6 +22,7 @@ export interface FilmRecord {
   overview?: string;
   tmdbId?: number;
   imdbId?: string;
+  featured?: boolean;
   note?: string;
   syncedAt?: string;
 }
@@ -91,6 +92,10 @@ export function sortFilms(
 }
 
 export const FILMS: FilmRecord[] = sortFilmsByRelease(filmsRaw as FilmRecord[]);
+
+export const FEATURED_FILMS: FilmRecord[] = FILMS.filter(
+  (film) => Boolean(film.featured) && Boolean(film.poster)
+);
 
 export function getFilmFacets(list: readonly FilmRecord[] = FILMS) {
   const decades = Array.from(

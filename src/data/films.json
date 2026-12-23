@@ -14,7 +14,8 @@
     "tagline": "The epic conclusion.",
     "overview": "Nearly two decades after he seized control of the Imperium, Paul Atreides is now a ruthless Emperor, and must face the consequences of his reign as old allies return, terrifying new threats emerge, and betrayal lurks in every shadow. Haunted by visions of Imperial collapse and the reappearance of his long-lost love, Paul is drawn into a sweeping conspiracy, with Chani at the heart of its unfolding mystery. As enemies close in, Paul must confront the true cost of power and the fate of those he loves the most.",
     "poster": "/films/dune-part-three-2026.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "wildwood-2026",
@@ -31,7 +32,8 @@
     "tagline": "How far would you go for those you love?",
     "overview": "Prue and her classmate Curtis are drawn into a magical forest filled with enchanted creatures, loyal allies, and formidable adversaries as they embark on a desperate quest to rescue Prue's abducted baby brother from a murder of crows led by a mysterious woman named Alexandra.",
     "poster": "/films/wildwood-2026.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "you-can-see-everything-2026",
@@ -48,7 +50,8 @@
     "tagline": "See it to believe it.",
     "overview": "Thirty-four days before she's sent to prison, notorious Silicon Valley founder Elizabeth Holmes invites a skeptical film crew to document her every move. What begins as an intimate portrait of an enigmatic felon becomes a mind-bending three-year journey into the abyss.",
     "poster": "/films/you-can-see-everything-2026.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "spider-man-brand-new-day-2026",
@@ -86,7 +89,8 @@
     "tagline": "Defy the gods.",
     "overview": "Odysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout his voyage, he is forced to confront the whims of gods, mythological monsters, and trials that stretch both his cunning and his humanity to the breaking point.",
     "poster": "/films/the-odyssey-2026.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "toy-story-5-2026",
@@ -158,7 +162,8 @@
     "tagline": "Believe in the Hail Mary.",
     "overview": "Science teacher Ryland Grace wakes up on a spaceship light years from home with no recollection of who he is or how he got there. As his memory returns, he begins to uncover his mission: solve the riddle of the mysterious substance causing the sun to die out. He must call on his scientific knowledge and unorthodox ideas to save everything on Earth from extinction.",
     "poster": "/films/project-hail-mary-2026.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "zootopia-2-2025",
@@ -272,7 +277,8 @@
     "tagline": "Love is a hustle.",
     "overview": "A young sex worker from Brooklyn gets her chance at a Cinderella story when she meets and impulsively marries the son of an oligarch. Once the news reaches Russia, her fairytale is threatened as his parents set out to get the marriage annulled.",
     "poster": "/films/anora-2024.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "kishkindha-kaandam-2024",
@@ -293,7 +299,8 @@
     "tagline": "A Tale of Three Wise Monkeys",
     "overview": "Strange events unfold in a monkey-inhabited village, driving a newlywed couple and forest officials to embark on a mission to uncover the root of the unusual disturbances.",
     "poster": "/films/kishkindha-kaandam-2024.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "the-wild-robot-2024",
@@ -314,7 +321,8 @@
     "tagline": "Discover your true nature.",
     "overview": "After a shipwreck, an intelligent robot called Roz is stranded on an uninhabited island. To survive the harsh environment, Roz bonds with the island's animals and cares for an orphaned baby goose.",
     "poster": "/films/the-wild-robot-2024.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "flow-2024",
@@ -355,7 +363,8 @@
     "tagline": "Manga drew them together. Life made them best friends.",
     "overview": "Popular, outgoing Fujino is celebrated by her classmates for her funny comics in the class newspaper. One day, her teacher asks her to share the space with Kyomoto, a truant recluse whose beautiful artwork sparks a competitive fervor in Fujino. What starts as jealousy transforms when Fujino realizes their shared passion for drawing.",
     "poster": "/films/look-back-2024.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "despicable-me-4-2024",
@@ -418,7 +427,8 @@
     "tagline": "Long live the fighters.",
     "overview": "Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a path of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the known universe, Paul endeavors to prevent a terrible future only he can foresee.",
     "poster": "/films/dune-part-two-2024.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "napoleon-2023",
@@ -481,7 +491,8 @@
     "tagline": "The world forever changes.",
     "overview": "The story of J. Robert Oppenheimer's role in the development of the atomic bomb during World War II.",
     "poster": "/films/oppenheimer-2023.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "past-lives-2023",
@@ -502,7 +513,8 @@
     "tagline": "A heartrending modern romance that confronts notions of destiny, love, and the choices that make a life.",
     "overview": "After decades apart, childhood friends Nora and Hae Sung are reunited in New York for one fateful weekend as they confront notions of destiny, love, and the choices that make a life.",
     "poster": "/films/past-lives-2023.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "spider-man-across-the-spider-verse-2023",
@@ -523,7 +535,8 @@
     "tagline": "It's how you wear the mask that matters.",
     "overview": "After reuniting with Gwen Stacy, Brooklyn’s full-time, friendly neighborhood Spider-Man is catapulted across the Multiverse, where he encounters the Spider Society, a team of Spider-People charged with protecting the Multiverse's very existence. But when the heroes clash on how to handle a new threat, Miles finds himself pitted against the other Spiders and must set out on his own to save those he loves most.",
     "poster": "/films/spider-man-across-the-spider-verse-2023.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "guardians-of-the-galaxy-vol-3-2023",
@@ -712,7 +725,8 @@
     "tagline": "The universe is so much bigger than you realize.",
     "overview": "An aging Chinese immigrant is swept up in an insane adventure, where she alone can save what's important to her by connecting with the lives she could have led in other universes.",
     "poster": "/films/everything-everywhere-all-at-once-2022.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "spider-man-no-way-home-2021",
@@ -796,7 +810,8 @@
     "tagline": "Only one can win.",
     "overview": "Hundreds of cash-strapped players accept a strange invitation to compete in children's games. Inside, a tempting prize awaits , with deadly high stakes.",
     "poster": "/films/squid-game-2021.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "dune-2021",
@@ -817,7 +832,8 @@
     "tagline": "It begins.",
     "overview": "Paul Atreides, a brilliant and gifted young man born into a great destiny beyond his understanding, must travel to the most dangerous planet in the universe to ensure the future of his family and his people. As malevolent forces explode into conflict over the planet's exclusive supply of the most precious resource in existence - a commodity capable of unlocking humanity's greatest potential - only those who can conquer their fear will survive.",
     "poster": "/films/dune-2021.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "black-widow-2021",
@@ -1190,7 +1206,8 @@
     "tagline": "Act like you own the place.",
     "overview": "All unemployed, Ki-taek's family takes peculiar interest in the wealthy and glamorous Parks for their livelihood until they get entangled in an unexpected incident.",
     "poster": "/films/parasite-2019.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "aladdin-2019",
@@ -1295,7 +1312,8 @@
     "tagline": "Enter a universe where more than one wears the mask.",
     "overview": "Struggling to find his place in the world while juggling school and family, Brooklyn teenager Miles Morales is unexpectedly bitten by a radioactive spider and develops unfathomable powers just like the one and only Spider-Man. While wrestling with the implications of his new abilities, Miles discovers a super collider created by the madman Wilson \"Kingpin\" Fisk, causing others from across the Spider-Verse to be inadvertently transported to his dimension.",
     "poster": "/films/spider-man-into-the-spider-verse-2018.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "ralph-breaks-the-internet-2018",
@@ -1648,7 +1666,8 @@
     "tagline": "When 400,000 men couldn't get home, home came for them.",
     "overview": "The story of the miraculous evacuation of Allied soldiers from Belgium, Britain, Canada and France, who were cut off and surrounded by the German army from the beaches and harbour of Dunkirk between May 26th and June 4th 1940 during World War II.",
     "poster": "/films/dunkirk-2017.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "spider-man-homecoming-2017",
@@ -1856,7 +1875,8 @@
     "tagline": "Why are they here?",
     "overview": "Taking place after alien crafts land around the world, an expert linguist is recruited by the military to determine whether they come in peace or are a threat.",
     "poster": "/films/arrival-2016.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "doctor-strange-2016",
@@ -2626,7 +2646,8 @@
     "tagline": "Mankind was born on Earth. It was never meant to die here.",
     "overview": "The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage.",
     "poster": "/films/interstellar-2014.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "big-hero-6-2014",
@@ -2668,7 +2689,8 @@
     "tagline": "Do your best, he said…",
     "overview": "Under the direction of a ruthless instructor, a talented young drummer begins to pursue perfection at any cost, even his humanity.",
     "poster": "/films/whiplash-2014.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "guardians-of-the-galaxy-2014",
@@ -2980,7 +3002,8 @@
     "tagline": "Home was a pen. Humanity, cattle.",
     "overview": "100 years ago, the last remnants of humanity were forced to retreat behind the towering walls of a fortified city to escape the massive, man-eating Titans that roamed the land outside their fortress. Only the members of the Scouting Legion dared to stray beyond the safety of the walls – but even those brave warriors seldom returned alive. Those within the city clung to the illusion of a peaceful existence until the day that dream was shattered, and their slim chance at survival was reduced to one horrifying choice: kill – or be devoured!",
     "poster": "/films/attack-on-titan-2013.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "the-croods-2013",
@@ -3399,7 +3422,8 @@
     "tagline": "Your mind is the scene of the crime.",
     "overview": "Cobb, a skilled thief who commits corporate espionage by infiltrating the subconscious of his targets is offered a chance to regain his old life as payment for a task considered to be impossible: \"inception\", the implantation of another person's idea into a target's subconscious.",
     "poster": "/films/inception-2010.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "toy-story-3-2010",
@@ -3713,7 +3737,8 @@
     "tagline": "Are you watching closely?",
     "overview": "A mysterious story of two magicians whose intense rivalry leads them on a life-long battle for supremacy -- full of obsession, deceit and jealousy with dangerous and deadly consequences.",
     "poster": "/films/the-prestige-2006.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "pirates-of-the-caribbean-dead-man-s-chest-2006",
@@ -4049,7 +4074,8 @@
     "tagline": "Prepare to be spirited away.",
     "overview": "A young girl, Chihiro, becomes trapped in a strange new world of spirits. When her parents undergo a mysterious transformation, she must call upon the courage she never knew she had to free her family.",
     "poster": "/films/spirited-away-2001.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "the-green-mile-1999",
@@ -4154,7 +4180,8 @@
     "tagline": "On the air. Unaware.",
     "overview": "In a picture-perfect seaside town, an insurance salesman begins to realize that his entire existence may be staged and observed by a vast unseen audience as part of a long-running real-time reality TV show.",
     "poster": "/films/the-truman-show-1998.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "achammakuttiyude-achayan-1998",
@@ -4237,7 +4264,8 @@
     "tagline": "Fear can hold you prisoner. Hope can set you free.",
     "overview": "Imprisoned in the 1940s for the double murder of his wife and her lover, upstanding banker Andy Dufresne begins a new life at the Shawshank prison, where he puts his accounting skills to work for an amoral warden. During his long stretch in prison, Dufresne comes to be admired by the other inmates -- including an older prisoner named Red -- for his integrity and unquenchable sense of hope.",
     "poster": "/films/the-shawshank-redemption-1994.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "forrest-gump-1994",
@@ -4279,7 +4307,8 @@
     "tagline": "THE ORNATE LOCK",
     "overview": "A young couple, Ganga and Nakulan, arrives at the ancestral home called Madampalli of the latter. Hailing from a family that follows tradition and superstitions, Nakulan's uncle Thampi objects to the couple's idea of moving into the allegedly haunted mansion, which Nakulan ignores. The couple moves in anyway following which seemingly supernatural events begin to happen.",
     "poster": "/films/manichitrathazhu-1993.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "schindler-s-list-1993",
@@ -4404,7 +4433,8 @@
     "tagline": "He stands alone as the greatest entertainer of modern times! No one on earth can make you laugh as heartily or touch your heart as deeply...the whole world laughs, cries and thrills to his priceless genius!",
     "overview": "A bumbling tramp desires to build a home with a young woman, yet is thwarted time and time again by his lack of experience and habit of being in the wrong place at the wrong time...",
     "poster": "/films/modern-times-1936.webp",
-    "syncedAt": "2026-12-23"
+    "syncedAt": "2026-12-23",
+    "featured": true
   },
   {
     "slug": "the-circus-1928",

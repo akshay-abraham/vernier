@@ -40,11 +40,9 @@ html[data-vernier-boot='armed'] .vernier-shutter,
   right: 0;
   height: 50.5%;
   background-color: var(--ink);
-  background-image: radial-gradient(
-    rgba(246, 242, 233, 0.08) 1px,
-    transparent 1px
-  );
-  background-size: 18px 18px;
+  /* Engraved Magnetic Compass Field pattern echoing the live canvas field */
+  background-image: var(--pattern-compass-dark);
+  background-size: 52px 52px;
   transition: transform 320ms var(--ease-flourish);
   will-change: transform;
 }
@@ -208,43 +206,6 @@ main#main-content.is-entering {
   .brand-pill:hover {
     transform: translateY(-1px);
     border-color: var(--vermilion);
-  }
-}
-
-/* Live Kottayam Telemetry Pill */
-.telemetry-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  border: 1px solid var(--hairline-strong);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(22, 20, 18, 0.05);
-}
-.clock-led {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--pine-light);
-  box-shadow: 0 0 0 3px rgba(36, 113, 99, 0.2);
-  animation: ledPulse 2.4s ease-in-out infinite;
-}
-@keyframes ledPulse {
-  50% {
-    opacity: 0.45;
-    transform: scale(0.84);
-  }
-}
-@media (max-width: 1180px) {
-  .telemetry-pill {
-    display: none;
   }
 }
 
@@ -802,12 +763,300 @@ main#main-content.is-entering {
   }
 }
 
+/* Minimal Bottom-Right Corner SFX Pill (Lyra form factor, Vernier solid matte) */
+.corner-sfx-pill {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 110;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-elevated);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(22, 20, 18, 0.12);
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms var(--ease-mechanical);
+}
+.corner-sfx-pill[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: rgba(22, 20, 18, 0.34);
+}
+.corner-sfx-pill[aria-pressed='true'] .sfx-eq {
+  color: var(--vermilion);
+}
+.corner-sfx-pill[aria-pressed='true'] .sfx-eq i {
+  animation: eqBounce 760ms ease-in-out infinite alternate;
+}
+.corner-sfx-pill[aria-pressed='true'] .sfx-eq i:nth-child(2) {
+  animation-delay: 160ms;
+}
+.corner-sfx-pill[aria-pressed='true'] .sfx-eq i:nth-child(3) {
+  animation-delay: 320ms;
+}
+@media (any-hover: hover) {
+  .corner-sfx-pill:hover {
+    border-color: var(--vermilion);
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+}
+
+/* ============================================================================
+   GLOBAL FULL-SCREEN ZOOMABLE OPTICAL LIGHTBOX (MOUNTED ON <body>)
+   ============================================================================ */
+.glb-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100svh;
+  z-index: 620;
+  background: #0c0b0a;
+  color: var(--surface-elevated);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+}
+.glb-backdrop[hidden] {
+  display: none;
+}
+
+.glb-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: max(12px, env(safe-area-inset-top)) 18px 12px;
+  border-bottom: 1px solid rgba(246, 242, 233, 0.14);
+  background: #141210;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  z-index: 4;
+}
+.glb-meta-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.glb-counter {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--vermilion);
+}
+.glb-tag {
+  color: rgba(246, 242, 233, 0.72);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+.glb-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.glb-btn {
+  appearance: none;
+  border: 1px solid rgba(246, 242, 233, 0.24);
+  background: #1f1c19;
+  color: var(--surface-elevated);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+}
+.glb-zoom-readout {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  min-width: 52px;
+}
+.glb-btn.is-close {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  margin-left: 4px;
+}
+@media (any-hover: hover) {
+  .glb-btn:not(.is-close):hover {
+    border-color: var(--vermilion);
+    background: #2a2622;
+  }
+}
+
+.glb-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 64px;
+}
+.glb-img-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+}
+.glb-img-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+  transform-origin: center center;
+  transition: transform 180ms var(--ease-mechanical);
+  cursor: zoom-in;
+  /* Explicitly allow browser context menu / long-press save image */
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+.glb-img-wrap[data-zoomed='true'] img {
+  cursor: grab;
+}
+.glb-img-wrap[data-dragging='true'] img {
+  transition: none;
+  cursor: grabbing;
+}
+
+.glb-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(246, 242, 233, 0.28);
+  background: #161412;
+  color: var(--surface-elevated);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+}
+.glb-nav-arrow.is-prev {
+  left: 14px;
+}
+.glb-nav-arrow.is-next {
+  right: 14px;
+}
+.glb-nav-arrow[hidden] {
+  display: none;
+}
+@media (any-hover: hover) {
+  .glb-nav-arrow:hover {
+    background: var(--vermilion);
+    border-color: var(--vermilion);
+  }
+}
+
+.glb-hud-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 13px 20px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(246, 242, 233, 0.14);
+  background: #141210;
+  z-index: 4;
+}
+.glb-caption-wrap {
+  max-width: 72ch;
+}
+.glb-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.8vw, 1.28rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.glb-detail {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(246, 242, 233, 0.74);
+}
+.glb-hint {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  color: rgba(246, 242, 233, 0.48);
+}
+
+@media (max-width: 680px) {
+  .glb-stage {
+    padding: 12px 10px;
+  }
+  .glb-nav-arrow {
+    width: 38px;
+    height: 38px;
+    top: auto;
+    bottom: 12px;
+    transform: none;
+  }
+  .glb-detail {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .glb-hint {
+    display: none;
+  }
+  .corner-sfx-pill {
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    height: 30px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+}
+
 @media print {
   .vernier-header,
   .vernier-ruler,
   .vernier-shutter,
   .vernier-toast,
   .vernier-footer,
+  .corner-sfx-pill,
+  .glb-backdrop,
   #atelier-field-canvas {
     display: none !important;
   }

@@ -6,6 +6,14 @@ const DWELL_MS = 550;
 const AUTO_COLLAPSE_MS = 5000;
 const SAFETY_NET_MS = 1750;
 
+export interface LightboxSlide {
+  src: string;
+  alt: string;
+  title: string;
+  tag: string;
+  detail: string;
+}
+
 declare global {
   interface Window {
     __vernierBooted?: boolean;
@@ -24,16 +32,19 @@ export function showVernierToast(message: string): void {
   el.dataset.timerId = String(next);
 }
 
-function updateIstClock(): void {
-  const el = document.getElementById('vernierIstClock');
-  if (!el) return;
-  const formatted = new Date().toLocaleTimeString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
-  el.textContent = `${formatted} IST`;
+function triggerPageEnterLift(): void {
+  const main = document.getElementById('main-content');
+  if (!main) return;
+  main.classList.remove('is-entering');
+  void main.offsetWidth;
+  main.classList.add('is-entering');
+  main.addEventListener(
+    'animationend',
+    () => {
+      main.classList.remove('is-entering');
+    },
+    { once: true }
+  );
 }
 
 function syncActiveLinks(pathname: string): void {
@@ -96,6 +107,222 @@ function updateVernierRuler(): void {
   }
 }
 
+function bootGlobalLightbox(): void {
+  const lb = document.getElementById('vernierGlobalLightbox');
+  const img = document.getElementById('glbImg') as HTMLImageElement | null;
+  const canvas = document.getElementById('glbCanvas');
+  const counterEl = document.getElementById('glbCounter');
+  const tagEl = document.getElementById('glbTag');
+  const titleEl = document.getElementById('glbTitle');
+  const detailEl = document.getElementById('glbDetail');
+  const zoomReadout = document.getElementById('glbZoomReset');
+  const prevBtn = document.getElementById('glbPrev');
+  const nextBtn = document.getElementById('glbNext');
+  if (!lb || !img || !canvas) return;
+
+  const foley = getFoley();
+  let slides: LightboxSlide[] = [];
+  let index = 0;
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+
+  let dragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragBaseX = 0;
+  let dragBaseY = 0;
+  let didDrag = false;
+  let touchStartX = 0;
+
+  const applyTransform = () => {
+    img.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+    canvas.setAttribute('data-zoomed', String(scale > 1));
+    if (zoomReadout) zoomReadout.textContent = `${Math.round(scale * 100)}%`;
+  };
+
+  const resetZoom = () => {
+    scale = 1;
+    tx = 0;
+    ty = 0;
+    applyTransform();
+  };
+
+  const setZoom = (nextScale: number) => {
+    scale = Math.min(3, Math.max(1, Number(nextScale.toFixed(2))));
+    if (scale === 1) {
+      tx = 0;
+      ty = 0;
+    }
+    applyTransform();
+  };
+
+  const renderSlide = (nextIdx: number) => {
+    if (slides.length === 0) return;
+    index = (nextIdx + slides.length) % slides.length;
+    const s = slides[index];
+    resetZoom();
+    img.src = s.src;
+    img.alt = s.alt;
+    if (counterEl) {
+      counterEl.textContent = `FRAME ${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    }
+    if (tagEl) tagEl.textContent = s.tag;
+    if (titleEl) titleEl.textContent = s.title;
+    if (detailEl) detailEl.textContent = s.detail;
+    const multi = slides.length > 1;
+    if (prevBtn) prevBtn.hidden = !multi;
+    if (nextBtn) nextBtn.hidden = !multi;
+  };
+
+  const close = () => {
+    if (lb.hidden) return;
+    lb.hidden = true;
+    document.body.style.overflow = '';
+    resetZoom();
+  };
+
+  window.addEventListener('vernier:lightbox-open', (ev) => {
+    const detail = (
+      ev as CustomEvent<{ slides: LightboxSlide[]; index?: number }>
+    ).detail;
+    if (!detail?.slides?.length) return;
+    slides = detail.slides;
+    foley.detent(1.05);
+    renderSlide(detail.index ?? 0);
+    lb.hidden = false;
+    document.body.style.overflow = 'hidden';
+  });
+
+  document.getElementById('glbClose')?.addEventListener('click', () => {
+    foley.detent(0.95);
+    close();
+  });
+
+  prevBtn?.addEventListener('click', () => {
+    foley.tick();
+    renderSlide(index - 1);
+  });
+  nextBtn?.addEventListener('click', () => {
+    foley.tick();
+    renderSlide(index + 1);
+  });
+
+  document.getElementById('glbZoomIn')?.addEventListener('click', () => {
+    foley.tick();
+    setZoom(scale + 0.5);
+  });
+  document.getElementById('glbZoomOut')?.addEventListener('click', () => {
+    foley.tick();
+    setZoom(scale - 0.5);
+  });
+  zoomReadout?.addEventListener('click', () => {
+    foley.tick();
+    if (scale > 1) resetZoom();
+    else setZoom(2);
+  });
+
+  // Click image to toggle 1x <-> 2x zoom; drag to pan when zoomed
+  img.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    didDrag = false;
+    if (scale > 1) {
+      dragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragBaseX = tx;
+      dragBaseY = ty;
+      canvas.setAttribute('data-dragging', 'true');
+      img.setPointerCapture(e.pointerId);
+    } else {
+      touchStartX = e.clientX;
+    }
+  });
+
+  img.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (Math.hypot(dx, dy) > 4) didDrag = true;
+    tx = dragBaseX + dx;
+    ty = dragBaseY + dy;
+    applyTransform();
+  });
+
+  img.addEventListener('pointerup', (e) => {
+    if (dragging) {
+      dragging = false;
+      canvas.removeAttribute('data-dragging');
+      if (img.hasPointerCapture(e.pointerId)) {
+        img.releasePointerCapture(e.pointerId);
+      }
+      return;
+    }
+    const swipeDx = e.clientX - touchStartX;
+    if (
+      scale === 1 &&
+      e.pointerType === 'touch' &&
+      Math.abs(swipeDx) > 50 &&
+      slides.length > 1
+    ) {
+      foley.tick();
+      renderSlide(swipeDx < 0 ? index + 1 : index - 1);
+      didDrag = true;
+    }
+  });
+
+  img.addEventListener('click', () => {
+    if (didDrag) {
+      didDrag = false;
+      return;
+    }
+    foley.tick();
+    if (scale === 1) setZoom(2);
+    else resetZoom();
+  });
+
+  // Click empty dark stage backdrop to close
+  document.getElementById('glbStage')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget || e.target === canvas) {
+      close();
+    }
+  });
+
+  // Mouse wheel zoom when lightbox is open
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      if (lb.hidden) return;
+      e.preventDefault();
+      setZoom(scale + (e.deltaY < 0 ? 0.25 : -0.25));
+    },
+    { passive: false }
+  );
+
+  window.addEventListener('keydown', (e) => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+    } else if (e.key === 'ArrowLeft' && slides.length > 1) {
+      foley.tick();
+      renderSlide(index - 1);
+    } else if (e.key === 'ArrowRight' && slides.length > 1) {
+      foley.tick();
+      renderSlide(index + 1);
+    } else if (e.key === '+' || e.key === '=') {
+      setZoom(scale + 0.5);
+    } else if (e.key === '-') {
+      setZoom(scale - 0.5);
+    } else if (e.key === '0') {
+      resetZoom();
+    }
+  });
+
+  // Close cleanly on route transition
+  document.addEventListener('astro:before-preparation', close);
+}
+
 export function bootVernierChrome(): void {
   if (typeof window === 'undefined') return;
   window.__vernierToast = showVernierToast;
@@ -109,7 +336,6 @@ export function bootVernierChrome(): void {
 
   const foley = getFoley();
 
-  // Unlock AudioContext on first user gesture so SFX-on-by-default works immediately
   const unlockAudio = () => {
     foley.unlock();
   };
@@ -130,25 +356,23 @@ export function bootVernierChrome(): void {
     mountAtelierField(canvas);
   }
 
-  // 2. Clock + Vernier scroll ruler
-  updateIstClock();
-  window.setInterval(updateIstClock, 15_000);
+  // 2. Vernier scroll ruler + resize sync
   window.addEventListener('scroll', updateVernierRuler, { passive: true });
   window.addEventListener('resize', () => {
     syncDesktopIndicator();
     updateVernierRuler();
   });
 
-  // 3. Foley SFX toggle + global detent click delegation
+  // 3. Bottom-right corner SFX toggle + global detent click delegation
   const sfxBtn = document.getElementById('vernierSfxToggle');
   const sfxLabel = document.getElementById('vernierSfxLabel');
   foley.subscribe((enabled) => {
     if (sfxBtn) sfxBtn.setAttribute('aria-pressed', String(enabled));
-    if (sfxLabel) sfxLabel.textContent = enabled ? 'SFX ON' : 'SFX OFF';
+    if (sfxLabel) sfxLabel.textContent = enabled ? 'Sound on' : 'Sound off';
   });
   sfxBtn?.addEventListener('click', () => {
     const enabled = foley.toggle();
-    showVernierToast(enabled ? 'Tactile foley enabled' : 'Tactile foley muted');
+    showVernierToast(enabled ? 'Tactile sound enabled' : 'Tactile sound muted');
   });
 
   document.addEventListener('click', (e) => {
@@ -159,7 +383,7 @@ export function bootVernierChrome(): void {
     else if (kind === 'tick') foley.tick();
   });
 
-  // 4. Command portal & Terminal triggers
+  // 4. Command portal, Terminal, & Global Full-Screen Photo Lightbox
   document
     .getElementById('vernierCmdTrigger')
     ?.addEventListener('click', () => {
@@ -170,6 +394,7 @@ export function bootVernierChrome(): void {
     ?.addEventListener('click', () => {
       window.dispatchEvent(new CustomEvent('vernier:terminal-toggle'));
     });
+  bootGlobalLightbox();
 
   // 5. Mobile Horizontal Expanding Fan-Out Pill Nav
   const header = document.getElementById('vernierHeader');
@@ -264,7 +489,7 @@ export function bootVernierChrome(): void {
     }
   };
 
-  // 6. Astro View Transitions machined split-shutter choreography
+  // 6. Astro View Transitions magnetic split-shutter choreography
   const shutter = document.getElementById('vernierShutter');
   const shutterLabel = document.getElementById('vernierShutterLabel');
   let lastPathname = window.location.pathname;
@@ -283,7 +508,6 @@ export function bootVernierChrome(): void {
     if (shutterLabel) shutterLabel.textContent = `VERNIER // ${dest}`;
     shutter.setAttribute('data-state', 'closing');
 
-    // Give the split blades a crisp 190ms beat to close cleanly before swapping DOM
     if (typeof ev.loader === 'function') {
       const originalLoader = ev.loader;
       ev.loader = async () => {
@@ -296,17 +520,12 @@ export function bootVernierChrome(): void {
   });
 
   document.addEventListener('astro:after-swap', () => {
-    const main = document.getElementById('main-content');
-    if (main) {
-      main.classList.remove('is-entering');
-      void main.offsetWidth;
-      main.classList.add('is-entering');
-    }
+    triggerPageEnterLift();
     if (shutter) {
       shutter.setAttribute('data-state', 'opening');
       shutterResetTimer = setTimeout(
         () => shutter.removeAttribute('data-state'),
-        320
+        340
       );
     }
   });
@@ -335,7 +554,6 @@ export function bootVernierChrome(): void {
   updateVernierRuler();
 
   if (document.documentElement.dataset.vernierBoot === 'armed') {
-    const main = document.getElementById('main-content');
     if (shutterLabel) {
       shutterLabel.textContent = 'VERNIER // 09.59°N 76.52°E';
     }
@@ -362,11 +580,7 @@ export function bootVernierChrome(): void {
         delete document.documentElement.dataset.vernierBoot;
       }
 
-      if (main) {
-        main.classList.remove('is-entering');
-        void main.offsetWidth;
-        main.classList.add('is-entering');
-      }
+      triggerPageEnterLift();
 
       window.dispatchEvent(
         new CustomEvent('atelier:pulse', {

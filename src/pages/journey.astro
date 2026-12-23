@@ -577,43 +577,6 @@ const journeyJsonLd = [
     </div>
   </section>
 
-  <!-- Solid Matte Full-Resolution Lightbox for All 7 Journey Frames -->
-  <div
-    id="journeyLightbox"
-    class="vernier-lightbox"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Full-resolution journey photo inspector"
-    hidden
-  >
-    <div class="lightbox-frame">
-      <div class="lightbox-bar">
-        <span id="jlbCounter" class="lightbox-meta">
-          FRAME 01 / 07
-        </span>
-        <div class="lightbox-controls">
-          <button type="button" id="jlbPrev" class="lightbox-btn">
-            ← PREV
-          </button>
-          <button type="button" id="jlbNext" class="lightbox-btn">
-            NEXT →
-          </button>
-          <button type="button" id="jlbClose" class="lightbox-btn is-close">
-            ESC ×
-          </button>
-        </div>
-      </div>
-      <div class="lightbox-stage">
-        <img id="jlbImg" src="" alt="" />
-      </div>
-      <div class="lightbox-info">
-        <span id="jlbTag" class="lightbox-tag"></span>
-        <h3 id="jlbTitle" class="lightbox-title"></h3>
-        <p id="jlbDetail" class="lightbox-detail"></p>
-      </div>
-    </div>
-  </div>
-
   <script>
     import { bootJourneyViewfinder } from '@/lib/journey-interactions';
     document.addEventListener('astro:page-load', bootJourneyViewfinder);

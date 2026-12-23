@@ -637,11 +637,8 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(
-    rgba(246, 242, 233, 0.07) 1px,
-    transparent 1px
-  );
-  background-size: 18px 18px;
+  background-image: var(--pattern-compass-subtle);
+  background-size: 56px 56px;
   pointer-events: none;
 }
 

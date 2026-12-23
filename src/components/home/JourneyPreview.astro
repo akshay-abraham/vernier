@@ -49,7 +49,7 @@ const previewItems = milestones
     </div>
     <a href="/journey" class="btn-machined is-secondary" data-foley="detent">
       <span>All {milestones.length} Journey Frames</span>
-      <span aria-hidden="true">→</span>
+      <span aria-hidden="true">↗</span>
     </a>
   </div>
 
@@ -65,11 +65,11 @@ const previewItems = milestones
           data-lb-tag={item.tag}
           data-lb-detail={item.detail}
           data-lb-alt={item.alt}
-          aria-label={`Inspect photo: ${item.title}`}
+          aria-label={`Inspect photo full screen: ${item.title}`}
         >
           <div class="print-top-meta">
             <span>FRAME {item.index}</span>
-            <span class="print-zoom-hint">INSPECT ↗</span>
+            <span class="print-zoom-hint">FULL SCREEN ↗</span>
           </div>
           <div class="print-aperture">
             <Image
@@ -88,59 +88,5 @@ const previewItems = milestones
         </button>
       </figure>
     ))}
-  </div>
-
-  <!-- Solid Matte Optical Lightbox (Zero Frosted Glass) -->
-  <div
-    id="vernierLightbox"
-    class="vernier-lightbox"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Archival photo inspector"
-    hidden
-  >
-    <div class="lightbox-frame">
-      <div class="lightbox-bar">
-        <span id="lbCounter" class="lightbox-meta">
-          FRAME 01 / 04
-        </span>
-        <div class="lightbox-controls">
-          <button
-            type="button"
-            id="lbPrev"
-            class="lightbox-btn"
-            aria-label="Previous photo"
-          >
-            ← PREV
-          </button>
-          <button
-            type="button"
-            id="lbNext"
-            class="lightbox-btn"
-            aria-label="Next photo"
-          >
-            NEXT →
-          </button>
-          <button
-            type="button"
-            id="lbClose"
-            class="lightbox-btn is-close"
-            aria-label="Close inspector"
-          >
-            ESC ×
-          </button>
-        </div>
-      </div>
-
-      <div class="lightbox-stage">
-        <img id="lbImg" src="" alt="" />
-      </div>
-
-      <div class="lightbox-info">
-        <span id="lbTag" class="lightbox-tag"></span>
-        <h3 id="lbTitle" class="lightbox-title"></h3>
-        <p id="lbDetail" class="lightbox-detail"></p>
-      </div>
-    </div>
   </div>
 </section>
