@@ -22,6 +22,7 @@
     "check": "pnpm run check:copy && pnpm run astro:check && pnpm run lint && pnpm run format:check && pnpm run test",
     "films:sync": "node scripts/sync-films.mjs",
     "films:add": "node scripts/add-film.mjs",
+    "films:studio": "node tools/movie-manager/server.mjs",
     "github:sync": "node scripts/fetch-github.mjs",
     "resume:generate": "node scripts/generate-resume.mjs",
     "resume:check": "node scripts/generate-resume.mjs --check"

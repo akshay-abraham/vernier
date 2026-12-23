@@ -1,10 +1,13 @@
 <script lang="ts">
   import {
+    VERDICT_META,
     getDecadeLabel,
     getLanguageLabel,
+    getPersonalReview,
     sortFilms,
     type FilmRecord,
     type FilmSortMode,
+    type FilmVerdict,
   } from '@/lib/films';
   import { getFoley } from '@/lib/foley';
 
@@ -17,24 +20,30 @@
 
   let { films, decades, genres, languages }: Props = $props();
 
-  type ScopeMode = 'all' | 'featured' | 'movie' | 'tv';
-  type ViewDensity = 'large' | 'small' | 'ledger';
+  type FilterScope = 'all' | FilmVerdict | 'reviewed' | 'tv';
+  type ViewLayout = 'grid' | 'compact' | 'list';
 
   const PAGE_STEP = 48;
 
-  let scope = $state<ScopeMode>('all');
+  let scope = $state<FilterScope>('all');
   let selectedDecade = $state<string>('all');
   let selectedGenre = $state<string>('all');
   let selectedLanguage = $state<string>('all');
   let sortMode = $state<FilmSortMode>('release-desc');
-  let density = $state<ViewDensity>('large');
+  let layout = $state<ViewLayout>('grid');
   let query = $state('');
   let visibleLimit = $state(PAGE_STEP);
   let activeSlug = $state<string | null>(null);
 
-  const featuredCount = $derived(films.filter((f) => f.featured).length);
-  const movieCount = $derived(
-    films.filter((f) => f.mediaType === 'movie').length
+  const standoutCount = $derived(
+    films.filter((f) => f.verdict === 'standout').length
+  );
+  const worthCount = $derived(
+    films.filter((f) => f.verdict === 'worth').length
+  );
+  const passCount = $derived(films.filter((f) => f.verdict === 'pass').length);
+  const reviewedCount = $derived(
+    films.filter((f) => Boolean(getPersonalReview(f))).length
   );
   const seriesCount = $derived(
     films.filter((f) => f.mediaType === 'tv').length
@@ -44,8 +53,10 @@
 
   const filteredFilms = $derived.by(() => {
     const base = films.filter((film) => {
-      if (scope === 'featured' && !film.featured) return false;
-      if (scope === 'movie' && film.mediaType !== 'movie') return false;
+      if (scope === 'standout' && film.verdict !== 'standout') return false;
+      if (scope === 'worth' && film.verdict !== 'worth') return false;
+      if (scope === 'pass' && film.verdict !== 'pass') return false;
+      if (scope === 'reviewed' && !getPersonalReview(film)) return false;
       if (scope === 'tv' && film.mediaType !== 'tv') return false;
       if (
         selectedDecade !== 'all' &&
@@ -93,7 +104,6 @@
   );
 
   const displayedFilms = $derived(filteredFilms.slice(0, visibleLimit));
-
   const remainingCount = $derived(
     Math.max(0, filteredFilms.length - displayedFilms.length)
   );
@@ -103,20 +113,22 @@
       ? filteredFilms.findIndex((film) => film.slug === activeSlug)
       : -1
   );
-
   const activeFilm = $derived(
     activeIndex >= 0 ? filteredFilms[activeIndex] : null
   );
+  const activeReview = $derived(
+    activeFilm ? getPersonalReview(activeFilm) : undefined
+  );
 
-  function setScope(next: ScopeMode) {
+  function setScope(next: FilterScope) {
     getFoley().detent(1.02);
     scope = next;
     visibleLimit = PAGE_STEP;
   }
 
-  function setDensity(next: ViewDensity) {
+  function setLayout(next: ViewLayout) {
     getFoley().tick();
-    density = next;
+    layout = next;
   }
 
   function resetAll() {
@@ -130,7 +142,7 @@
     visibleLimit = PAGE_STEP;
   }
 
-  function openPass(slug: string) {
+  function openDetail(slug: string) {
     getFoley().detent(1.04);
     activeSlug = slug;
     if (typeof document !== 'undefined') {
@@ -138,7 +150,7 @@
     }
   }
 
-  function closePass() {
+  function closeDetail() {
     if (!activeSlug) return;
     getFoley().tick();
     activeSlug = null;
@@ -147,7 +159,7 @@
     }
   }
 
-  function stepPass(delta: number) {
+  function stepDetail(delta: number) {
     if (filteredFilms.length <= 1 || activeIndex < 0) return;
     getFoley().tick();
     const nextIdx =
@@ -159,142 +171,205 @@
     if (!activeSlug) return;
     if (e.key === 'Escape') {
       e.preventDefault();
-      closePass();
+      closeDetail();
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      stepPass(1);
+      stepDetail(1);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      stepPass(-1);
+      stepDetail(-1);
     }
-  }
-
-  function loadMore() {
-    getFoley().tick();
-    visibleLimit += PAGE_STEP;
-  }
-
-  function showAll() {
-    getFoley().detent(1.02);
-    visibleLimit = filteredFilms.length;
   }
 </script>
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-<div class="watch-root">
-  <!-- Anodized Carbon Projection Control Deck -->
-  <section class="watch-deck" aria-label="Filter and sort watched archive">
-    <div class="watch-deck-top">
-      <div class="watch-status" role="status" aria-live="polite">
-        <span
-          class="watch-led"
-          class:is-filtered={hasActiveFilter}
+<div class="sr-root">
+  <!-- Clean Architectural Filter Bar (Solid Archival Paper) -->
+  <section class="sr-toolbar" aria-label="Filter and sort watched archive">
+    <div class="sr-toolbar-top">
+      <!-- 3-Tier Personal Certification + Scope Filters -->
+      <div class="sr-scope-pills" role="tablist" aria-label="Filter by verdict">
+        <button
+          type="button"
+          role="tab"
+          class="sr-pill"
+          class:is-active={scope === 'all'}
+          aria-selected={scope === 'all'}
+          onclick={() => setScope('all')}
+        >
+          <span>All</span>
+          <em>{films.length}</em>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          class="sr-pill is-standout"
+          class:is-active={scope === 'standout'}
+          aria-selected={scope === 'standout'}
+          onclick={() => setScope('standout')}
+          title={VERDICT_META.standout.description}
+        >
+          <svg
+            class="verdict-svg"
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 1.8 14.9 9.1 22.2 12 14.9 14.9 12 22.2 9.1 14.9 1.8 12 9.1 9.1 12 1.8Z"
+            />
+          </svg>
+          <span>Standout</span>
+          <em>{standoutCount}</em>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          class="sr-pill is-worth"
+          class:is-active={scope === 'worth'}
+          aria-selected={scope === 'worth'}
+          onclick={() => setScope('worth')}
+          title={VERDICT_META.worth.description}
+        >
+          <svg
+            class="verdict-svg"
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8.5 12.4 2.4 2.4 4.8-5.2" />
+          </svg>
+          <span>Worth It</span>
+          <em>{worthCount}</em>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          class="sr-pill is-pass"
+          class:is-active={scope === 'pass'}
+          aria-selected={scope === 'pass'}
+          onclick={() => setScope('pass')}
+          title={VERDICT_META.pass.description}
+        >
+          <svg
+            class="verdict-svg"
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="m6.2 6.2 11.6 11.6" />
+          </svg>
+          <span>Pass</span>
+          <em>{passCount}</em>
+        </button>
+
+        {#if reviewedCount > 0}
+          <button
+            type="button"
+            role="tab"
+            class="sr-pill"
+            class:is-active={scope === 'reviewed'}
+            aria-selected={scope === 'reviewed'}
+            onclick={() => setScope('reviewed')}
+          >
+            <span>Reviews</span>
+            <em>{reviewedCount}</em>
+          </button>
+        {/if}
+
+        <button
+          type="button"
+          role="tab"
+          class="sr-pill"
+          class:is-active={scope === 'tv'}
+          aria-selected={scope === 'tv'}
+          onclick={() => setScope('tv')}
+        >
+          <span>Series</span>
+          <em>{seriesCount}</em>
+        </button>
+      </div>
+
+      <!-- Clean Layout Switch -->
+      <div class="sr-layout-switch" role="group" aria-label="Layout view">
+        <button
+          type="button"
+          class="sr-layout-btn"
+          class:is-active={layout === 'grid'}
+          aria-pressed={layout === 'grid'}
+          onclick={() => setLayout('grid')}
+        >
+          Grid
+        </button>
+        <button
+          type="button"
+          class="sr-layout-btn"
+          class:is-active={layout === 'compact'}
+          aria-pressed={layout === 'compact'}
+          onclick={() => setLayout('compact')}
+        >
+          Compact
+        </button>
+        <button
+          type="button"
+          class="sr-layout-btn"
+          class:is-active={layout === 'list'}
+          aria-pressed={layout === 'list'}
+          onclick={() => setLayout('list')}
+        >
+          List
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Facet Controls -->
+    <div class="sr-controls-row">
+      <label class="sr-search-box">
+        <span class="sr-only">Search titles, directors, cast</span>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
           aria-hidden="true"
-        ></span>
-        <span>
-          PROJECTION LOG // {String(filteredFilms.length).padStart(3, '0')} OF {films.length}
-          TITLES
-        </span>
-      </div>
-
-      <!-- Density & Ledger Switch -->
-      <div class="density-switch" role="group" aria-label="View layout density">
-        <button
-          type="button"
-          class="density-btn"
-          class:is-active={density === 'large'}
-          aria-pressed={density === 'large'}
-          onclick={() => setDensity('large')}
         >
-          LARGE
-        </button>
-        <button
-          type="button"
-          class="density-btn"
-          class:is-active={density === 'small'}
-          aria-pressed={density === 'small'}
-          onclick={() => setDensity('small')}
-        >
-          COMPACT
-        </button>
-        <button
-          type="button"
-          class="density-btn"
-          class:is-active={density === 'ledger'}
-          aria-pressed={density === 'ledger'}
-          onclick={() => setDensity('ledger')}
-        >
-          LEDGER
-        </button>
-      </div>
-    </div>
-
-    <!-- Curated Scope Switches -->
-    <div class="scope-row" role="tablist" aria-label="Filter archive scope">
-      <button
-        type="button"
-        role="tab"
-        class="scope-pill"
-        class:is-active={scope === 'all'}
-        aria-selected={scope === 'all'}
-        onclick={() => setScope('all')}
-      >
-        <span>All Titles</span>
-        <em>{films.length}</em>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="scope-pill is-featured"
-        class:is-active={scope === 'featured'}
-        aria-selected={scope === 'featured'}
-        onclick={() => setScope('featured')}
-      >
-        <span>Curated Favorites</span>
-        <em>{featuredCount}</em>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="scope-pill"
-        class:is-active={scope === 'movie'}
-        aria-selected={scope === 'movie'}
-        onclick={() => setScope('movie')}
-      >
-        <span>Films</span>
-        <em>{movieCount}</em>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        class="scope-pill"
-        class:is-active={scope === 'tv'}
-        aria-selected={scope === 'tv'}
-        onclick={() => setScope('tv')}
-      >
-        <span>Series</span>
-        <em>{seriesCount}</em>
-      </button>
-    </div>
-
-    <!-- Search + Multi-Facet Selectors -->
-    <div class="watch-filters-grid">
-      <label class="watch-field watch-search-field">
-        <span class="watch-field-label">SEARCH</span>
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.8-3.8" />
+        </svg>
         <input
           type="search"
-          class="watch-input"
-          placeholder="Title, director, cast, year..."
+          class="sr-search-input"
+          placeholder="Search title, director, cast..."
           bind:value={query}
           oninput={() => (visibleLimit = PAGE_STEP)}
         />
       </label>
 
-      <label class="watch-field">
-        <span class="watch-field-label">DECADE</span>
+      <div class="sr-selects">
         <select
-          class="watch-select"
+          class="sr-select"
+          aria-label="Filter by decade"
           bind:value={selectedDecade}
           onchange={() => {
             getFoley().tick();
@@ -306,12 +381,10 @@
             <option value={dec}>{dec}</option>
           {/each}
         </select>
-      </label>
 
-      <label class="watch-field">
-        <span class="watch-field-label">GENRE</span>
         <select
-          class="watch-select"
+          class="sr-select"
+          aria-label="Filter by genre"
           bind:value={selectedGenre}
           onchange={() => {
             getFoley().tick();
@@ -323,12 +396,10 @@
             <option value={genre}>{genre}</option>
           {/each}
         </select>
-      </label>
 
-      <label class="watch-field">
-        <span class="watch-field-label">LANGUAGE</span>
         <select
-          class="watch-select"
+          class="sr-select"
+          aria-label="Filter by language"
           bind:value={selectedLanguage}
           onchange={() => {
             getFoley().tick();
@@ -340,138 +411,233 @@
             <option value={lang.code}>{lang.label} ({lang.count})</option>
           {/each}
         </select>
-      </label>
 
-      <label class="watch-field">
-        <span class="watch-field-label">SORT BY</span>
         <select
-          class="watch-select"
+          class="sr-select"
+          aria-label="Sort titles"
           bind:value={sortMode}
           onchange={() => getFoley().tick()}
         >
-          <option value="release-desc">Release Date (Newest)</option>
-          <option value="release-asc">Release Date (Oldest)</option>
+          <option value="release-desc">Newest First</option>
+          <option value="release-asc">Oldest First</option>
+          <option value="verdict-desc">By Verdict</option>
           <option value="title-asc">Title (A to Z)</option>
-          <option value="runtime-desc">Longest Runtime</option>
-          <option value="rating-desc">TMDB Rating</option>
         </select>
-      </label>
+      </div>
     </div>
 
     {#if hasActiveFilter}
-      <div class="active-filter-bar">
-        <span class="active-filter-hint">
-          ACTIVE FILTERS APPLIED · SHOWING {filteredFilms.length} RESULTS
+      <div class="sr-active-row">
+        <span class="sr-count-note">
+          Showing {filteredFilms.length} of {films.length} titles
         </span>
-        <button type="button" class="watch-reset-btn" onclick={resetAll}>
-          RESET FILTERS
+        <button type="button" class="sr-clear-btn" onclick={resetAll}>
+          Reset filters
         </button>
       </div>
     {/if}
   </section>
 
-  <!-- Archive Output: Darkroom Film Bezel Grid OR Swiss Index Ledger -->
+  <!-- Main Screening Output -->
   {#if filteredFilms.length === 0}
-    <div class="watch-empty">
-      <p>No films or series match the current filter combination.</p>
-      <button type="button" class="watch-reset-btn" onclick={resetAll}>
-        RESET SCREENING ROOM
+    <div class="sr-empty">
+      <p>No titles match your current filters.</p>
+      <button type="button" class="sr-clear-btn" onclick={resetAll}>
+        Show all titles
       </button>
     </div>
-  {:else if density === 'ledger'}
-    <div class="watch-ledger-wrap">
-      <div class="watch-ledger-head" aria-hidden="true">
-        <span>NO.</span>
-        <span>TITLE &amp; DIRECTOR</span>
-        <span>GENRES</span>
-        <span>LANG</span>
-        <span>RUN</span>
-        <span>YEAR</span>
-      </div>
-      <div class="watch-ledger-body">
-        {#each displayedFilms as film, idx (film.slug)}
-          <button
-            type="button"
-            class="watch-ledger-row"
-            onclick={() => openPass(film.slug)}
+  {:else if layout === 'list'}
+    <div class="sr-list-wrap">
+      {#each displayedFilms as film (film.slug)}
+        {@const review = getPersonalReview(film)}
+        <button
+          type="button"
+          class="sr-list-row"
+          class:is-standout-row={film.verdict === 'standout'}
+          onclick={() => openDetail(film.slug)}
+        >
+          <span
+            class="sr-list-verdict"
+            aria-label={film.verdict
+              ? VERDICT_META[film.verdict].label
+              : 'Logged'}
           >
-            <span class="wl-idx">{String(idx + 1).padStart(3, '0')}</span>
-            <span class="wl-main">
-              <strong>
-                {film.title}
-                {#if film.featured}
-                  <i class="wl-fav-dot" title="Curated favorite"></i>
-                {/if}
-                {#if film.mediaType === 'tv'}
-                  <em class="wl-series-tag">SERIES</em>
-                {/if}
-              </strong>
-              <small>{film.director ?? 'Catalog entry'}</small>
-            </span>
-            <span class="wl-genres">
-              {(film.genres ?? []).slice(0, 2).join(' · ') || 'Feature'}
-            </span>
-            <span class="wl-lang">{getLanguageLabel(film.language)}</span>
-            <span class="wl-run">{film.runtime ?? 'N/A'}</span>
-            <span class="wl-year">{film.year}</span>
-          </button>
-        {/each}
-      </div>
+            {#if film.verdict === 'standout'}
+              <span class="verdict-badge is-standout" title="Standout">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M12 1.8 14.9 9.1 22.2 12 14.9 14.9 12 22.2 9.1 14.9 1.8 12 9.1 9.1 12 1.8Z"
+                  />
+                </svg>
+              </span>
+            {:else if film.verdict === 'worth'}
+              <span class="verdict-badge is-worth" title="Worth Watching">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m5 12.5 4.5 4.5L19 7.5" />
+                </svg>
+              </span>
+            {:else if film.verdict === 'pass'}
+              <span class="verdict-badge is-pass" title="Pass">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                >
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              </span>
+            {:else}
+              <span class="verdict-badge is-neutral" aria-hidden="true"></span>
+            {/if}
+          </span>
+
+          <span class="sr-list-main">
+            <strong>
+              {film.title}
+              {#if film.mediaType === 'tv'}
+                <em class="sr-series-chip">Series</em>
+              {/if}
+              {#if review}
+                <em class="sr-review-chip">Reviewed</em>
+              {/if}
+            </strong>
+            <small>{film.director ?? getLanguageLabel(film.language)}</small>
+          </span>
+
+          <span class="sr-list-lang">{getLanguageLabel(film.language)}</span>
+          <span class="sr-list-year">{film.year}</span>
+        </button>
+      {/each}
     </div>
   {:else}
     <div
-      class="film-plates-grid"
-      class:is-compact={density === 'small'}
-      aria-label="Watched films and series archive"
+      class="sr-poster-grid"
+      class:is-compact={layout === 'compact'}
+      aria-label="Watched films and series"
     >
-      {#each displayedFilms as film, idx (film.slug)}
-        <article class="reel-plate" class:is-featured-plate={film.featured}>
+      {#each displayedFilms as film (film.slug)}
+        {@const review = getPersonalReview(film)}
+        <article
+          class="sr-card"
+          class:is-standout={film.verdict === 'standout'}
+          class:is-worth={film.verdict === 'worth'}
+          class:is-pass={film.verdict === 'pass'}
+        >
           <button
             type="button"
-            class="reel-plate-btn"
-            onclick={() => openPass(film.slug)}
+            class="sr-card-trigger"
+            onclick={() => openDetail(film.slug)}
             aria-label={`Inspect ${film.title} (${film.year})`}
           >
-            <span class="plate-edge-top" aria-hidden="true">
-              <span class="plate-frame-num">
-                {String(idx + 1).padStart(3, '0')}A
-              </span>
-              <span class="plate-badges">
-                {#if film.mediaType === 'tv'}
-                  <em class="plate-tag is-tv">TV</em>
-                {/if}
-                {#if film.featured}
-                  <em class="plate-tag is-fav">FAV</em>
-                {/if}
-                <span>{film.year}</span>
-              </span>
-            </span>
-
-            <span class="plate-poster-aperture">
+            <span class="sr-poster-wrap">
               {#if film.poster}
                 <img
                   src={film.poster}
-                  alt={`${film.title} (${film.year}) poster`}
-                  width="220"
-                  height="330"
+                  alt={`${film.title} (${film.year})`}
+                  width="240"
+                  height="360"
                   loading="lazy"
                   decoding="async"
                 />
               {:else}
-                <span class="plate-poster-fallback">{film.title}</span>
+                <span class="sr-poster-empty">{film.title}</span>
+              {/if}
+
+              <!-- Distinct 3-Tier Personal Certification Crest -->
+              {#if film.verdict === 'standout'}
+                <span
+                  class="sr-crest is-standout"
+                  title={`Standout: ${VERDICT_META.standout.description}`}
+                >
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M12 1.8 14.9 9.1 22.2 12 14.9 14.9 12 22.2 9.1 14.9 1.8 12 9.1 9.1 12 1.8Z"
+                    />
+                  </svg>
+                </span>
+              {:else if film.verdict === 'worth'}
+                <span
+                  class="sr-crest is-worth"
+                  title={`Worth Watching: ${VERDICT_META.worth.description}`}
+                >
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 12.5 4.5 4.5L19 7.5" />
+                  </svg>
+                </span>
+              {:else if film.verdict === 'pass'}
+                <span
+                  class="sr-crest is-pass"
+                  title={`Pass: ${VERDICT_META.pass.description}`}
+                >
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 6 12 12M18 6 6 18" />
+                  </svg>
+                </span>
+              {/if}
+
+              {#if review}
+                <span class="sr-note-flag" title="Includes personal review">
+                  Review
+                </span>
               {/if}
             </span>
 
-            <span class="plate-meta-foot">
-              <span class="plate-title">{film.title}</span>
-              {#if density === 'large'}
-                <span class="plate-sub">
-                  {film.director ?? getLanguageLabel(film.language)}
-                  {#if film.runtime}
-                    · {film.runtime}
-                  {/if}
-                </span>
-              {/if}
+            <span class="sr-card-meta">
+              <span class="sr-card-title">{film.title}</span>
+              <span class="sr-card-sub">
+                <span>{film.year}</span>
+                {#if layout === 'grid'}
+                  <span aria-hidden="true">·</span>
+                  <span>{getLanguageLabel(film.language)}</span>
+                {/if}
+                {#if film.mediaType === 'tv'}
+                  <span aria-hidden="true">·</span>
+                  <span class="sr-sub-series">Series</span>
+                {/if}
+              </span>
             </span>
           </button>
         </article>
@@ -479,169 +645,275 @@
     </div>
   {/if}
 
-  <!-- Progressive Reveal Controls (Zero Upfront Network Thrashing) -->
   {#if remainingCount > 0}
-    <div class="watch-pager">
-      <span class="watch-pager-info">
-        SHOWING {displayedFilms.length} OF {filteredFilms.length} MATCHING TITLES
-      </span>
-      <div class="watch-pager-actions">
-        <button type="button" class="pager-btn is-primary" onclick={loadMore}>
-          LOAD NEXT {Math.min(PAGE_STEP, remainingCount)}
+    <div class="sr-pager">
+      <span>Showing {displayedFilms.length} of {filteredFilms.length}</span>
+      <div class="sr-pager-btns">
+        <button
+          type="button"
+          class="sr-page-btn is-primary"
+          onclick={() => {
+            getFoley().tick();
+            visibleLimit += PAGE_STEP;
+          }}
+        >
+          Load more ({Math.min(PAGE_STEP, remainingCount)})
         </button>
-        <button type="button" class="pager-btn" onclick={showAll}>
-          SHOW ALL {filteredFilms.length}
+        <button
+          type="button"
+          class="sr-page-btn"
+          onclick={() => {
+            getFoley().detent(1.02);
+            visibleLimit = filteredFilms.length;
+          }}
+        >
+          Show all
         </button>
       </div>
     </div>
   {/if}
 
-  <!-- Solid Matte Screening Pass Inspector Modal -->
+  <!-- Modern Archival Film Detail Modal (Zero Runtime, Zero TMDB Score, Full Review Space) -->
   {#if activeFilm}
     <div
-      class="pass-backdrop"
+      class="fm-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={`${activeFilm.title} screening pass`}
+      aria-label={`${activeFilm.title} details`}
       tabindex="-1"
       onclick={(e) => {
-        if (e.target === e.currentTarget) closePass();
+        if (e.target === e.currentTarget) closeDetail();
       }}
       onkeydown={(e) => {
-        if (e.key === 'Escape') closePass();
+        if (e.key === 'Escape') closeDetail();
       }}
     >
-      <div class="pass-card">
-        <div class="pass-top-bar">
-          <span class="pass-ticket-code">
-            SCREENING PASS // {String(activeIndex + 1).padStart(3, '0')} OF {String(
+      <div class="fm-sheet">
+        <header class="fm-header">
+          <span class="fm-counter">
+            {String(activeIndex + 1).padStart(2, '0')} / {String(
               filteredFilms.length
-            ).padStart(3, '0')}
+            ).padStart(2, '0')}
           </span>
-          <div class="pass-nav-controls">
+
+          <div class="fm-nav-pill">
             {#if filteredFilms.length > 1}
               <button
                 type="button"
-                class="pass-ctrl-btn"
-                onclick={() => stepPass(-1)}
+                class="fm-nav-btn"
+                onclick={() => stepDetail(-1)}
+                aria-label="Previous title"
               >
-                ← PREV
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
               </button>
               <button
                 type="button"
-                class="pass-ctrl-btn"
-                onclick={() => stepPass(1)}
+                class="fm-nav-btn"
+                onclick={() => stepDetail(1)}
+                aria-label="Next title"
               >
-                NEXT →
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
               </button>
+              <span class="fm-pill-sep" aria-hidden="true"></span>
             {/if}
             <button
               type="button"
-              class="pass-ctrl-btn is-close"
-              onclick={closePass}
+              class="fm-nav-btn is-close"
+              onclick={closeDetail}
+              aria-label="Close details"
             >
-              ESC ×
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.3"
+                stroke-linecap="round"
+              >
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
             </button>
           </div>
-        </div>
+        </header>
 
-        <div class="pass-body">
-          <div class="pass-poster-col">
-            <div class="pass-poster-frame">
+        <div class="fm-body">
+          <div class="fm-poster-col">
+            <div
+              class="fm-poster-frame"
+              class:is-standout={activeFilm.verdict === 'standout'}
+            >
               {#if activeFilm.poster}
                 <img
                   src={activeFilm.poster}
-                  alt={`${activeFilm.title} (${activeFilm.year}) poster`}
+                  alt={`${activeFilm.title} (${activeFilm.year})`}
                 />
               {/if}
             </div>
-            <div class="pass-quick-specs">
+
+            <div class="fm-meta-pair">
               <div>
-                <span>RELEASE</span>
-                <strong>{activeFilm.releaseDate ?? activeFilm.year}</strong>
+                <span>YEAR</span>
+                <strong>{activeFilm.year}</strong>
               </div>
               <div>
                 <span>LANGUAGE</span>
                 <strong>{getLanguageLabel(activeFilm.language)}</strong>
               </div>
-              {#if activeFilm.runtime}
-                <div>
-                  <span>RUNTIME</span>
-                  <strong>{activeFilm.runtime}</strong>
-                </div>
-              {/if}
-              {#if activeFilm.voteAverage}
-                <div>
-                  <span>TMDB SCORE</span>
-                  <strong>{activeFilm.voteAverage.toFixed(1)} / 10</strong>
-                </div>
-              {/if}
             </div>
           </div>
 
-          <div class="pass-info-col">
-            <div class="pass-badges-row">
-              <span class="pass-pill">
-                {activeFilm.mediaType === 'tv' ? 'WEB SERIES' : 'FEATURE FILM'}
-              </span>
-              {#if activeFilm.featured}
-                <span class="pass-pill is-fav">CURATED FAVORITE</span>
+          <div class="fm-content-col">
+            <div class="fm-badges">
+              {#if activeFilm.verdict}
+                <span class={`fm-verdict-pill is-${activeFilm.verdict}`}>
+                  {#if activeFilm.verdict === 'standout'}
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M12 1.8 14.9 9.1 22.2 12 14.9 14.9 12 22.2 9.1 14.9 1.8 12 9.1 9.1 12 1.8Z"
+                      />
+                    </svg>
+                  {:else if activeFilm.verdict === 'worth'}
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m5 12.5 4.5 4.5L19 7.5" />
+                    </svg>
+                  {:else}
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.6"
+                      stroke-linecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m6 6 12 12M18 6 6 18" />
+                    </svg>
+                  {/if}
+                  <span>{VERDICT_META[activeFilm.verdict].label}</span>
+                </span>
               {/if}
+              <span class="fm-type-pill">
+                {activeFilm.mediaType === 'tv' ? 'Series' : 'Film'}
+              </span>
               {#if activeFilm.country}
-                <span class="pass-pill">{activeFilm.country}</span>
+                <span class="fm-type-pill">{activeFilm.country}</span>
               {/if}
             </div>
 
-            <h2 class="pass-title">
-              {activeFilm.title} <span>({activeFilm.year})</span>
+            <h2 class="fm-title">
+              {activeFilm.title}
             </h2>
 
             {#if activeFilm.tagline}
-              <p class="pass-tagline">"{activeFilm.tagline}"</p>
+              <p class="fm-tagline">{activeFilm.tagline}</p>
+            {/if}
+
+            <!-- Dedicated Personal Review Space -->
+            {#if activeReview}
+              <section class="fm-review-box" aria-label="Personal review">
+                <div class="fm-review-head">
+                  <span>AKSHAY'S REVIEW</span>
+                  {#if activeFilm.letterboxdUrl}
+                    <a
+                      href={activeFilm.letterboxdUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Letterboxd ↗
+                    </a>
+                  {/if}
+                </div>
+                <p class="fm-review-text">{activeReview}</p>
+              </section>
             {/if}
 
             {#if activeFilm.director}
-              <p class="pass-credit">
-                <span>DIRECTED / CREATED BY</span>
+              <div class="fm-credit-line">
+                <span>DIRECTED BY</span>
                 <strong>{activeFilm.director}</strong>
-              </p>
+              </div>
             {/if}
 
             {#if activeFilm.cast && activeFilm.cast.length > 0}
-              <p class="pass-credit">
-                <span>FEATURING</span>
-                <strong>{activeFilm.cast.join(' · ')}</strong>
-              </p>
+              <div class="fm-credit-line">
+                <span>CAST</span>
+                <strong>{activeFilm.cast.join(', ')}</strong>
+              </div>
             {/if}
 
             {#if activeFilm.genres && activeFilm.genres.length > 0}
-              <div class="pass-genres-row">
-                {#each activeFilm.genres as g (g)}
-                  <span>{g}</span>
+              <div class="fm-genres">
+                {#each activeFilm.genres as genre (genre)}
+                  <span>{genre}</span>
                 {/each}
               </div>
             {/if}
 
             {#if activeFilm.overview}
-              <p class="pass-overview">{activeFilm.overview}</p>
+              <p class="fm-overview">{activeFilm.overview}</p>
             {/if}
 
-            {#if activeFilm.note}
-              <div class="pass-personal-note">
-                <span>AKSHAY'S NOTE</span>
-                <p>{activeFilm.note}</p>
-              </div>
-            {/if}
-
-            <div class="pass-external-row">
+            <div class="fm-actions">
               {#if activeFilm.imdbId}
                 <a
                   href={`https://www.imdb.com/title/${activeFilm.imdbId}/`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="pass-ext-link is-primary"
+                  class="fm-ext-btn is-primary"
                 >
-                  <span>IMDb Record ↗</span>
+                  <span>IMDb</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              {/if}
+              {#if activeFilm.letterboxdUrl}
+                <a
+                  href={activeFilm.letterboxdUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="fm-ext-btn"
+                >
+                  <span>Letterboxd Review</span>
+                  <span aria-hidden="true">↗</span>
                 </a>
               {/if}
               {#if activeFilm.tmdbId}
@@ -649,9 +921,10 @@
                   href={`https://www.themoviedb.org/${activeFilm.mediaType}/${activeFilm.tmdbId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="pass-ext-link"
+                  class="fm-ext-btn"
                 >
-                  <span>TMDB Entry ↗</span>
+                  <span>TMDB</span>
+                  <span aria-hidden="true">↗</span>
                 </a>
               {/if}
             </div>

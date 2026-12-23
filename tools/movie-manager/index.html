@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vernier Movie Manager (Local Studio)</title>
+    <style>
+      :root {
+        --bg: #f6f2e9;
+        --surface: #fffdf9;
+        --ink: #161412;
+        --muted: #5f584f;
+        --hairline: rgba(22, 20, 18, 0.14);
+        --vermilion: #e63b1e;
+        --pine: #164a41;
+        --font: system-ui, -apple-system, sans-serif;
+        --mono: ui-monospace, 'JetBrains Mono', monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font);
+        min-height: 100vh;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 24px;
+        background: var(--ink);
+        color: var(--surface);
+        border-bottom: 2px solid var(--vermilion);
+      }
+      header h1 {
+        margin: 0;
+        font-size: 16px;
+        letter-spacing: -0.01em;
+      }
+      header small {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: rgba(255, 253, 249, 0.68);
+      }
+      .shell {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 20px 24px 48px;
+        display: grid;
+        grid-template-columns: minmax(340px, 1fr) minmax(380px, 1.05fr);
+        gap: 22px;
+        align-items: start;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        border-radius: 18px;
+        padding: 18px;
+      }
+      .sec-label {
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--vermilion);
+        margin: 0 0 10px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      input[type='text'],
+      input[type='search'],
+      input[type='url'],
+      textarea {
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--hairline);
+        background: var(--bg);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13.5px;
+      }
+      textarea {
+        min-height: 120px;
+        resize: vertical;
+        line-height: 1.55;
+      }
+      button {
+        appearance: none;
+        border: 1px solid var(--hairline);
+        background: var(--bg);
+        color: var(--ink);
+        padding: 8px 13px;
+        border-radius: 10px;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--vermilion);
+        border-color: var(--vermilion);
+        color: var(--surface);
+      }
+      button.dark {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--surface);
+      }
+      button.danger {
+        border-color: #c93420;
+        color: #c93420;
+        background: transparent;
+      }
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 12px 0;
+      }
+      .pill.active {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--surface);
+      }
+      .tmdb-results {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+      .tmdb-item,
+      .film-item {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        padding: 8px;
+        border-radius: 12px;
+        border: 1px solid var(--hairline);
+        background: var(--bg);
+      }
+      .film-item {
+        cursor: pointer;
+        width: 100%;
+        text-align: left;
+      }
+      .film-item.selected {
+        border-color: var(--vermilion);
+        background: #fff4ef;
+      }
+      .thumb {
+        width: 44px;
+        height: 66px;
+        border-radius: 6px;
+        object-fit: cover;
+        background: #ddd4c3;
+      }
+      .list-scroll {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        max-height: 540px;
+        overflow-y: auto;
+        margin-top: 10px;
+      }
+      .badge {
+        font-family: var(--mono);
+        font-size: 10px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-weight: 700;
+      }
+      .badge.standout {
+        background: var(--vermilion);
+        color: var(--surface);
+      }
+      .badge.worth {
+        background: var(--pine);
+        color: var(--surface);
+      }
+      .badge.pass {
+        background: #d8d0c2;
+        color: var(--muted);
+      }
+      .editor-sticky {
+        position: sticky;
+        top: 72px;
+      }
+      .editor-head {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+      .editor-poster {
+        width: 112px;
+        height: 168px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: #ddd4c3;
+        border: 1px solid var(--hairline);
+      }
+      .verdict-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin: 8px 0 16px;
+      }
+      .v-btn {
+        padding: 10px 8px;
+        text-align: center;
+      }
+      .v-btn.active-standout {
+        background: var(--vermilion);
+        border-color: var(--vermilion);
+        color: var(--surface);
+      }
+      .v-btn.active-worth {
+        background: var(--pine);
+        border-color: var(--pine);
+        color: var(--surface);
+      }
+      .v-btn.active-pass {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--surface);
+      }
+      .v-btn.active-none {
+        background: #e4dccb;
+        border-color: var(--ink);
+      }
+      .field {
+        margin-bottom: 14px;
+      }
+      .field label {
+        display: block;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--surface);
+        font-family: var(--mono);
+        font-size: 12px;
+        opacity: 0;
+        transition: opacity 180ms ease;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+      @media (max-width: 900px) {
+        .shell {
+          grid-template-columns: 1fr;
+        }
+        .editor-sticky {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Vernier Screening Room · Local Movie Manager</h1>
+        <small
+          >Developer-only local tool · writes directly to
+          src/data/films.json</small
+        >
+      </div>
+      <small id="statsBar">Loading...</small>
+    </header>
+
+    <main class="shell">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <!-- 1. Live TMDB Search & Add -->
+        <section class="card">
+          <p class="sec-label">01 // Search TMDB to Add or Edit</p>
+          <form id="tmdbForm" class="row">
+            <input
+              id="tmdbQuery"
+              type="search"
+              placeholder="Search any movie or web series on TMDB..."
+              style="flex: 1"
+            />
+            <button type="submit" class="primary">Search TMDB</button>
+          </form>
+          <div id="tmdbResults" class="tmdb-results"></div>
+        </section>
+
+        <!-- 2. Local Collection Browser -->
+        <section class="card">
+          <p class="sec-label">02 // Your Collection</p>
+          <input
+            id="localSearch"
+            type="search"
+            placeholder="Filter your local collection by title, director, year..."
+          />
+          <div class="pills" id="filterPills">
+            <button type="button" class="pill active" data-filter="all">
+              All
+            </button>
+            <button type="button" class="pill" data-filter="unrated">
+              Unrated
+            </button>
+            <button type="button" class="pill" data-filter="standout">
+              Standout
+            </button>
+            <button type="button" class="pill" data-filter="worth">
+              Worth It
+            </button>
+            <button type="button" class="pill" data-filter="pass">Pass</button>
+            <button type="button" class="pill" data-filter="reviewed">
+              Reviewed
+            </button>
+          </div>
+          <div id="localList" class="list-scroll"></div>
+        </section>
+      </div>
+
+      <!-- 3. Selected Film Editor -->
+      <section class="card editor-sticky" id="editorPanel">
+        <p class="sec-label">03 // Personal Verdict &amp; Review Editor</p>
+        <p style="color: var(--muted); font-size: 14px">
+          Select any film from your collection on the left, or search TMDB above
+          to add a new title.
+        </p>
+      </section>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+      let films = [];
+      let filter = 'all';
+      let selectedSlug = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function updateStats() {
+        const standout = films.filter((f) => f.verdict === 'standout').length;
+        const worth = films.filter((f) => f.verdict === 'worth').length;
+        const pass = films.filter((f) => f.verdict === 'pass').length;
+        const reviewed = films.filter((f) => f.review).length;
+        $('statsBar').textContent =
+          `${films.length} total · ${standout} standout · ${worth} worth · ${pass} pass · ${reviewed} reviews`;
+      }
+
+      async function loadFilms() {
+        const res = await fetch('/api/films');
+        const data = await res.json();
+        films = data.films || [];
+        updateStats();
+        renderLocalList();
+        if (selectedSlug) renderEditor();
+      }
+
+      function renderLocalList() {
+        const q = $('localSearch').value.trim().toLowerCase();
+        const filtered = films.filter((f) => {
+          if (filter === 'unrated' && f.verdict) return false;
+          if (filter === 'standout' && f.verdict !== 'standout') return false;
+          if (filter === 'worth' && f.verdict !== 'worth') return false;
+          if (filter === 'pass' && f.verdict !== 'pass') return false;
+          if (filter === 'reviewed' && !f.review) return false;
+          if (q) {
+            const hay =
+              `${f.title} ${f.year} ${f.director || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const container = $('localList');
+        container.innerHTML = '';
+        for (const film of filtered) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `film-item${film.slug === selectedSlug ? ' selected' : ''}`;
+          btn.onclick = () => {
+            selectedSlug = film.slug;
+            renderLocalList();
+            renderEditor();
+          };
+          const badge = film.verdict
+            ? `<span class="badge ${film.verdict}">${film.verdict}</span>`
+            : `<span style="font-family:var(--mono);font-size:10px;color:var(--muted)">unrated</span>`;
+          btn.innerHTML = `
+            <img class="thumb" src="${film.poster || ''}" alt="" loading="lazy" />
+            <div>
+              <div style="font-weight:700;font-size:14px">${film.title} <span style="font-weight:400;color:var(--muted)">(${film.year})</span></div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">${film.director || film.language || ''}${film.review ? ' · has review' : ''}</div>
+            </div>
+            <div>${badge}</div>
+          `;
+          container.appendChild(btn);
+        }
+      }
+
+      function renderEditor() {
+        const panel = $('editorPanel');
+        const film = films.find((f) => f.slug === selectedSlug);
+        if (!film) {
+          panel.innerHTML = `<p class="sec-label">03 // Personal Verdict &amp; Review Editor</p><p style="color:var(--muted)">Select a title to edit.</p>`;
+          return;
+        }
+
+        const v = film.verdict || '';
+        panel.innerHTML = `
+          <p class="sec-label">03 // Editing · ${film.slug}</p>
+          <div class="editor-head">
+            <img class="editor-poster" src="${film.poster || ''}" alt="" />
+            <div>
+              <h2 style="margin:0;font-size:22px;line-height:1.15">${film.title}</h2>
+              <p style="margin:5px 0 0;color:var(--muted);font-size:13px">${film.year} · ${film.mediaType.toUpperCase()} · ${film.director || ''}</p>
+              <p style="margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)">${(film.overview || '').slice(0, 220)}</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>3-TIER VERDICT</label>
+            <div class="verdict-grid">
+              <button type="button" class="v-btn ${v === 'standout' ? 'active-standout' : ''}" data-verdict="standout">★ Standout</button>
+              <button type="button" class="v-btn ${v === 'worth' ? 'active-worth' : ''}" data-verdict="worth">✓ Worth It</button>
+              <button type="button" class="v-btn ${v === 'pass' ? 'active-pass' : ''}" data-verdict="pass">✕ Pass</button>
+              <button type="button" class="v-btn ${!v ? 'active-none' : ''}" data-verdict="">Unrated</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+              <input id="edFeatured" type="checkbox" ${film.featured ? 'checked' : ''} />
+              <span>Include in homepage 35mm reel</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="edReview">PERSONAL REVIEW &amp; THOUGHTS</label>
+            <textarea id="edReview" placeholder="Write your review or quick notes here...">${film.review || film.note || ''}</textarea>
+          </div>
+
+          <div class="field">
+            <label for="edLetterboxd">OPTIONAL LETTERBOXD REVIEW URL</label>
+            <input id="edLetterboxd" type="url" placeholder="https://letterboxd.com/..." value="${film.letterboxdUrl || ''}" />
+          </div>
+
+          <div class="row" style="justify-content:space-between;margin-top:16px">
+            <button type="button" id="edDelete" class="danger">Remove from Collection</button>
+            <button type="button" id="edSave" class="primary">Save Changes</button>
+          </div>
+        `;
+
+        let pendingVerdict = v;
+        panel.querySelectorAll('[data-verdict]').forEach((btn) => {
+          btn.onclick = () => {
+            pendingVerdict = btn.dataset.verdict;
+            if (pendingVerdict === 'standout') $('edFeatured').checked = true;
+            if (pendingVerdict === 'pass') $('edFeatured').checked = false;
+            panel.querySelectorAll('[data-verdict]').forEach((b) => {
+              b.className = 'v-btn';
+            });
+            btn.classList.add(
+              pendingVerdict ? `active-${pendingVerdict}` : 'active-none'
+            );
+          };
+        });
+
+        $('edSave').onclick = async () => {
+          const res = await fetch(
+            `/api/films/${encodeURIComponent(film.slug)}`,
+            {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                verdict: pendingVerdict || null,
+                featured: $('edFeatured').checked,
+                review: $('edReview').value,
+                letterboxdUrl: $('edLetterboxd').value,
+              }),
+            }
+          );
+          if (res.ok) {
+            showToast(`Saved ${film.title}`);
+            await loadFilms();
+          } else {
+            showToast('Failed to save');
+          }
+        };
+
+        $('edDelete').onclick = async () => {
+          if (!confirm(`Remove "${film.title}" from your collection?`)) return;
+          const res = await fetch(
+            `/api/films/${encodeURIComponent(film.slug)}`,
+            { method: 'DELETE' }
+          );
+          if (res.ok) {
+            selectedSlug = null;
+            showToast(`Removed ${film.title}`);
+            await loadFilms();
+            renderEditor();
+          }
+        };
+      }
+
+      $('filterPills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        filter = btn.dataset.filter;
+        $('filterPills')
+          .querySelectorAll('.pill')
+          .forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        renderLocalList();
+      });
+
+      $('localSearch').addEventListener('input', renderLocalList);
+
+      $('tmdbForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const q = $('tmdbQuery').value.trim();
+        if (!q) return;
+        const box = $('tmdbResults');
+        box.innerHTML =
+          '<small style="color:var(--muted)">Searching TMDB...</small>';
+        const res = await fetch(`/api/tmdb/search?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (data.error) {
+          box.innerHTML = `<small style="color:#c93420">${data.error}</small>`;
+          return;
+        }
+        box.innerHTML = '';
+        for (const item of data.results || []) {
+          const row = document.createElement('div');
+          row.className = 'tmdb-item';
+          const actionBtn = item.existingSlug
+            ? `<button type="button" class="dark" data-edit="${item.existingSlug}">In Collection · Edit</button>`
+            : `<button type="button" class="primary" data-add="${item.tmdbId}" data-type="${item.mediaType}">+ Add</button>`;
+          row.innerHTML = `
+            <img class="thumb" src="${item.posterUrl || ''}" alt="" />
+            <div>
+              <div style="font-weight:700;font-size:13.5px">${item.title} (${item.year || 'TBA'})</div>
+              <div style="font-size:11.5px;color:var(--muted)">${item.mediaType.toUpperCase()} · ${item.language.toUpperCase()}</div>
+            </div>
+            <div>${actionBtn}</div>
+          `;
+          box.appendChild(row);
+        }
+      });
+
+      $('tmdbResults').addEventListener('click', async (e) => {
+        const editBtn = e.target.closest('[data-edit]');
+        if (editBtn) {
+          selectedSlug = editBtn.dataset.edit;
+          renderLocalList();
+          renderEditor();
+          showToast('Opened existing film for editing');
+          return;
+        }
+        const addBtn = e.target.closest('[data-add]');
+        if (!addBtn) return;
+        addBtn.disabled = true;
+        addBtn.textContent = 'Adding...';
+        const res = await fetch('/api/films/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tmdbId: Number(addBtn.dataset.add),
+            mediaType: addBtn.dataset.type,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.film) {
+          selectedSlug = data.film.slug;
+          showToast(`Added ${data.film.title}`);
+          await loadFilms();
+          addBtn.textContent = 'Added · Edit';
+          addBtn.disabled = false;
+        } else {
+          showToast(data.error || 'Add failed');
+          addBtn.disabled = false;
+          addBtn.textContent = '+ Add';
+        }
+      });
+
+      loadFilms();
+    </script>
+  </body>
+</html>

@@ -4,20 +4,21 @@ import { describe, expect, it } from 'vitest';
 import {
   FEATURED_FILMS,
   FILMS,
+  VERDICT_META,
   getFilmFacets,
-  getRuntimeMinutes,
   sortFilms,
 } from '../src/lib/films';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
-describe('Slice 7A: The Screening Room (/watch)', () => {
+describe('Slice R2: Screening Room 2.0, 3-Tier Verdicts & Local Movie Studio', () => {
   it('enforces Solid Matte Law (zero glass blur, zero purple, zero em dashes)', () => {
     const files = [
       'src/components/islands/ScreeningRoom.svelte',
       'src/styles/watch.css',
       'src/pages/watch.astro',
       'src/lib/films.ts',
+      'tools/movie-manager/server.mjs',
     ];
     for (const rel of files) {
       const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -33,22 +34,50 @@ describe('Slice 7A: The Screening Room (/watch)', () => {
     }
   });
 
-  it('sorts all 215 films cleanly by release date, title, runtime, and rating', () => {
+  it('implements original 3-tier personal verdict system and removes runtime/TMDB score & dev copy', () => {
+    expect(Object.keys(VERDICT_META)).toEqual(['standout', 'worth', 'pass']);
     expect(FILMS.length).toBeGreaterThanOrEqual(215);
-    expect(FEATURED_FILMS.length).toBe(30);
+    expect(FEATURED_FILMS.length).toBeGreaterThanOrEqual(15);
 
-    const byRuntime = sortFilms(FILMS, 'runtime-desc');
-    expect(getRuntimeMinutes(byRuntime[0])).toBeGreaterThanOrEqual(170);
+    const flow = FILMS.find((f) => f.slug === 'flow-2024');
+    const eeaao = FILMS.find(
+      (f) => f.slug === 'everything-everywhere-all-at-once-2022'
+    );
+    const pastLives = FILMS.find((f) => f.slug === 'past-lives-2023');
+    const quantumania = FILMS.find(
+      (f) => f.slug === 'ant-man-and-the-wasp-quantumania-2023'
+    );
 
-    const byTitle = sortFilms(FILMS, 'title-asc');
+    expect(flow?.verdict).toBe('standout');
+    expect(eeaao?.verdict).toBe('standout');
+    expect(pastLives?.verdict).toBe('pass');
+    expect(quantumania?.verdict).toBe('pass');
+
+    const svelte = fs.readFileSync(
+      path.join(ROOT, 'src/components/islands/ScreeningRoom.svelte'),
+      'utf8'
+    );
+    const watchPage = fs.readFileSync(
+      path.join(ROOT, 'src/pages/watch.astro'),
+      'utf8'
+    );
+    expect(svelte).not.toContain('TMDB SCORE');
+    expect(svelte).not.toContain('RUNTIME');
+    expect(svelte).toContain('letterboxdUrl');
+    expect(watchPage).not.toContain('ZERO RUNTIME API');
+    expect(watchPage).not.toContain('pnpm run films:add');
+
+    const byVerdict = sortFilms(FILMS, 'verdict-desc');
+    expect(byVerdict[0].verdict).toBe('standout');
+    expect(getFilmFacets(FILMS).languages).toContain('ml');
+  });
+
+  it('keeps local developer Movie Manager strictly in tools/ outside src/', () => {
     expect(
-      byTitle[0].title.localeCompare(byTitle[1].title)
-    ).toBeLessThanOrEqual(0);
-
-    const facets = getFilmFacets(FILMS);
-    expect(facets.decades).toContain('2020s');
-    expect(facets.decades).toContain('1920s');
-    expect(facets.languages).toContain('ml');
-    expect(facets.languages).toContain('en');
+      fs.existsSync(path.join(ROOT, 'tools/movie-manager/server.mjs'))
+    ).toBe(true);
+    expect(
+      fs.existsSync(path.join(ROOT, 'tools/movie-manager/index.html'))
+    ).toBe(true);
   });
 });

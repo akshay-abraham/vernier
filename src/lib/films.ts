@@ -1,6 +1,7 @@
 import filmsRaw from '@/data/films.json';
 
 export type MediaType = 'movie' | 'tv';
+export type FilmVerdict = 'standout' | 'worth' | 'pass';
 
 export interface FilmRecord {
   slug: string;
@@ -23,9 +24,36 @@ export interface FilmRecord {
   tmdbId?: number;
   imdbId?: string;
   featured?: boolean;
+  verdict?: FilmVerdict;
+  review?: string;
   note?: string;
+  letterboxdUrl?: string;
   syncedAt?: string;
 }
+
+export const VERDICT_META: Record<
+  FilmVerdict,
+  { label: string; shortLabel: string; description: string; rank: number }
+> = {
+  standout: {
+    label: 'Standout',
+    shortLabel: 'Standout',
+    description: 'Favorites that stayed with me',
+    rank: 3,
+  },
+  worth: {
+    label: 'Worth Watching',
+    shortLabel: 'Worth It',
+    description: 'Enjoyed and would recommend',
+    rank: 2,
+  },
+  pass: {
+    label: 'Pass',
+    shortLabel: 'Pass',
+    description: 'Did not land for me',
+    rank: 1,
+  },
+};
 
 export const LANGUAGE_LABELS: Record<string, string> = {
   en: 'English',
@@ -70,19 +98,13 @@ export function getLanguageLabel(code?: string): string {
   return LANGUAGE_LABELS[code] ?? code.toUpperCase();
 }
 
-export type FilmSortMode =
-  'release-desc' | 'release-asc' | 'title-asc' | 'runtime-desc' | 'rating-desc';
-
-export function getRuntimeMinutes(film: FilmRecord): number {
-  if (typeof film.runtimeMinutes === 'number' && film.runtimeMinutes > 0) {
-    return film.runtimeMinutes;
-  }
-  if (film.runtime) {
-    const match = film.runtime.match(/(\d+)\s*min/i);
-    if (match) return Number.parseInt(match[1], 10);
-  }
-  return 0;
+export function getPersonalReview(film: FilmRecord): string | undefined {
+  const text = (film.review ?? film.note ?? '').trim();
+  return text.length > 0 ? text : undefined;
 }
+
+export type FilmSortMode =
+  'release-desc' | 'release-asc' | 'title-asc' | 'verdict-desc';
 
 export function sortFilms(
   list: readonly FilmRecord[],
@@ -94,16 +116,23 @@ export function sortFilms(
   if (mode === 'title-asc') {
     return copy.sort((a, b) => a.title.localeCompare(b.title));
   }
-  if (mode === 'runtime-desc') {
-    return copy.sort((a, b) => getRuntimeMinutes(b) - getRuntimeMinutes(a));
-  }
-  return copy.sort((a, b) => (b.voteAverage ?? 0) - (a.voteAverage ?? 0));
+  return copy.sort((a, b) => {
+    const rankA = a.verdict ? VERDICT_META[a.verdict].rank : 0;
+    const rankB = b.verdict ? VERDICT_META[b.verdict].rank : 0;
+    if (rankB !== rankA) return rankB - rankA;
+    return (b.releaseDate ?? `${b.year}`).localeCompare(
+      a.releaseDate ?? `${a.year}`
+    );
+  });
 }
 
 export const FILMS: FilmRecord[] = sortFilmsByRelease(filmsRaw as FilmRecord[]);
 
 export const FEATURED_FILMS: FilmRecord[] = FILMS.filter(
-  (film) => Boolean(film.featured) && Boolean(film.poster)
+  (film) =>
+    Boolean(film.poster) &&
+    (film.verdict === 'standout' || Boolean(film.featured)) &&
+    film.verdict !== 'pass'
 );
 
 export function getFilmFacets(list: readonly FilmRecord[] = FILMS) {

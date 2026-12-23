@@ -52,10 +52,12 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
     }
   });
 
-  it('curates 30 featured favorites for the moving 35mm reel', () => {
-    expect(FEATURED_FILMS.length).toBe(30);
+  it('curates standout favorites for the moving 35mm reel without arbitrary 30 cap', () => {
+    expect(FEATURED_FILMS.length).toBeGreaterThanOrEqual(15);
     const titles = FEATURED_FILMS.map((f) => f.title);
     expect(titles).toContain('Dune: Part Three');
+    expect(titles).toContain('Flow');
+    expect(titles).toContain('Everything Everywhere All at Once');
     expect(titles).toContain('Wildwood');
     expect(titles).toContain('You Can See Everything');
     expect(titles).toContain('Parasite');
@@ -64,6 +66,7 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
     expect(titles).toContain('Squid Game');
     expect(titles).toContain('Spider-Man: Across the Spider-Verse');
     expect(titles).toContain('The Shawshank Redemption');
+    expect(titles).not.toContain('Past Lives');
     expect(titles).not.toContain('The Brutalist');
   });
 

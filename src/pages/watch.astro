@@ -5,6 +5,7 @@ import { SITE_URL } from '@/data/identity';
 import {
   FEATURED_FILMS,
   FILMS,
+  VERDICT_META,
   getFilmFacets,
   getLanguageLabel,
 } from '@/lib/films';
@@ -36,7 +37,7 @@ const watchJsonLd = {
   '@id': `${SITE_URL}/watch#screening-room`,
   url: `${SITE_URL}/watch`,
   name: 'The Screening Room | Akshay Abraham Cinema Log',
-  description: `Static archival log of ${FILMS.length} watched films and web series spanning ${earliestYear} to ${latestYear}.`,
+  description: `Personal cinema and web series archive of ${FILMS.length} watched titles spanning ${earliestYear} to ${latestYear}.`,
   mainEntity: {
     '@type': 'ItemList',
     numberOfItems: FILMS.length,
@@ -51,63 +52,90 @@ const watchJsonLd = {
 
 <AtelierLayout
   title="Screening Room | Akshay Abraham"
-  description={`A static archival log of ${FILMS.length} watched films and web series spanning ${earliestYear} to ${latestYear}, kept as a part-time film critic by Akshay Abraham.`}
+  description={`A personal cinema and web series archive of ${FILMS.length} watched titles spanning ${earliestYear} to ${latestYear}, kept by Akshay Abraham.`}
   canonicalPath="/watch"
   extraJsonLd={[watchJsonLd]}
 >
   <section class="atelier-shell watch-cover-band" data-chapter="01 · SCREENING">
-    <div class="watch-top-meta">
-      <span class="watch-meta-live">
-        <span class="watch-cover-led" aria-hidden="true"></span>
-        <span>
-          THE SCREENING ROOM // {FILMS.length} ARCHIVED TITLES / {earliestYear}{' '}
-          TO {latestYear}
-        </span>
-      </span>
-      <span>
-        PART-TIME FILM NOTES · <strong>LOCAL WEBP COVERS</strong>
-      </span>
-    </div>
-
     <div class="watch-cover-grid">
       <div>
-        <p class="eyebrow">Cinema &amp; Web Series Archive</p>
+        <p class="eyebrow">Cinema &amp; Web Series Log</p>
         <h1 class="watch-display-title">
           Screening <em>Room</em>
           <span class="watch-display-dot">.</span>
         </h1>
         <p class="watch-intro">
-          Part-time cinema log ordered by release date, stretching from 1920s
-          silent classics and Malayalam cinema to recent releases and web
-          series. Tap any film bezel to inspect the full Screening Pass, or
-          switch to <strong>Curated Favorites</strong> for the 30 titles on the
-          homepage 35mm reel.
+          Films and series I have watched, ordered by release date. Tap any
+          title to read my notes, verdict, and details.
         </p>
       </div>
 
-      <div class="watch-kpi-box" aria-label="Cinema archive summary">
-        <div class="watch-kpi">
-          <strong>{FILMS.length}</strong>
-          <span>Logged Titles</span>
+      <!-- Compact 3-Tier Certification Key -->
+      <aside class="verdict-legend-card" aria-label="Personal rating guide">
+        <div class="verdict-legend-head">
+          <span>PERSONAL VERDICTS</span>
+          <span>
+            {FILMS.length} TITLES · {earliestYear} TO {latestYear}
+          </span>
         </div>
-        <div class="watch-kpi">
-          <strong>
-            {FEATURED_FILMS.length}
-            <b>★</b>
-          </strong>
-          <span>Curated Favorites</span>
+        <div class="verdict-legend-list">
+          <div class="verdict-legend-item">
+            <span class="verdict-legend-icon is-standout" aria-hidden="true">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M12 1.8 14.9 9.1 22.2 12 14.9 14.9 12 22.2 9.1 14.9 1.8 12 9.1 9.1 12 1.8Z" />
+              </svg>
+            </span>
+            <span>
+              <strong>{VERDICT_META.standout.label}</strong> ·{' '}
+              {VERDICT_META.standout.description}
+            </span>
+          </div>
+          <div class="verdict-legend-item">
+            <span class="verdict-legend-icon is-worth" aria-hidden="true">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m5 12.5 4.5 4.5L19 7.5" />
+              </svg>
+            </span>
+            <span>
+              <strong>{VERDICT_META.worth.label}</strong> ·{' '}
+              {VERDICT_META.worth.description}
+            </span>
+          </div>
+          <div class="verdict-legend-item">
+            <span class="verdict-legend-icon is-pass" aria-hidden="true">
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              >
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            </span>
+            <span>
+              <strong>{VERDICT_META.pass.label}</strong> ·{' '}
+              {VERDICT_META.pass.description}
+            </span>
+          </div>
         </div>
-        <div class="watch-kpi">
-          <strong>{languageOptions.length}</strong>
-          <span>Languages</span>
-        </div>
-        <div class="watch-kpi">
-          <strong>
-            {earliestYear}–{String(latestYear).slice(2)}
-          </strong>
-          <span>Century Span</span>
-        </div>
-      </div>
+      </aside>
     </div>
   </section>
 
@@ -123,13 +151,5 @@ const watchJsonLd = {
       genres={genres}
       languages={languageOptions}
     />
-
-    <div class="watch-cli-note">
-      <span>
-        ZERO RUNTIME API CALLS · ALL {FILMS.length} COVERS OPTIMIZED LOCALLY AT
-        BUILD TIME
-      </span>
-      <code>pnpm run films:add "Title" 2026 --featured</code>
-    </div>
   </section>
 </AtelierLayout>
