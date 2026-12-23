@@ -673,6 +673,14 @@ export function bootVernierChrome(): void {
       shutterLabel.textContent = 'ENTER WITH SOUND';
     }
 
+    const enter = shutter?.querySelector<HTMLButtonElement>(
+      '.shutter-reticle-row'
+    );
+    shutter?.removeAttribute('aria-hidden');
+    if (enter) {
+      enter.disabled = false;
+      enter.focus({ preventScroll: true });
+    }
     let released = false;
     let autoTimer: number | null = null;
 
@@ -680,7 +688,9 @@ export function bootVernierChrome(): void {
       if (released) return;
       released = true;
       if (autoTimer) window.clearTimeout(autoTimer);
-      shutter?.removeEventListener('pointerdown', onShutterTap);
+      shutter?.removeEventListener('click', onShutterTap);
+      if (enter) enter.disabled = true;
+      shutter?.setAttribute('aria-hidden', 'true');
       window.removeEventListener('keydown', onShutterKey);
 
       try {
@@ -726,11 +736,11 @@ export function bootVernierChrome(): void {
     const onShutterKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
         e.preventDefault();
-        releaseBootShutter(true);
+        releaseBootShutter(e.key !== 'Escape');
       }
     };
 
-    shutter?.addEventListener('pointerdown', onShutterTap, { once: true });
+    shutter?.addEventListener('click', onShutterTap, { once: true });
     window.addEventListener('keydown', onShutterKey);
     autoTimer = window.setTimeout(() => releaseBootShutter(false), 2600);
   }

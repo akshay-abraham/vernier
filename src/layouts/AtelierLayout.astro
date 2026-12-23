@@ -183,7 +183,7 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
       <div class="shutter-blade top"></div>
       <div class="shutter-blade bottom"></div>
       <div class="shutter-reticle" id="vernierShutterReticle">
-        <div class="shutter-reticle-row">
+        <button type="button" disabled class="shutter-reticle-row">
           <BrandMark size={18} variant="glyph" />
           <span id="vernierShutterLabel">ENTER WITH SOUND</span>
           <span class="shutter-audio-eq" aria-hidden="true">
@@ -191,10 +191,7 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
             <i></i>
             <i></i>
           </span>
-        </div>
-        <span class="shutter-boot-hint" id="vernierShutterHint">
-          TURN UP VOLUME · CLICK ANYWHERE FOR TACTILE AUDIO
-        </span>
+        </button>
         <span class="shutter-boot-bar" aria-hidden="true">
           <i></i>
         </span>
