@@ -45,11 +45,14 @@ export function bootJourneyViewfinder(): void {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Give the last page the same reading time as an intermediate frame.
   // Both sticky elements reach the end of their containing block together.
+  const stacked = () =>
+    window.innerWidth <= 980 &&
+    !(window.innerWidth >= 640 && window.innerHeight <= 500);
   const last = chapters[chapters.length - 1];
   const stage = last.closest<HTMLElement>('.vf-stage-grid');
   if (stage && chassisWrap && !reduced) {
     const measure = () => {
-      const mobile = window.innerWidth <= 980;
+      const mobile = stacked();
       const top = parseFloat(getComputedStyle(chassisWrap).top) || 0;
       const view = chassisWrap.offsetHeight;
       const card = last.offsetHeight;
@@ -142,7 +145,7 @@ export function bootJourneyViewfinder(): void {
     const target = chapters[idx];
     if (!target) return;
     programmaticLockUntil = performance.now() + 700;
-    const isMobile = window.innerWidth <= 980;
+    const isMobile = stacked();
     if (isMobile && chassisWrap) {
       const style = getComputedStyle(chassisWrap);
       if (style.position !== 'sticky') return;
@@ -235,7 +238,7 @@ export function bootJourneyViewfinder(): void {
     rafId = 0;
     if (performance.now() < programmaticLockUntil) return;
 
-    const isMobile = window.innerWidth <= 980;
+    const isMobile = stacked();
     const vh = window.innerHeight || 800;
 
     // On mobile, focal line sits just below the sticky top optical viewfinder

@@ -936,3 +936,25 @@
     max-height: 48svh;
   }
 }
+
+/* This portrait has its subject near the top of the negative. */
+.vf-slide[data-src$='first-presentation.webp'] img {
+  object-position: center 10%;
+}
+
+@media (min-width: 640px) and (max-width: 980px) and (max-height: 500px) {
+  .vf-stage-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .vf-chassis-wrap {
+    position: sticky;
+    top: calc(var(--header-height) + 4px);
+    order: 0;
+  }
+  .vf-stage-grid[data-hold] .vf-chapters {
+    margin-top: 0;
+  }
+  .vf-aperture {
+    max-height: max(90px, calc(100svh - 238px));
+  }
+}
