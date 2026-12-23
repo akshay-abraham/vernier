@@ -1,117 +1,132 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { getFoley } from '@/lib/foley';
-
+  import {
+    pets,
+    collection,
+    togglePet,
+    reward,
+    nextNote,
+    type Pet as Name,
+  } from '@/lib/companion';
   import Pet from './Pet.svelte';
-  import { pets, companion, adopt, responseFor } from '@/lib/companion';
 
-  const pads = pets;
-  const instructions = [
-    'Repeat the notes in order.',
-    'Play the notes backwards.',
-    'Swap left and right. Keep the middle.',
+  const keys = [
+    { key: 'A', label: 'Sun', color: '#ff6537', hz: 261.63 },
+    { key: 'S', label: 'Wave', color: '#6bcab8', hz: 329.63 },
+    { key: 'D', label: 'Spark', color: '#f6c650', hz: 392 },
+    { key: 'F', label: 'Orbit', color: '#96bce7', hz: 523.25 },
   ];
-  const answer = $derived(responseFor(pets[chosen], pattern));
-  let chosen = $state(0);
-  let reward = $state(false);
-  function choose(i: number) {
-    if (phase === 'listen' || phase === 'echo') return;
-    chosen = i;
-    getFoley().harmonic(notes[i]);
-    adopt(pets[i]);
-  }
-  const notes = [293.66, 369.99, 440];
-  const goal = 6;
-  let pattern = $state<number[]>([]);
-  let phase = $state<'idle' | 'listen' | 'echo' | 'miss' | 'next' | 'won'>(
+  const length = 5;
+  let phase = $state<'idle' | 'demo' | 'echo' | 'miss' | 'won' | 'paused'>(
     'idle'
   );
-  let lit = $state(-1);
+  let pattern = $state<number[]>([]);
   let count = $state(0);
+  let lit = $state(-1);
+  let slow = $state(false);
+  let winner = $state<Name | null>(null);
   let timer: number | undefined;
   let board: HTMLElement;
-
-  function silence() {
+  let lastHit = -Infinity;
+  function clear() {
     clearTimeout(timer);
     lit = -1;
   }
-  onDestroy(silence);
-
+  let visible = $state(true);
+  onMount(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (!visible) pause();
+    });
+    observer.observe(board);
+    return () => observer.disconnect();
+  });
+  onDestroy(clear);
   function pause() {
-    if (phase !== 'listen') return;
-    silence();
-    phase = 'idle';
+    if (phase === 'demo') {
+      clear();
+      phase = 'paused';
+    }
   }
-  function play(index: number) {
-    lit = index;
-    getFoley().harmonic(notes[index]);
+  function sound(i: number) {
+    lit = i;
+    getFoley().harmonic(keys[i].hz);
   }
-  function listen() {
-    if (phase === 'listen') return;
-    silence();
+  function play() {
+    if (phase === 'demo') return;
     getFoley().unlock();
-    if (phase === 'won') {
+    clear();
+    if (!pattern.length || phase === 'won') {
       pattern = [];
-      reward = false;
+      winner = null;
+      while (pattern.length < length) pattern.push(nextNote(pattern));
     }
-    if (!pattern.length || phase === 'next') {
-      do {
-        // Avoid long runs of the same note.
-        const last = pattern.at(-1);
-        const options = [0, 1, 2].filter(
-          (n) => n !== last || n !== pattern.at(-2)
-        );
-        pattern.push(options[Math.floor(Math.random() * options.length)]);
-      } while (pattern.length < 3);
-    }
-    phase = 'listen';
     count = 0;
+    phase = 'demo';
+    // Give the last note a clear release. Echo has no deadline.
     let cursor = 0;
     function beat() {
-      if (cursor === pattern.length) {
-        phase = 'echo';
-        return;
-      }
-      play(pattern[cursor++]);
+      sound(pattern[cursor++]);
       timer = window.setTimeout(
         () => {
           lit = -1;
-          timer = window.setTimeout(beat, 200);
+          if (cursor === length) {
+            phase = 'echo';
+            return;
+          }
+          timer = window.setTimeout(beat, slow ? 430 : 270);
         },
-        420 - (pattern.length - 3) * 30
+        slow ? 850 : 560
       );
     }
-    timer = window.setTimeout(beat, 320);
+    timer = window.setTimeout(beat, 450);
   }
-  function hit(index: number) {
-    if (phase !== 'echo') return;
-    silence();
-    play(index);
-    timer = window.setTimeout(silence, 160);
-    if (answer[count] !== index) {
+  function hit(i: number) {
+    if (phase === 'demo' || phase === 'won' || phase === 'paused') return;
+    const now = performance.now();
+    if (now - lastHit < 85) return;
+    lastHit = now;
+    clear();
+    sound(i);
+    timer = window.setTimeout(clear, 240);
+    if (phase === 'idle') return;
+    if (pattern[count] !== i) {
       phase = 'miss';
       return;
     }
+    phase = 'echo';
     count++;
-    if (count === pattern.length) {
-      phase = count === goal ? 'won' : 'next';
-      if (phase === 'won') {
-        adopt(pets[chosen]);
-        reward = true;
-        window.dispatchEvent(new Event('vernier:encore'));
-      }
+    if (count === length) {
+      winner = reward();
+      phase = 'won';
+      window.dispatchEvent(
+        new CustomEvent('vernier:encore', { detail: winner })
+      );
     }
   }
-  function key(event: KeyboardEvent) {
+  function key(e: KeyboardEvent) {
     if (
-      !board?.contains(document.activeElement) ||
-      event.repeat ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey
+      e.repeat ||
+      e.isComposing ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      !visible ||
+      !board?.contains(document.activeElement)
     )
       return;
-    if (/^[123]$/.test(event.key)) hit(Number(event.key) - 1);
+    const i = keys.findIndex(
+      (k, i) => e.key.toUpperCase() === k.key || e.key === String(i + 1)
+    );
+    if (i >= 0) {
+      e.preventDefault();
+      hit(i);
+    }
+  }
+  function start() {
+    board.focus({ preventScroll: true });
+    play();
   }
 </script>
 
@@ -122,215 +137,415 @@
   }}
 />
 <section
-  id="resonance"
   bind:this={board}
+  tabindex="-1"
+  id="resonance"
+  data-playing={visible &&
+    (phase === 'demo' || phase === 'echo' || phase === 'miss')}
   class="atelier-shell"
-  aria-labelledby="resonance-title"
   data-chapter="07 · RESONANCE"
+  aria-labelledby="gameTitle"
 >
-  <div class="deck">
-    <div>
-      <h2 id="resonance-title">Resonance</h2>
-      <p>{instructions[chosen]} Wake {pets[chosen]} at six notes.</p>
-      <div class="choices" role="group" aria-label="Choose a companion">
-        {#each pets as name, i (name)}
+  <div class="machine" data-sound-bound>
+    <div class="info">
+      <div class="badge"><i></i> Memory synth</div>
+      <h2 id="gameTitle">Resonance<span>.</span></h2>
+      <p>Echo five notes to meet a companion. Take as long as you like.</p>
+      <div class="shelf">
+        {#each pets as name (name)}
+          {@const owned = $collection.owned.includes(name)}
+          {@const active = $collection.active.includes(name)}
           <button
-            aria-pressed={chosen === i}
-            disabled={phase === 'listen' || phase === 'echo'}
+            class="friend"
+            disabled={!owned}
+            aria-pressed={active}
             onclick={() => {
-              if (chosen === i) return;
-              silence();
-              pattern = [];
-              count = 0;
-              reward = false;
-              phase = 'idle';
-              chosen = i;
+              togglePet(name);
+              if (active)
+                getFoley().companion('rest', name === 'Wisp', 0, true);
             }}
           >
-            {name}
+            <span><Pet {name} mood={owned ? 'sit' : 'sleep'} /></span>
+            <strong>
+              {name}<small>
+                {!owned ? 'Asleep' : active ? 'Rest' : 'Call'}
+              </small>
+            </strong>
           </button>
         {/each}
       </div>
-      <button class="start" onclick={listen} aria-disabled={phase === 'listen'}>
-        {phase === 'listen'
-          ? 'Playing…'
-          : phase === 'won'
-            ? 'Play again'
-            : phase === 'next'
-              ? 'Next round'
-              : pattern.length
-                ? 'Replay sequence'
-                : 'Play'}
-      </button>
-      {#if phase !== 'listen' && phase !== 'echo' && $companion !== pets[chosen]}
-        <button class="preview" onclick={() => choose(chosen)}>
-          Meet {pets[chosen]} now
-        </button>
-      {/if}
     </div>
-    <div>
-      <div class="score" aria-hidden="true">
-        {#each Array(goal) as _, i}
-          <i class:filled={i < count} class:active={i < pattern.length}></i>
-        {/each}
+    <div class="instrument">
+      <div class="panel">
+        <div class="screen">
+          <div class="meter" aria-hidden="true">
+            {#each Array(length) as _, i}
+              <i
+                style:background={i < count
+                  ? keys[pattern[i]].color
+                  : undefined}
+              ></i>
+            {/each}
+          </div>
+          <output aria-live="polite">
+            {#if phase === 'idle'}Ready to play
+            {:else if phase === 'demo'}{lit === -1
+                ? 'Listen…'
+                : keys[lit].label}
+            {:else if phase === 'paused'}Paused · Replay
+            {:else if phase === 'miss'}Try {keys[pattern[count]].label} again
+            {:else if phase === 'won'}{winner} is awake!
+            {:else}Your turn · {count} / {length}{/if}
+          </output>
+        </div>
+        <div class="speaker" aria-hidden="true"></div>
       </div>
       <div class="pads">
-        {#each pads as label, i (label)}
+        {#each keys as pad, i (pad.key)}
           <button
+            style:--pad={pad.color}
             class:lit={lit === i}
-            aria-disabled={phase !== 'echo'}
+            class:hint={phase === 'miss' && i === pattern[count]}
+            aria-label={pad.label + ' · ' + pad.key}
+            aria-keyshortcuts={pad.key}
+            aria-disabled={phase === 'demo' ||
+              phase === 'paused' ||
+              phase === 'won'}
             onclick={() => hit(i)}
           >
-            <span class="portrait">
-              <Pet
-                name={label}
-                awake={lit === i || reward || $companion === label}
-              />
-            </span><b>{i + 1}</b>
-            {label}
+            <img
+              src={`/synth/${pad.label}.webp`}
+              width="220"
+              height="220"
+              alt=""
+              loading="lazy"
+            />
+            <kbd>{pad.key}</kbd><span>{pad.label}</span>
           </button>
         {/each}
       </div>
-      <p role="status">
-        {#if phase === 'listen'}Watch · {lit < 0 ? '…' : lit + 1}
-        {:else if phase === 'echo'}Your turn · {count} / {pattern.length}
-        {:else if phase === 'miss'}Try again · You got {count} right
-        {:else if phase === 'won'}Six in tune. {pets[chosen]} is coming along!
-        {:else if phase === 'next'}In tune · {count} / {goal}
-        {:else}Tap the pads or press 1, 2, 3{/if}
-      </p>
+      <div class="controls">
+        <button class="start" aria-disabled={phase === 'demo'} onclick={start}>
+          {phase === 'demo'
+            ? 'Playing…'
+            : phase === 'idle'
+              ? '▶ Play'
+              : phase === 'won'
+                ? 'Play again'
+                : '↻ Replay'}
+        </button>
+        <button
+          class="speed"
+          aria-pressed={slow}
+          disabled={phase === 'demo'}
+          onclick={() => {
+            slow = !slow;
+            getFoley().detent();
+          }}
+        >
+          <i></i> Slow
+        </button>
+      </div>
+      <small class="tip">
+        <span>Keyboard recommended · A S D F</span><span>
+          Tap the shapes in order
+        </span>
+      </small>
     </div>
   </div>
 </section>
 
 <style>
   section {
-    padding-block: clamp(24px, 4vw, 56px);
+    padding-block: clamp(26px, 5vw, 64px);
+    scroll-margin-top: 84px;
   }
-  .deck {
+  .machine {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 4fr 5fr;
     align-items: center;
-    gap: clamp(24px, 5vw, 74px);
-    background: var(--ink);
-    color: var(--bg);
-    padding: clamp(20px, 4vw, 48px);
-    border-radius: 18px;
+    gap: clamp(24px, 5vw, 76px);
+    background: #efece2;
+    color: #211f1d;
+    border-radius: 26px;
+    padding: clamp(18px, 4vw, 52px);
+    box-shadow:
+      inset 0 2px #fff,
+      0 5px #bcb7ab,
+      0 22px 40px -28px #30261988;
+  }
+  .badge,
+  .tip,
+  button,
+  output {
+    font: 600 12px var(--font-mono);
+  }
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+  .badge i,
+  .speed i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--vermilion);
   }
   h2 {
-    font: italic clamp(38px, 4vw, 58px)/1 var(--font-serif);
-    margin: 0;
+    font: 800 clamp(37px, 5vw, 72px)/1.03 var(--font-display);
+    letter-spacing: -0.06em;
+    margin: 14px 0;
+  }
+  h2 span {
+    color: var(--vermilion);
   }
   p {
-    margin: 12px 0 0;
-    max-width: 42ch;
+    margin: 0;
+    max-width: 34ch;
     line-height: 1.5;
   }
-  .pads {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
   button {
-    background: var(--bg);
-    color: var(--ink);
-    border: 0;
-    border-radius: 9px;
-    padding: 16px 2px;
-    font: 600 12px var(--font-mono);
-    box-shadow: 0 4px #aca69d;
-    touch-action: manipulation;
-  }
-  button[aria-disabled='false'] {
     cursor: pointer;
+    color: inherit;
+    border: 0;
+    min-height: 44px;
+    background: none;
+    touch-action: manipulation;
+    padding: 0;
+  }
+  button:disabled,
+  button[aria-disabled='true'] {
+    cursor: default;
   }
   button:focus-visible {
-    outline: 3px solid var(--brass);
-    outline-offset: 6px;
+    outline: 3px solid var(--pine);
+    outline-offset: 5px;
   }
-  b {
-    font: 700 12px var(--font-mono);
-  }
-  .portrait {
-    display: block;
-    margin: 0 auto 12px;
-    width: 78%;
-    max-width: 100px;
-  }
-  .choices,
-  .score {
+  .shelf,
+  .friend,
+  .controls,
+  .panel {
     display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .shelf {
+    margin-top: 26px;
+    gap: 24px;
+  }
+  .friend {
     gap: 6px;
-    margin: 18px 0 0;
+    text-align: left;
   }
-  .choices button,
-  .preview {
-    background: none;
-    box-shadow: none;
-    color: var(--bg);
-    padding: 10px;
-    min-height: 44px;
-    cursor: pointer;
+  .friend span {
+    width: clamp(44px, 5vw, 64px);
   }
-  .choices button {
-    border: 1px solid #716a61;
+  .friend small {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
   }
-  .choices button[aria-pressed='true'] {
-    border-color: #ff805e;
-    color: #ff997f;
+  .friend[aria-pressed='true'] small {
+    color: var(--pine);
   }
-  .preview {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  .instrument {
+    min-width: 0;
+    background: #dedcd3;
+    padding: clamp(14px, 2vw, 26px);
+    border-radius: 20px;
+    box-shadow:
+      inset 0 2px 5px #342e2226,
+      0 2px #fff;
   }
-  .score {
-    margin: 0 0 18px;
-  }
-  .score i {
+  .screen {
     flex: 1;
+    background: #202421;
+    color: #fffcdd;
+    padding: 14px 16px;
+    border-radius: 10px;
+    box-shadow: inset 0 4px 8px #0005;
+  }
+  output {
+    font-size: clamp(13px, 1.45vw, 18px);
+  }
+  .meter,
+  .pads {
+    display: grid;
+    gap: clamp(6px, 1vw, 12px);
+  }
+  .meter {
+    grid-template-columns: repeat(5, 1fr);
+    margin-bottom: 12px;
+  }
+  .meter i {
     height: 5px;
-    border-radius: 3px;
-    background: #47423d;
+    background: #54564b;
+    border-radius: 2px;
   }
-  .score i.active {
-    background: #978b7f;
+  .speaker {
+    width: 24%;
+    height: 56px;
+    background: radial-gradient(circle, #514e48 1.7px, transparent 2px) 0 0/8px
+      8px;
   }
-  .score i.filled {
-    background: #ff805e;
+  .pads {
+    grid-template-columns: repeat(4, 1fr);
+    margin: 20px 0 26px;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .lit .portrait {
-      transform: translateY(-8px) rotate(6deg);
-    }
-    .portrait {
-      transition: transform 110ms ease-out;
-    }
+  .pads button {
+    position: relative;
+    background: linear-gradient(145deg, #eae8e2, #dad8d2);
+    height: clamp(104px, 11vw, 155px);
+    border-radius: 9px;
+    box-shadow:
+      inset 0 2px #fff9,
+      0 5px #bab7b0,
+      0 7px 7px #24160838;
+    isolation: isolate;
+  }
+  .pads button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--pad);
+    opacity: 0;
+  }
+  .pads img {
+    display: block;
+    width: 88%;
+    height: calc(100% - 28px);
+    margin: 4px auto 0;
+    object-fit: contain;
+    mask-image: radial-gradient(
+      ellipse closest-side,
+      black 85%,
+      transparent 100%
+    );
+  }
+  .pads button span {
+    font-size: 10px;
+  }
+  kbd {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    font: inherit;
+  }
+  .pads button::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pad);
+  }
+  .pads .lit,
+  .pads button[aria-disabled='false']:active,
+  .pads .hint {
+    box-shadow:
+      0 2px var(--pad),
+      0 0 16px var(--pad);
+    transform: translateY(4px);
+  }
+  .pads .lit::after,
+  .pads button[aria-disabled='false']:active::after,
+  .pads .hint::after {
+    opacity: 1;
+  }
+  .pads .lit img,
+  .pads button[aria-disabled='false']:active img,
+  .pads .hint img {
+    mix-blend-mode: multiply;
+  }
+  .controls button {
+    border-radius: 10px;
+    padding: 0 18px;
+    box-shadow: 0 3px #958e82;
   }
   .start {
+    background: #c32f17;
+    color: #fff;
+    flex: 1;
+    box-shadow: 0 4px #7f2414;
+  }
+  .controls button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px #958e82;
+  }
+  .speed {
+    background: #f9f7ee;
+  }
+  .speed i {
+    background: #a7a59c;
+  }
+  .speed[aria-pressed='true'] i {
+    background: var(--vermilion);
+  }
+  .tip {
+    display: block;
     margin-top: 18px;
-    padding: 14px 18px;
-    box-shadow: none;
+    text-align: center;
+    font-size: 11px;
+    color: #575249;
   }
-  .lit {
-    color: var(--ink);
-    background: #ff805e;
-    box-shadow: 0 1px #c74a27;
+  .tip span + span {
+    display: none;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .lit,
-    .start:active {
-      transform: translateY(3px);
+  @media (max-width: 830px) {
+    .machine {
+      grid-template-columns: 1fr;
+    }
+    .shelf {
+      margin-top: 14px;
+    }
+    .friend span {
+      width: 52px;
+    }
+    .pads button {
+      font-size: 11px;
     }
   }
-  [role='status'] {
-    text-align: center;
-    max-width: none;
-    font: 12px var(--font-mono);
-    margin-top: 20px;
+  @media (pointer: coarse), (max-width: 540px) {
+    kbd,
+    .tip span:first-child {
+      display: none;
+    }
+    .tip span + span {
+      display: inline;
+    }
+    .speaker {
+      width: 15%;
+    }
+    .machine {
+      padding: 16px;
+    }
+    .instrument {
+      padding: 12px;
+    }
+    .shelf {
+      justify-content: space-around;
+    }
+    .panel {
+      gap: 8px;
+    }
+    .screen {
+      padding: 12px;
+    }
+    .controls button {
+      padding: 0 10px;
+    }
   }
-  @media (max-width: 740px) {
-    .deck {
-      grid-template-columns: 1fr;
+  @media (prefers-reduced-motion: reduce) {
+    .pads button {
+      transform: none !important;
     }
   }
 </style>

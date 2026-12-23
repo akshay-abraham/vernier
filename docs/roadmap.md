@@ -38,8 +38,8 @@ Active development roadmap for [akshayabraham.vercel.app](https://akshayabraham.
 
 ## Resonance
 
-Choose a companion and echo six notes. Pip plays them in order, Wisp reverses them and Fold mirrors the pads. The Meet button skips the game.
+Echo five notes at your own pace. Use A S D F or tap the raised shapes. Slow changes playback speed. Replay keeps the same melody.
 
-- [x] Animate three original SVG characters with a shared sound engine and reduced motion support.
-- [x] Keep one companion across routes and reloads in the current tab. Tap to switch, move or rest.
-- [ ] Listen on a phone and check how the pets move around the content while reading.
+- [x] Random first companion, then the missing one. Keep both in the current tab across routes and reloads.
+- [x] Pip walks and climbs. Wisp peeks and briefly shakes artwork. Tap to move or rest either pet.
+- [ ] Listen on a phone and check the balance of the synth, possession, purr and landing sounds.

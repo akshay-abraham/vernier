@@ -1,10 +1,14 @@
 import { expect, it } from 'vitest';
-import { responseFor } from '../src/lib/companion';
-it('plays the same melody with three different response rules', () => {
-  const melody = Object.freeze([0, 2, 1, 0, 2]);
-  expect(responseFor('Pip', melody)).toEqual([0, 2, 1, 0, 2]);
-  expect(responseFor('Wisp', melody)).toEqual([2, 0, 1, 2, 0]);
-  expect(responseFor('Fold', melody)).toEqual([2, 0, 1, 2, 0]);
-  expect(responseFor('Fold', [1, 2, 2])).toEqual([1, 0, 0]);
-  expect(responseFor('Wisp', [1, 2, 2])).toEqual([2, 2, 1]);
+import { drawPet, nextNote, pets } from '../src/lib/companion';
+it('draws either pet first, then guarantees the missing one', () => {
+  expect(drawPet([], 0)).toBe('Pip');
+  expect(drawPet([], 0.999)).toBe('Wisp');
+  for (const pet of pets) expect(drawPet([pet])).not.toBe(pet);
+  expect(pets).toContain(drawPet(pets));
+});
+it('uses all four keys and avoids ambiguous repeated cues', () => {
+  const rolls = [0, 0.25, 0.5, 0.75];
+  expect(rolls.map((r) => nextNote([], r))).toEqual([0, 1, 2, 3]);
+  for (let i = 0; i < 4; i++)
+    for (const r of rolls) expect(nextNote([i], r)).not.toBe(i);
 });

@@ -1,37 +1,80 @@
-import { writable } from 'svelte/store';
+import { get, writable } from 'svelte/store';
 
-export const pets = ['Pip', 'Wisp', 'Fold'] as const;
+export const pets = ['Pip', 'Wisp'] as const;
 export type Pet = (typeof pets)[number];
-export const companion = writable<Pet | null>(null);
-const key = 'vernier:pet';
+export interface Collection {
+  owned: Pet[];
+  active: Pet[];
+}
+export const collection = writable<Collection>({ owned: [], active: [] });
+const key = 'vernier:companions';
+let ready = false;
 
 export function restorePet() {
+  if (ready) return;
+  ready = true;
   try {
-    const saved = sessionStorage.getItem(key);
-    companion.set(pets.find((name) => name === saved) ?? null);
+    const saved = JSON.parse(sessionStorage.getItem(key) ?? 'null');
+    const owned = pets.filter(
+      (p) =>
+        saved?.owned?.includes(p) ||
+        (!saved && sessionStorage.getItem('vernier:pet') === p)
+    );
+    collection.set({
+      owned,
+      active: owned.filter((p) => !saved || saved.active?.includes(p)),
+    });
   } catch {
-    // The in-memory store still works with storage disabled.
+    /* Storage is optional. */
   }
 }
-
-export function adopt(name: Pet | null) {
-  companion.set(name);
+function save(value: Collection) {
+  collection.set(value);
   try {
-    if (name) sessionStorage.setItem(key, name);
-    else sessionStorage.removeItem(key);
+    sessionStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Private browsing can deny storage.
+    /* In-memory collection survives client navigation. */
   }
 }
-
-// Keep the demo melody unchanged when switching between response rules.
-export function responseFor(pet: Pet, melody: readonly number[]): number[] {
-  switch (pet) {
-    case 'Pip':
-      return [...melody];
-    case 'Wisp':
-      return [...melody].reverse();
-    case 'Fold':
-      return melody.map((note) => 2 - note);
+export function drawPet(owned: readonly Pet[], roll = Math.random()) {
+  const missing = pets.filter((p) => !owned.includes(p));
+  const pool = missing.length ? missing : pets;
+  return pool[Math.floor(roll * pool.length)];
+}
+export function setCompanion(mode: string) {
+  restorePet();
+  if (mode === 'off') {
+    save({ ...get(collection), active: [] });
+    return;
   }
+  if (mode === 'cat' || mode === 'wisp')
+    welcome(mode === 'cat' ? 'Pip' : 'Wisp');
+}
+export function reward() {
+  restorePet();
+  return welcome(drawPet(get(collection).owned));
+}
+function welcome(name: Pet) {
+  restorePet();
+  const { owned, active } = get(collection);
+
+  save({
+    owned: [...new Set([...owned, name])],
+    active: [...new Set([...active, name])],
+  });
+  return name;
+}
+export function togglePet(name: Pet) {
+  const { owned, active } = get(collection);
+  if (owned.includes(name))
+    save({
+      owned,
+      active: active.includes(name)
+        ? active.filter((p) => p !== name)
+        : [...active, name],
+    });
+}
+export function nextNote(pattern: readonly number[], roll = Math.random()) {
+  const choices = [0, 1, 2, 3].filter((i) => pattern.at(-1) !== i);
+  return choices[Math.floor(roll * choices.length)];
 }

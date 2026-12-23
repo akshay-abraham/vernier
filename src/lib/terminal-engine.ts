@@ -769,7 +769,7 @@ export function getTerminalCompletions(
   }
 
   if (head === 'companion') {
-    return ['cat', 'wisp', 'fold', 'off']
+    return ['cat', 'wisp', 'off']
       .filter((opt) => opt.startsWith(argPrefix))
       .map((opt) => `companion ${opt}`);
   }
@@ -848,7 +848,6 @@ export function getInlineGhostSuggestion(
     'whoami',
     'companion wisp',
     'companion cat',
-    'companion fold',
     'sfx toggle',
     'pulse',
     'help',
@@ -993,7 +992,7 @@ export function executeTerminalCommand(
         },
         {
           kind: 'text',
-          text: '  sfx [on|off] · pulse · companion [cat|wisp|fold|off] · clear · exit',
+          text: '  sfx [on|off] · pulse · companion [cat|wisp|off] · clear · exit',
         },
       ],
     };
@@ -1686,13 +1685,11 @@ export function executeTerminalCommand(
 
   if (cmd === 'companion' || cmd === 'pet') {
     const target = argLower || 'cat';
-    if (!['cat', 'wisp', 'fold', 'off'].includes(target)) {
+    if (!['cat', 'wisp', 'off'].includes(target)) {
       return {
         exitCode: 1,
         cwd: currentCwd,
-        lines: [
-          { kind: 'error', text: 'usage: companion <cat | wisp | fold | off>' },
-        ],
+        lines: [{ kind: 'error', text: 'usage: companion <cat | wisp | off>' }],
       };
     }
     return {
