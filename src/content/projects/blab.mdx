@@ -1,0 +1,36 @@
+---
+order: 3
+name: Blab
+tagline: Push-to-talk Linux dictation in 100% native Rust
+category: Native Rust · Linux Wayland
+discipline: rust
+featured: true
+status: shipped
+description: Hold Meta + Space, speak, and release to transcribe. Modular native Rust dictation for Linux Wayland using Groq Whisper, 25-second pause-aware chunks, and instant clipboard delivery.
+metrics:
+  - label: Idle Listener
+    value: 5.9 MiB
+  - label: Active Peak
+    value: 24.2 MiB
+  - label: Packages
+    value: Cargo · Fedora COPR
+tags:
+  - Rust
+  - Linux
+  - Wayland
+  - Ratatui
+  - Tokio
+  - Groq Whisper
+website: https://crates.io/crates/blab
+github: https://github.com/akshay-abraham/blab
+license: GPL v3
+icon: /projects/blab.svg
+---
+
+## Overview
+
+Built on a 13-year-old laptop with no RAM to waste, Blab treats voice dictation like another key on the keyboard instead of shipping an entire Electron browser for a microphone button.
+
+## Measured performance
+
+An event-driven Rust hotkey listener sits at **5.9 MiB** RSS while idle. Recording and Groq Whisper transcription spin up a worker peaking at **24.2 MiB** sampled RSS and exit immediately after delivery, with audio saved locally for 15 days for offline recovery via `blab retry`.

@@ -1,0 +1,626 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import lyraProductImg from '@/assets/plates/lyra-product.webp';
+
+const allProjects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const flagshipIds = ['lyra', 'mitra', 'blab', 'rustle'] as const;
+const flagshipProjects = flagshipIds
+  .map((id) => allProjects.find((p) => p.id === id))
+  .filter((p): p is (typeof allProjects)[number] => Boolean(p));
+
+const DOSSIER_META: Record<
+  string,
+  { theme: string; serial: string; freq: number }
+> = {
+  lyra: {
+    theme: 'theme-alabaster',
+    serial: 'PLATE-01 // LYRAEDU.APP · REAL PRODUCT CAPTURE',
+    freq: 528,
+  },
+  mitra: {
+    theme: 'theme-linen',
+    serial: 'SCHEMATIC-02 // ESP32-S3 CARE TELEMETRY',
+    freq: 594,
+  },
+  blab: {
+    theme: 'theme-carbon',
+    serial: 'CONSOLE-03 // RUST WAYLAND DICTATION ENGINE',
+    freq: 660,
+  },
+  rustle: {
+    theme: 'theme-pine',
+    serial: 'WINDOW-04 // GPUI + LIBMPV READING ROOM',
+    freq: 440,
+  },
+};
+
+const blabWaveformBars = [
+  14, 24, 18, 38, 52, 32, 64, 78, 46, 28, 16, 12, 14, 34, 62, 82, 70, 44, 58,
+  40, 22, 16, 12, 30, 56, 74, 48, 32, 20, 14,
+];
+---
+
+<section
+  id="work"
+  class="atelier-shell dossiers-section"
+  data-chapter="03 · DOSSIERS"
+  aria-labelledby="dossiers-heading"
+>
+  <div class="section-header-bar">
+    <div>
+      <p class="eyebrow">Selected Instruments // 01 to 04</p>
+      <h2 id="dossiers-heading" class="section-title">
+        Flagship <em>Dossiers.</em>
+      </h2>
+    </div>
+    <a href="/projects" class="btn-machined is-secondary" data-foley="detent">
+      <span>All {allProjects.length} Builds</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <div class="dossier-stack">
+    {flagshipProjects.map((project, index) => {
+      const meta = DOSSIER_META[project.id];
+      const num = String(index + 1).padStart(2, '0');
+      const primaryUrl = project.data.website ?? project.data.github;
+
+      return (
+        <article
+          class:list={['dossier-card', meta?.theme]}
+          style={`--stack-i: ${index};`}
+        >
+          <div class="dossier-top-strip">
+            <div class="dossier-index-badge">
+              <span class="dossier-dot-num">{num}</span>
+              <span>{project.data.category}</span>
+            </div>
+            <div class="dossier-status-pill">
+              <span
+                class:list={[
+                  'signal-led',
+                  project.data.status === 'shipped' ||
+                  project.data.status === 'active'
+                    ? 'is-jade'
+                    : 'is-brass',
+                ]}
+                aria-hidden="true"
+              />
+              <span>STATUS · {project.data.status}</span>
+              {project.data.license && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{project.data.license}</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div class="dossier-body">
+            <div>
+              <div class="dossier-title-row">
+                {project.data.icon && (
+                  <img
+                    src={project.data.icon}
+                    alt={`${project.data.name} emblem`}
+                    width="32"
+                    height="32"
+                    loading="lazy"
+                    class="dossier-mark"
+                  />
+                )}
+                <h3 class="dossier-name">{project.data.name}</h3>
+              </div>
+              <p class="dossier-tagline">{project.data.tagline}</p>
+              <p class="dossier-desc">{project.data.description}</p>
+
+              {project.data.metrics && project.data.metrics.length > 0 && (
+                <div class="dossier-metrics">
+                  {project.data.metrics.map((m) => (
+                    <div class="dossier-metric">
+                      <span class="dossier-metric-val">{m.value}</span>
+                      <span class="dossier-metric-lbl">{m.label}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Lyra: Full 4-Podium Recognition Ledger */}
+              {project.id === 'lyra' && (
+                <div class="wins-strip">
+                  <div class="wins-strip-head">
+                    <span>VERIFIED LYRA PODIUMS</span>
+                    <span style="color: var(--vermilion); font-weight: 700;">
+                      4 OF 4 AWARDS
+                    </span>
+                  </div>
+                  <div class="wins-pills">
+                    <span class="win-badge">
+                      <strong>1ST</strong> AIBoomi Kochi
+                    </span>
+                    <span class="win-badge">
+                      <strong>1ST</strong> SAMEEKSHA
+                    </span>
+                    <span class="win-badge">
+                      <strong>1ST</strong> Hackfinity
+                    </span>
+                    <span class="win-badge">
+                      <strong>2ND</strong> Hack4Future
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Blab: Exact Measured RSS Gauge from blab/README.md */}
+              {project.id === 'blab' && (
+                <div class="dossier-instrument">
+                  <div class="inst-label">
+                    <span>MEASURED RSS (0.3.0 · GROQ · WAYLAND)</span>
+                    <span style="color: var(--jade);">100% RUST</span>
+                  </div>
+                  <div class="ram-gauge">
+                    <div class="ram-row">
+                      <span>BLAB IDLE</span>
+                      <div class="ram-track">
+                        <div class="ram-fill is-idle" />
+                      </div>
+                      <span style="color: var(--jade); text-align: right;">
+                        5.9 MiB
+                      </span>
+                    </div>
+                    <div class="ram-row">
+                      <span>BLAB PEAK</span>
+                      <div class="ram-track">
+                        <div class="ram-fill is-peak" />
+                      </div>
+                      <span style="color: var(--brass); text-align: right;">
+                        24.2 MiB
+                      </span>
+                    </div>
+                    <div class="ram-row">
+                      <span>ELECTRON APP</span>
+                      <div class="ram-track">
+                        <div class="ram-fill is-electron" />
+                      </div>
+                      <span style="opacity: 0.72; text-align: right;">
+                        ~320 MiB
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div class="dossier-tags">
+                {project.data.tags.map((tag) => (
+                  <span class="dossier-tag">{tag}</span>
+                ))}
+              </div>
+
+              <div class="dossier-links">
+                <a
+                  href={`/projects#${project.id}`}
+                  class="dossier-link is-solid"
+                  data-foley="detent"
+                >
+                  <span>Open Dossier</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+                {primaryUrl && (
+                  <a
+                    href={primaryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="dossier-link"
+                    data-foley="tick"
+                  >
+                    <span>
+                      {project.data.website ? 'Visit Project' : 'Source Code'}
+                    </span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {project.data.website && project.data.github && (
+                  <a
+                    href={project.data.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="dossier-link"
+                    data-foley="tick"
+                  >
+                    <span>GitHub</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {/* AUTHENTIC PER-PROJECT VISUAL SPECIMEN */}
+            <figure class="plate-bezel m-0">
+              {project.id === 'lyra' && (
+                <div class="plate-aperture">
+                  <Image
+                    src={lyraProductImg}
+                    alt="Lyra landing experience: A safer way to grow up with AI, with guided reasoning preview"
+                    widths={[520, 860, 1280]}
+                    sizes="(max-width: 980px) 100vw, 48vw"
+                    loading="lazy"
+                    class="plate-img"
+                  />
+                  <div class="plate-fiducials" aria-hidden="true" />
+                </div>
+              )}
+
+              {project.id === 'mitra' && (
+                <div
+                  class="specimen-panel is-mitra"
+                  role="img"
+                  aria-label="Mitra ESP32 wearable to local home base to care application telemetry architecture"
+                >
+                  <div class="panel-chrome">
+                    <span class="panel-chrome-left">
+                      <span class="signal-led is-jade" aria-hidden="true" />
+                      <span>MITRA // CARE TELEMETRY</span>
+                    </span>
+                    <span style="color: var(--brass);">HACKTVM · 1ST PTS</span>
+                  </div>
+
+                  <svg
+                    viewBox="0 0 460 190"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="my-auto w-full"
+                    aria-hidden="true"
+                  >
+                    {/* Signal links */}
+                    <line
+                      x1="126"
+                      y1="78"
+                      x2="178"
+                      y2="78"
+                      stroke="#2EE59D"
+                      stroke-width="1.6"
+                      stroke-dasharray="4 3"
+                    />
+                    <line
+                      x1="282"
+                      y1="78"
+                      x2="334"
+                      y2="78"
+                      stroke="#E63B1E"
+                      stroke-width="1.6"
+                      stroke-dasharray="4 3"
+                    />
+
+                    {/* Node 1: ESP32 Wearable */}
+                    <rect
+                      x="14"
+                      y="32"
+                      width="112"
+                      height="92"
+                      rx="10"
+                      fill="#1D3A34"
+                      stroke="#2EE59D"
+                      stroke-opacity="0.55"
+                    />
+                    <text
+                      x="26"
+                      y="52"
+                      fill="#2EE59D"
+                      font-family="monospace"
+                      font-size="8.5"
+                      font-weight="700"
+                    >
+                      NODE 01
+                    </text>
+                    <text
+                      x="26"
+                      y="74"
+                      fill="#FDFBF6"
+                      font-family="monospace"
+                      font-size="11"
+                      font-weight="700"
+                    >
+                      ESP32
+                    </text>
+                    <text
+                      x="26"
+                      y="92"
+                      fill="#F6F2E9"
+                      fill-opacity="0.68"
+                      font-family="monospace"
+                      font-size="8.5"
+                    >
+                      IMU · PANIC
+                    </text>
+                    <text
+                      x="26"
+                      y="108"
+                      fill="#F6F2E9"
+                      fill-opacity="0.55"
+                      font-family="monospace"
+                      font-size="8"
+                    >
+                      BLE / WI-FI
+                    </text>
+
+                    {/* Node 2: Home Base */}
+                    <rect
+                      x="178"
+                      y="32"
+                      width="104"
+                      height="92"
+                      rx="10"
+                      fill="#102420"
+                      stroke="#E6B143"
+                      stroke-opacity="0.6"
+                    />
+                    <text
+                      x="190"
+                      y="52"
+                      fill="#E6B143"
+                      font-family="monospace"
+                      font-size="8.5"
+                      font-weight="700"
+                    >
+                      NODE 02
+                    </text>
+                    <text
+                      x="190"
+                      y="74"
+                      fill="#FDFBF6"
+                      font-family="monospace"
+                      font-size="11"
+                      font-weight="700"
+                    >
+                      HOME BASE
+                    </text>
+                    <text
+                      x="190"
+                      y="92"
+                      fill="#F6F2E9"
+                      fill-opacity="0.68"
+                      font-family="monospace"
+                      font-size="8.5"
+                    >
+                      LOCAL SQLITE
+                    </text>
+                    <text
+                      x="190"
+                      y="108"
+                      fill="#F6F2E9"
+                      fill-opacity="0.55"
+                      font-family="monospace"
+                      font-size="8"
+                    >
+                      EVENT ROUTER
+                    </text>
+
+                    {/* Node 3: Care App */}
+                    <rect
+                      x="334"
+                      y="32"
+                      width="112"
+                      height="92"
+                      rx="10"
+                      fill="#2A1713"
+                      stroke="#E63B1E"
+                      stroke-opacity="0.85"
+                    />
+                    <text
+                      x="346"
+                      y="52"
+                      fill="#E63B1E"
+                      font-family="monospace"
+                      font-size="8.5"
+                      font-weight="700"
+                    >
+                      NODE 03
+                    </text>
+                    <text
+                      x="346"
+                      y="74"
+                      fill="#FDFBF6"
+                      font-family="monospace"
+                      font-size="11"
+                      font-weight="700"
+                    >
+                      CARE APP
+                    </text>
+                    <text
+                      x="346"
+                      y="92"
+                      fill="#F6F2E9"
+                      fill-opacity="0.72"
+                      font-family="monospace"
+                      font-size="8.5"
+                    >
+                      KOTLIN · REACT
+                    </text>
+                    <text
+                      x="346"
+                      y="108"
+                      fill="#E63B1E"
+                      font-family="monospace"
+                      font-size="8"
+                      font-weight="700"
+                    >
+                      LIVE ALERTS
+                    </text>
+
+                    {/* Motion / Heartbeat Oscillograph Strip */}
+                    <path
+                      d="M14 162 L92 162 L106 144 L118 176 L132 152 L144 162 L248 162 L262 140 L274 178 L286 156 L298 162 L446 162"
+                      stroke="#2EE59D"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+
+                  <div
+                    class="panel-chrome"
+                    style="border-bottom: 0; border-top: 1px solid rgba(246, 242, 233, 0.14); padding-top: 8px; padding-bottom: 0;"
+                  >
+                    <span>WITH CHRIS V JACOB</span>
+                    <span>7H PROTOTYPE SPRINT</span>
+                  </div>
+                </div>
+              )}
+
+              {project.id === 'blab' && (
+                <div
+                  class="specimen-panel is-blab"
+                  role="img"
+                  aria-label="Blab native Rust Linux Wayland push-to-talk dictation interface and acoustic waveform"
+                >
+                  <div class="panel-chrome">
+                    <span class="panel-chrome-left">
+                      <span class="signal-led" aria-hidden="true" />
+                      <span>BLAB · WAYLAND DAEMON</span>
+                    </span>
+                    <span style="color: var(--jade);">IDLE 5.9 MiB</span>
+                  </div>
+
+                  <div class="blab-keys">
+                    <span class="keycap">META</span>
+                    <span style="opacity: 0.5;">+</span>
+                    <span class="keycap is-vermilion">SPACE</span>
+                    <span style="font-size: 9.5px; opacity: 0.72;">
+                      HOLD · SPEAK · RELEASE
+                    </span>
+                  </div>
+
+                  <svg
+                    viewBox="0 0 420 74"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-full"
+                    aria-hidden="true"
+                  >
+                    <line
+                      x1="0"
+                      y1="37"
+                      x2="420"
+                      y2="37"
+                      stroke="#F6F2E9"
+                      stroke-opacity="0.14"
+                      stroke-dasharray="3 3"
+                    />
+                    {blabWaveformBars.map((h, i) => (
+                      <rect
+                        x={8 + i * 13.6}
+                        y={37 - h * 0.42}
+                        width="7"
+                        height={h * 0.84}
+                        rx="3.5"
+                        fill={
+                          i >= 13 && i <= 19
+                            ? '#E63B1E'
+                            : i >= 4 && i <= 8
+                              ? '#E6B143'
+                              : '#2EE59D'
+                        }
+                        fill-opacity={h > 30 ? '0.92' : '0.45'}
+                      />
+                    ))}
+                  </svg>
+
+                  <div class="blab-cmd">
+                    <span>$ cargo install blab --locked</span>
+                    <span style="color: rgba(246,242,233,0.58);">
+                      GROQ WHISPER · 25S CHUNKS
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {project.id === 'rustle' && (
+                <div
+                  class="specimen-panel is-rustle"
+                  role="img"
+                  aria-label="Rustle native GPUI desktop reader showing synchronized EPUB article and libmpv audio playback"
+                >
+                  <div class="panel-chrome">
+                    <span class="panel-chrome-left">
+                      <span class="signal-led" aria-hidden="true" />
+                      <span>RUSTLE · GPUI NATIVE</span>
+                    </span>
+                    <span style="color: var(--pine); font-weight: 700;">
+                      OFFLINE SQLITE
+                    </span>
+                  </div>
+
+                  <div class="rustle-split">
+                    <div class="rustle-article">
+                      <div>
+                        <span class="rustle-article-tag">
+                          LINKED EDITION · EPUB
+                        </span>
+                        <h4 class="rustle-article-title">
+                          Weekly reading &amp; listening, kept locally.
+                        </h4>
+                      </div>
+                      <div class="rustle-lines" aria-hidden="true">
+                        <span style="width: 96%;" />
+                        <span class="is-active" style="width: 88%;" />
+                        <span class="is-active" style="width: 72%;" />
+                        <span style="width: 91%;" />
+                      </div>
+                    </div>
+
+                    <div class="rustle-audio">
+                      <div style="display: flex; justify-content: space-between; opacity: 0.78;">
+                        <span>LIBMPV AUDIO</span>
+                        <span style="color: var(--brass);">1.25X</span>
+                      </div>
+                      <div>
+                        <div style="font-weight: 700; font-size: 10.5px;">
+                          Track 04 · Synced
+                        </div>
+                        <div class="rustle-scrub">
+                          <i />
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 8.5px; opacity: 0.72;">
+                          <span>14:22</span>
+                          <span>26:40</span>
+                        </div>
+                      </div>
+                      <div style="display: flex; gap: 6px; font-size: 8.5px; color: var(--jade);">
+                        <span>● QUEUE</span>
+                        <span>● BOOKMARKS</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    class="panel-chrome"
+                    style="border-bottom: 0; border-top: 1px solid rgba(22, 20, 18, 0.14); padding-top: 7px; padding-bottom: 0;"
+                  >
+                    <span>ZERO CLOUD · ZERO ACCOUNT</span>
+                    <span>GPL-3.0</span>
+                  </div>
+                </div>
+              )}
+
+              <figcaption class="plate-caption">
+                <span>{meta?.serial}</span>
+                <button
+                  type="button"
+                  class="plate-pulse-btn"
+                  data-plate-pulse
+                  data-plate-freq={meta?.freq}
+                >
+                  Ping Field
+                </button>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>

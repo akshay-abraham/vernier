@@ -1,0 +1,682 @@
+/* ============================================================================
+   VERNIER SHELL CHROME: Header, Magnetic Pill, Mobile Fan-Out, Vernier Ruler
+   Material Law: Solid Matte Archival Stock & Anodized Carbon (ZERO glass blur).
+   Strict @media (any-hover: hover) gating & zero mobile collision guarantees.
+   ============================================================================ */
+
+#atelier-field-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   VERNIER MACHINED SHUTTER / FIRST-LOAD & ROUTE TRANSITION CURTAIN
+   ============================================================================ */
+.vernier-shutter {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* Zero-flash pre-paint armed state for first visit in session */
+html[data-vernier-boot='armed'] .vernier-shutter,
+.vernier-shutter[data-state='closing'],
+.vernier-shutter[data-state='opening'] {
+  visibility: visible;
+}
+
+.shutter-blade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background-color: var(--ink);
+  background-image: radial-gradient(
+    rgba(246, 242, 233, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+  transition: transform 320ms var(--ease-flourish);
+  will-change: transform;
+}
+.shutter-blade.top {
+  top: 0;
+  transform: translateY(-102%);
+  border-bottom: 2px solid var(--vermilion);
+}
+.shutter-blade.bottom {
+  bottom: 0;
+  transform: translateY(102%);
+  border-top: 1px solid rgba(246, 242, 233, 0.14);
+}
+
+html[data-vernier-boot='armed'] .shutter-blade.top,
+html[data-vernier-boot='armed'] .shutter-blade.bottom {
+  transition: none;
+  transform: translateY(0%);
+}
+
+.vernier-shutter[data-state='closing'] .shutter-blade.top,
+.vernier-shutter[data-state='closing'] .shutter-blade.bottom {
+  transform: translateY(0%);
+}
+.vernier-shutter[data-state='opening'] .shutter-blade.top {
+  transform: translateY(-102%);
+}
+.vernier-shutter[data-state='opening'] .shutter-blade.bottom {
+  transform: translateY(102%);
+}
+
+.shutter-reticle {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  border: 1.5px solid var(--vermilion);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 180ms ease,
+    transform 240ms var(--ease-mechanical);
+}
+
+html[data-vernier-boot='armed'] .shutter-reticle,
+.vernier-shutter[data-state='closing'] .shutter-reticle {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Crisp page arrival lift choreography */
+@keyframes vernierPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+main#main-content.is-entering {
+  animation: vernierPageEnter 420ms var(--ease-mechanical) both;
+}
+
+/* ============================================================================
+   FLOATING PRECISION HEADER (SOLID MATTE ARCHIVAL STOCK)
+   ============================================================================ */
+.vernier-header {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 120;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 2.5vw, 24px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.vernier-header > * {
+  pointer-events: auto;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  transition:
+    opacity 260ms ease,
+    transform 300ms var(--ease-mechanical);
+}
+.header-center {
+  justify-self: center;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-self: end;
+}
+
+/* Monogram Brand Pill (Calibrated Optical Baseline Alignment) */
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  height: 44px;
+  padding: 0 18px 0 15px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-elevated);
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow:
+    0 8px 20px rgba(22, 20, 18, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  transition:
+    transform 200ms var(--ease-mechanical),
+    border-color 180ms ease;
+}
+.brand-glyph-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+  transform: translateY(-2px);
+}
+.brand-divider {
+  width: 1px;
+  height: 15px;
+  background: var(--hairline-strong);
+  flex-shrink: 0;
+}
+.brand-word {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  transform: translateY(0px);
+}
+@media (any-hover: hover) {
+  .brand-pill:hover {
+    transform: translateY(-1px);
+    border-color: var(--vermilion);
+  }
+}
+
+/* Live Kottayam Telemetry Pill */
+.telemetry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(22, 20, 18, 0.05);
+}
+.clock-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pine-light);
+  box-shadow: 0 0 0 3px rgba(36, 113, 99, 0.2);
+  animation: ledPulse 2.4s ease-in-out infinite;
+}
+@keyframes ledPulse {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+@media (max-width: 1180px) {
+  .telemetry-pill {
+    display: none;
+  }
+}
+
+/* Desktop Magnetic Carbon Vernier Pill Nav (Solid Matte Stock) */
+.desk-nav {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-elevated);
+  border: 1px solid var(--hairline-strong);
+  box-shadow:
+    0 10px 26px rgba(22, 20, 18, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+.desk-indicator {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  height: calc(100% - 8px);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  z-index: 0;
+  opacity: 0;
+  transition:
+    transform 360ms var(--ease-mechanical),
+    width 360ms var(--ease-mechanical),
+    opacity 180ms ease;
+}
+.desk-indicator.is-ready {
+  opacity: 1;
+}
+.desk-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+.desk-link[aria-current='page'] {
+  color: var(--surface-elevated);
+}
+.desk-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--vermilion);
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    transform 240ms var(--ease-mechanical),
+    opacity 180ms ease;
+}
+.desk-link[aria-current='page'] .desk-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (any-hover: hover) {
+  .desk-link:not([aria-current='page']):hover {
+    color: var(--ink);
+  }
+}
+
+/* Machined Instrument Controls (SFX, Terminal, Cmd+K) */
+.instrument-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(22, 20, 18, 0.07);
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms var(--ease-mechanical);
+}
+.instrument-btn[aria-pressed='true'] {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: var(--bg);
+}
+@media (any-hover: hover) {
+  .instrument-btn:hover {
+    border-color: var(--vermilion);
+    color: var(--vermilion);
+    transform: translateY(-1px);
+  }
+  .instrument-btn[aria-pressed='true']:hover {
+    color: var(--bg);
+    border-color: var(--pine-light);
+  }
+}
+
+.sfx-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+.sfx-eq i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.instrument-btn[aria-pressed='true'] .sfx-eq i {
+  animation: eqBounce 720ms ease-in-out infinite alternate;
+}
+.instrument-btn[aria-pressed='true'] .sfx-eq i:nth-child(2) {
+  animation-delay: 160ms;
+}
+.instrument-btn[aria-pressed='true'] .sfx-eq i:nth-child(3) {
+  animation-delay: 320ms;
+}
+@keyframes eqBounce {
+  from {
+    height: 3px;
+  }
+  to {
+    height: 11px;
+  }
+}
+
+/* ============================================================================
+   MOBILE EXPANDING HORIZONTAL FAN-OUT PILL NAV (ZERO COLLISION)
+   ============================================================================ */
+.mob-nav-anchor {
+  display: none;
+  position: relative;
+  height: 46px;
+  width: 46px;
+}
+
+.mob-pill {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 46px;
+  width: 46px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-elevated);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 10px 24px rgba(22, 20, 18, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  will-change: width;
+  transition:
+    width 680ms var(--ease-flourish),
+    border-color 240ms ease;
+}
+.mob-pill[data-expanded='true'] {
+  width: min(calc(100vw - 28px), 322px);
+  border-color: rgba(230, 59, 30, 0.52);
+}
+
+.mob-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  margin-right: 46px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+.mob-pill[data-expanded='true'] .mob-links {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mob-link {
+  width: 52px;
+  height: 40px;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-decoration: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateX(14px) scale(0.76);
+  transition:
+    transform 440ms var(--ease-mechanical) var(--delay, 0ms),
+    opacity 320ms ease var(--delay, 0ms),
+    color 180ms ease;
+}
+.mob-pill[data-expanded='true'] .mob-link {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+.mob-link[aria-current='page'] {
+  color: var(--vermilion);
+}
+.mob-link svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.mob-toggle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ink);
+  color: var(--surface-elevated);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  transition: background 220ms ease;
+}
+.mob-pill[data-expanded='true'] .mob-toggle {
+  background: var(--vermilion);
+}
+.mob-toggle svg {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  transition:
+    transform 300ms var(--ease-mechanical),
+    opacity 200ms ease;
+}
+.mob-toggle .ic-x {
+  opacity: 0;
+  transform: scale(0.5) rotate(-90deg);
+}
+.mob-pill[data-expanded='true'] .mob-toggle .ic-menu {
+  opacity: 0;
+  transform: scale(0.5) rotate(90deg);
+}
+.mob-pill[data-expanded='true'] .mob-toggle .ic-x {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* Strictly hide keyboard shortcuts on touch-first & narrow mobile devices */
+@media (pointer: coarse) {
+  .desk-only-btn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .vernier-header {
+    grid-template-columns: auto 1fr auto;
+  }
+  .header-center {
+    display: none;
+  }
+  .brand-word,
+  .brand-divider {
+    display: none;
+  }
+  .brand-pill {
+    height: 46px;
+    padding: 0 13px;
+    gap: 0;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+  }
+  .brand-glyph-wrap {
+    transform: translateY(-0.5px) scale(1.14);
+  }
+  .desk-only-btn {
+    display: none !important;
+  }
+  .sfx-label-text {
+    display: none;
+  }
+  .instrument-btn {
+    height: 46px;
+    width: 46px;
+    padding: 0;
+  }
+  .mob-nav-anchor {
+    display: block;
+  }
+  /* Yield left header smoothly when mobile pill fans out so narrow screens never collide */
+  .vernier-header[data-mobile-nav-open='true'] .header-left,
+  .vernier-header[data-mobile-nav-open='true'] .instrument-btn {
+    opacity: 0;
+    transform: translateX(-8px);
+    pointer-events: none;
+  }
+}
+
+/* ============================================================================
+   RIGHT-EDGE MECHANICAL VERNIER SCROLL RULER
+   ============================================================================ */
+.vernier-ruler {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+@media (max-width: 1220px) {
+  .vernier-ruler {
+    display: none;
+  }
+}
+.vernier-track {
+  position: relative;
+  width: 24px;
+  height: 210px;
+  border-right: 1px solid var(--hairline-strong);
+}
+.vernier-ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 100%;
+}
+.vernier-ticks i {
+  display: block;
+  height: 1px;
+  width: 7px;
+  background: var(--hairline-strong);
+}
+.vernier-ticks i:nth-child(5n + 1) {
+  width: 14px;
+  background: var(--ink);
+}
+.vernier-needle {
+  position: absolute;
+  right: -1px;
+  top: 0%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: top 90ms linear;
+}
+.vernier-needle::after {
+  content: '';
+  width: 15px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: var(--vermilion);
+}
+.vernier-needle span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--vermilion);
+  background: var(--surface-elevated);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--hairline-strong);
+}
+.vernier-chapter {
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* Global Toast */
+.vernier-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 450;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  box-shadow: 0 14px 36px rgba(22, 20, 18, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    transform 220ms var(--ease-mechanical);
+}
+.vernier-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media print {
+  .vernier-header,
+  .vernier-ruler,
+  .vernier-shutter,
+  .vernier-toast,
+  #atelier-field-canvas {
+    display: none !important;
+  }
+}

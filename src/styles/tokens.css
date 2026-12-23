@@ -1,0 +1,62 @@
+/*
+ * Master Design Token Layer: Signal Vermilion x Nothing x Teenage Engineering
+ * Single source of truth for CSS, Canvas field, GitHub heatmap, and companion rendering.
+ * Zero purple hues anywhere in this token set.
+ */
+:root {
+  /* Core surfaces */
+  --bg: #f6f2e9;
+  --bg-deep: #ece5d6;
+  --surface: #fdfbf6;
+  --surface-elevated: #fffdf9;
+
+  /* Ink & typography colors */
+  --ink: #161412;
+  --ink-soft: #2a2622;
+  --muted: #5f584f;
+  --muted-soft: #857d72;
+
+  /* Structural hairlines */
+  --hairline: rgba(22, 20, 18, 0.12);
+  --hairline-strong: rgba(22, 20, 18, 0.24);
+  --hairline-light: rgba(246, 242, 233, 0.14);
+
+  /* Brand accents (zero purple) */
+  --vermilion: #e63b1e;
+  --vermilion-deep: #b82910;
+  --vermilion-soft: rgba(230, 59, 30, 0.26);
+  --vermilion-tint: rgba(230, 59, 30, 0.09);
+  --pine: #164a41;
+  --pine-light: #247163;
+  --pine-tint: rgba(22, 74, 65, 0.1);
+  --jade: #2ee59d;
+  --brass: #e6b143;
+
+  /* Signal Vermilion GitHub activity ramp */
+  --gh-0: #eae2d3;
+  --gh-1: #f7c1b2;
+  --gh-2: #f0866c;
+  --gh-3: #e63b1e;
+  --gh-4: #961d08;
+
+  /* Typography */
+  --font-display:
+    'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-body:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Precision motion curves */
+  --ease-mechanical: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-flourish: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout geometry */
+  --shell-max: 1260px;
+  --header-height: 76px;
+  --radius-card: 24px;
+  --radius-panel: 18px;
+  --radius-pill: 999px;
+}

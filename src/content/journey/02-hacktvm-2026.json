@@ -1,0 +1,15 @@
+{
+  "order": 2,
+  "title": "HackTVM Access Point",
+  "dateLabel": "October 2026",
+  "isoDate": "2026-10-12",
+  "tag": "October 2026 · 1st by points (Phase 2)",
+  "detail": "At my first live hackathon, Chris V Jacob and I spent seven hours shaping the first versions of Mitra and MNEMO. Hosted by Good Shepherd School in Thiruvananthapuram, we finished first by points among the five teams advancing to Phase 2.",
+  "highlight": "Chris V Jacob",
+  "photo": {
+    "src": "/events/akshay-abraham-hacktvm-access-point-2026.webp",
+    "alt": "Akshay Abraham (Akshay K Rooben Abraham) and Chris V Jacob at HackTVM Access Point 2026",
+    "width": 1440,
+    "height": 1080
+  }
+}

@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+/**
+ * Fetch real @akshay-abraham GitHub contribution calendar at build time
+ * and cache into src/data/github-cache.json (zero browser latency).
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = process.cwd();
+const OUT_FILE = join(ROOT, 'src/data/github-cache.json');
+const USERNAME = 'akshay-abraham';
+
+function loadEnv(filePath) {
+  if (!existsSync(filePath)) return;
+  for (const raw of readFileSync(filePath, 'utf8').split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq === -1) continue;
+    const k = line.slice(0, eq).trim();
+    const v = line
+      .slice(eq + 1)
+      .trim()
+      .replace(/^["']|["']$/g, '');
+    if (k && !(k in process.env)) process.env[k] = v;
+  }
+}
+
+loadEnv(join(ROOT, '.env.local'));
+
+async function fetchViaGraphQL(token) {
+  const query = `
+    query($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+                contributionLevel
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      'User-Agent': 'akshay-abraham-atelier',
+    },
+    body: JSON.stringify({ query, variables: { login: USERNAME } }),
+  });
+  if (!res.ok) throw new Error(`GitHub GraphQL returned ${res.status}`);
+  const json = await res.json();
+  const cal = json?.data?.user?.contributionsCollection?.contributionCalendar;
+  if (!cal) throw new Error('Missing contributionCalendar in GraphQL response');
+
+  const levelMap = {
+    NONE: 0,
+    FIRST_QUARTILE: 1,
+    SECOND_QUARTILE: 2,
+    THIRD_QUARTILE: 3,
+    FOURTH_QUARTILE: 4,
+  };
+  const days = cal.weeks.flatMap((w) =>
+    w.contributionDays.map((d) => ({
+      date: d.date,
+      count: d.contributionCount,
+      level: levelMap[d.contributionLevel] ?? 0,
+    }))
+  );
+  return {
+    username: USERNAME,
+    total: cal.totalContributions,
+    fetchedAt: new Date().toISOString().slice(0, 10),
+    source: 'github-graphql',
+    days,
+  };
+}
+
+async function fetchViaPublicHtml() {
+  const res = await fetch(
+    `https://github.com/users/${USERNAME}/contributions`,
+    {
+      headers: { 'User-Agent': 'akshay-abraham-atelier' },
+    }
+  );
+  if (!res.ok) throw new Error(`GitHub HTML returned ${res.status}`);
+  const html = await res.text();
+  const days = [];
+  const cellRe = /data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"/g;
+  let match;
+  while ((match = cellRe.exec(html)) !== null) {
+    const level = Number(match[2]);
+    days.push({
+      date: match[1],
+      count: level === 0 ? 0 : level * 2,
+      level,
+    });
+  }
+  days.sort((a, b) => a.date.localeCompare(b.date));
+  const totalMatch = html.match(/([\d,]+)\s+contributions\s+in\s+the\s+last/i);
+  const total = totalMatch
+    ? Number(totalMatch[1].replace(/,/g, ''))
+    : days.reduce((sum, d) => sum + d.count, 0);
+
+  return {
+    username: USERNAME,
+    total,
+    fetchedAt: new Date().toISOString().slice(0, 10),
+    source: 'github-public',
+    days,
+  };
+}
+
+async function main() {
+  const token = process.env.GITHUB_TOKEN?.trim();
+  const data = token
+    ? await fetchViaGraphQL(token)
+    : await fetchViaPublicHtml();
+
+  if (!data.days.length) {
+    throw new Error('No contribution days parsed from GitHub.');
+  }
+  writeFileSync(OUT_FILE, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  console.log(
+    `Cached ${data.days.length} days (${data.total} contributions) via ${data.source}.`
+  );
+}
+
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});

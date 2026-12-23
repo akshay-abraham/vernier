@@ -1,0 +1,27 @@
+---
+import AtelierLayout from '@/layouts/AtelierLayout.astro';
+import { FILMS } from '@/lib/films';
+---
+
+<AtelierLayout
+  title="Watch | Akshay Abraham"
+  description="A running cinema and web series log of 215+ watched titles maintained by Akshay Abraham."
+  canonicalPath="/watch"
+>
+  <section
+    class="atelier-shell flex min-h-svh flex-col justify-center pt-28 pb-20"
+    data-chapter="01 · SCREENING"
+  >
+    <p class="eyebrow">Slice 07 Target · {FILMS.length} Synced Titles Ready</p>
+    <h1
+      class="m-0 text-5xl font-extrabold tracking-tight sm:text-7xl"
+      style="font-family: var(--font-display); line-height: 0.94;"
+    >
+      Watch<span style="color: var(--vermilion);">.</span>
+    </h1>
+    <p class="mt-5 max-w-lg text-base" style="color: var(--muted);">
+      All {FILMS.length} local WebP covers and TMDB metadata are ready. The
+      advanced filter-and-sort Screening Room arrives in Slice 7.
+    </p>
+  </section>
+</AtelierLayout>

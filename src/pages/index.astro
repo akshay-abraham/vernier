@@ -1,0 +1,43 @@
+---
+import '@/styles/home.css';
+import AtelierLayout from '@/layouts/AtelierLayout.astro';
+import HeroCover from '@/components/home/HeroCover.astro';
+import ManifestoBand from '@/components/home/ManifestoBand.astro';
+import FlagshipDossiers from '@/components/home/FlagshipDossiers.astro';
+---
+
+<AtelierLayout
+  title="Akshay Abraham | Product Builder & Founder of Lyra"
+  description="Akshay Abraham (Akshay K Rooben Abraham), product builder from Kottayam leading Lyra and building Mitra, Blab, Rustle, and MNEMO."
+  canonicalPath="/"
+>
+  <HeroCover />
+  <ManifestoBand />
+  <FlagshipDossiers />
+
+  <section
+    class="atelier-shell py-20"
+    data-chapter="04 · TELEMETRY"
+    aria-label="Upcoming Slice 4B preview"
+  >
+    <div
+      class="rounded-2xl border p-8"
+      style="border-color: var(--hairline); background: rgba(253, 251, 246, 0.78);"
+    >
+      <p class="eyebrow">Slice 4B · Next Up</p>
+      <h2
+        class="m-0 text-2xl font-bold tracking-tight sm:text-3xl"
+        style="font-family: var(--font-display);"
+      >
+        GitHub Oscillograph, Quiet Cinema &amp; Economist Ribbon, Journey Prints
+        &amp; Custom-Icon Contact Portal.
+      </h2>
+    </div>
+  </section>
+
+  <script>
+    import { bootHomeCover } from '@/lib/home-interactions';
+    document.addEventListener('astro:page-load', bootHomeCover);
+    bootHomeCover();
+  </script>
+</AtelierLayout>

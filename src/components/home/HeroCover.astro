@@ -1,0 +1,407 @@
+---
+import { Image } from 'astro:assets';
+import portraitImg from '@/assets/photos/akshay-abraham-aiboomi-portrait.webp';
+import { IDENTITY } from '@/data/identity';
+
+const outerTicks = Array.from({ length: 72 }, (_, i) => {
+  const deg = i * 5;
+  const rad = (deg * Math.PI) / 180;
+  const major = i % 6 === 0;
+  const mid = i % 3 === 0 && !major;
+  const rOuter = 224;
+  const rInner = major ? 206 : mid ? 212 : 217;
+  return {
+    x1: (240 + Math.cos(rad) * rInner).toFixed(2),
+    y1: (240 + Math.sin(rad) * rInner).toFixed(2),
+    x2: (240 + Math.cos(rad) * rOuter).toFixed(2),
+    y2: (240 + Math.sin(rad) * rOuter).toFixed(2),
+    major,
+  };
+});
+
+const innerTicks = Array.from({ length: 24 }, (_, i) => {
+  const rad = (i * 15 * Math.PI) / 180;
+  return {
+    x1: (240 + Math.cos(rad) * 170).toFixed(2),
+    y1: (240 + Math.sin(rad) * 170).toFixed(2),
+    x2: (240 + Math.cos(rad) * 180).toFixed(2),
+    y2: (240 + Math.sin(rad) * 180).toFixed(2),
+  };
+});
+---
+
+<section
+  class="atelier-shell cover-section"
+  data-chapter="01 · COVER"
+  aria-labelledby="cover-heading"
+>
+  <div class="cover-telemetry-bar">
+    <div class="cover-telemetry-group">
+      <span class="signal-led" aria-hidden="true"></span>
+      <span>PRIMARY FOCUS · LYRA</span>
+      <span class="telemetry-sep" aria-hidden="true">
+        /
+      </span>
+      <span>
+        {IDENTITY.location.city}, {IDENTITY.location.country}
+      </span>
+      <span class="cover-telemetry-extra telemetry-sep" aria-hidden="true">
+        /
+      </span>
+      <span class="cover-telemetry-extra">{IDENTITY.location.coordinates}</span>
+    </div>
+    <div class="cover-telemetry-group cover-telemetry-extra">
+      <span>VERNIER // EDITION 04</span>
+      <span class="telemetry-sep" aria-hidden="true">
+        /
+      </span>
+      <span style="color: var(--ink); font-weight: 700;">5X PODIUMS</span>
+    </div>
+  </div>
+
+  <div class="cover-grid">
+    <div>
+      <!-- Mobile Split Lockup: Monumental Name + Chamfered Portrait ABOVE THE FOLD -->
+      <div class="cover-headline-row">
+        <div>
+          <!-- Role Dial (desktop above title, kept compact on mobile right below split row) -->
+          <div
+            class="role-dial role-dial-desktop"
+            role="group"
+            aria-label="Focus area selector"
+          >
+            <button
+              type="button"
+              class="role-dial-btn"
+              data-role-dial-btn
+              data-role-key="product"
+              aria-pressed="true"
+            >
+              <span class="dial-idx">01</span>
+              <span>Product Builder</span>
+            </button>
+            <button
+              type="button"
+              class="role-dial-btn"
+              data-role-dial-btn
+              data-role-key="lyra"
+              aria-pressed="false"
+            >
+              <span class="dial-idx">02</span>
+              <span>Lyra</span>
+            </button>
+            <button
+              type="button"
+              class="role-dial-btn"
+              data-role-dial-btn
+              data-role-key="systems"
+              aria-pressed="false"
+            >
+              <span class="dial-idx">03</span>
+              <span>Rust &amp; Linux</span>
+            </button>
+            <button
+              type="button"
+              class="role-dial-btn"
+              data-role-dial-btn
+              data-role-key="cinema"
+              aria-pressed="false"
+            >
+              <span class="dial-idx">04</span>
+              <span>Cinema &amp; Print</span>
+            </button>
+          </div>
+
+          <h1 id="cover-heading" class="cover-title">
+            <span class="cover-title-line">Akshay</span>
+            <span class="cover-title-line">
+              <em class="cover-title-italic">Abraham</em>
+              <span class="cover-title-dot">.</span>
+            </span>
+          </h1>
+        </div>
+
+        <!-- Mobile-only inline optical specimen badge (keeps Name + Portrait side-by-side above fold) -->
+        <a
+          href="/journey"
+          class="mobile-specimen-badge"
+          aria-label="Akshay Abraham speaking at AIBoomi Kochi, view journey"
+          data-foley="tick"
+        >
+          <div class="mobile-specimen-aperture">
+            <Image
+              src={portraitImg}
+              alt={IDENTITY.portrait.alt}
+              widths={[220, 340]}
+              sizes="114px"
+              loading="eager"
+              fetchpriority="high"
+              class="specimen-photo"
+            />
+          </div>
+          <div class="mobile-specimen-meta">
+            <span>KOCHI</span>
+            <span style="color: var(--vermilion);">1ST · LYRA</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Mobile-only Role Dial directly below title+portrait row -->
+      <div
+        class="role-dial role-dial-mobile"
+        role="group"
+        aria-label="Focus area selector"
+      >
+        <button
+          type="button"
+          class="role-dial-btn"
+          data-role-dial-btn
+          data-role-key="product"
+          aria-pressed="true"
+        >
+          <span class="dial-idx">01</span>
+          <span>Builder</span>
+        </button>
+        <button
+          type="button"
+          class="role-dial-btn"
+          data-role-dial-btn
+          data-role-key="lyra"
+          aria-pressed="false"
+        >
+          <span class="dial-idx">02</span>
+          <span>Lyra</span>
+        </button>
+        <button
+          type="button"
+          class="role-dial-btn"
+          data-role-dial-btn
+          data-role-key="systems"
+          aria-pressed="false"
+        >
+          <span class="dial-idx">03</span>
+          <span>Rust</span>
+        </button>
+        <button
+          type="button"
+          class="role-dial-btn"
+          data-role-dial-btn
+          data-role-key="cinema"
+          aria-pressed="false"
+        >
+          <span class="dial-idx">04</span>
+          <span>Cinema</span>
+        </button>
+      </div>
+
+      <p class="role-dial-readout" aria-live="polite">
+        <span id="roleDialTag" class="role-dial-tag">
+          PRIMARY
+        </span>
+        <span id="roleDialCopy">
+          Shaping human-centered tools from real friction to shipped software.
+        </span>
+      </p>
+
+      <p class="cover-lead">
+        Product builder from Kottayam leading <strong>Lyra</strong>, a safer AI
+        learning system with <strong>four hackathon podiums</strong>. Also
+        building wearable care hardware (<strong>Mitra</strong>) and lean native
+        Rust tools for Linux (<strong>Blab</strong> and <strong>Rustle</strong>
+        ).
+      </p>
+
+      <div class="cover-actions">
+        <a href="#work" class="btn-machined is-primary" data-foley="detent">
+          <span class="btn-dot" aria-hidden="true"></span>
+          <span>Flagship Builds</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        <a
+          href="/journey"
+          class="btn-machined is-secondary"
+          data-foley="detent"
+        >
+          <span>Journey &amp; Wins</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="/resume" class="btn-machined is-ghost" data-foley="tick">
+          <span>Resume · PDF</span>
+        </a>
+      </div>
+
+      <!-- Accurate Verified Wins & Milestones Rail (4 Lyra podiums + HackTVM + YC) -->
+      <div class="proof-rail" aria-label="Verified awards and milestones">
+        <a href="/journey" class="proof-cell" data-foley="tick">
+          <span class="proof-value">
+            4<span class="accent">x</span> Lyra
+          </span>
+          <span class="proof-label">3x 1st · 1x 2nd</span>
+          <span class="proof-sub">
+            AIBoomi, SAMEEKSHA, Hackfinity, Hack4Future
+          </span>
+        </a>
+
+        <a
+          href="https://aiboomi.org/event/startup-weekend-kochi-26/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="proof-cell"
+          data-foley="tick"
+        >
+          <span class="proof-value">
+            1st <span class="accent">/ 81</span>
+          </span>
+          <span class="proof-label">AIBoomi Kochi</span>
+          <span class="proof-sub">194 builders · $10k OpenAI · Solo</span>
+        </a>
+
+        <a href="/journey" class="proof-cell" data-foley="tick">
+          <span class="proof-value">
+            1st <span class="accent">PTS</span>
+          </span>
+          <span class="proof-label">HackTVM Point</span>
+          <span class="proof-sub">Mitra &amp; MNEMO · with Chris V Jacob</span>
+        </a>
+
+        <a
+          href="https://lnkd.in/p/dJ3asZcv"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="proof-cell"
+          data-foley="tick"
+        >
+          <span class="proof-value">
+            YC <span class="accent">IN</span>
+          </span>
+          <span class="proof-label">Startup School</span>
+          <span class="proof-sub">Selected attendee · April 2026</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Desktop Right Column: Dual-Ring Engraved Astrolabe + Optical Portrait (Zero Overlap) -->
+    <div class="specimen-stage">
+      <svg
+        class="astrolabe-svg"
+        viewBox="0 0 480 480"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <g class="astrolabe-outer">
+          <circle
+            cx="240"
+            cy="240"
+            r="224"
+            stroke="#161412"
+            stroke-opacity="0.16"
+            stroke-width="1"
+          ></circle>
+          <circle
+            cx="240"
+            cy="240"
+            r="204"
+            stroke="#161412"
+            stroke-opacity="0.1"
+            stroke-dasharray="3 5"
+          ></circle>
+          {outerTicks.map((t) => (
+            <line
+              x1={t.x1}
+              y1={t.y1}
+              x2={t.x2}
+              y2={t.y2}
+              stroke={t.major ? '#E63B1E' : '#161412'}
+              stroke-opacity={t.major ? '0.72' : '0.22'}
+              stroke-width={t.major ? '1.35' : '0.9'}
+            />
+          ))}
+          <circle cx="240" cy="16" r="3" fill="#E63B1E"></circle>
+          <circle cx="464" cy="240" r="2.5" fill="#164A41"></circle>
+        </g>
+
+        <g class="astrolabe-inner">
+          <circle
+            cx="240"
+            cy="240"
+            r="180"
+            stroke="#164A41"
+            stroke-opacity="0.22"
+            stroke-width="1"
+          ></circle>
+          {innerTicks.map((t) => (
+            <line
+              x1={t.x1}
+              y1={t.y1}
+              x2={t.x2}
+              y2={t.y2}
+              stroke="#161412"
+              stroke-opacity="0.18"
+              stroke-width="1"
+            />
+          ))}
+          <line
+            x1="40"
+            y1="240"
+            x2="440"
+            y2="240"
+            stroke="#161412"
+            stroke-opacity="0.08"
+            stroke-dasharray="4 6"
+          ></line>
+          <line
+            x1="240"
+            y1="40"
+            x2="240"
+            y2="440"
+            stroke="#161412"
+            stroke-opacity="0.08"
+            stroke-dasharray="4 6"
+          ></line>
+        </g>
+      </svg>
+
+      <div id="specimenCard" class="specimen-card">
+        <div class="specimen-top-bar">
+          <span>PLATE 00 // PORTRAIT</span>
+          <span style="color: var(--vermilion); font-weight: 700;">
+            REC · KOCHI
+          </span>
+        </div>
+
+        <div class="specimen-aperture">
+          <Image
+            src={portraitImg}
+            alt={IDENTITY.portrait.alt}
+            widths={[360, 540, 640]}
+            sizes="386px"
+            loading="eager"
+            fetchpriority="high"
+            class="specimen-photo"
+          />
+          <div class="specimen-reticle" aria-hidden="true"></div>
+          <div class="specimen-scan-strip">
+            <span>AIBOOMI STARTUP WEEKEND</span>
+            <span style="color: var(--jade);">1ST · 81 TEAMS</span>
+          </div>
+        </div>
+
+        <div class="specimen-footer">
+          <span>AKSHAY K ROOBEN ABRAHAM</span>
+          <span id="specimenAzimuth" class="specimen-az">
+            AZ 095° · EL +12°
+          </span>
+        </div>
+
+        <div class="specimen-stack-rail">
+          <span class="specimen-stack-rail-left">
+            <span class="signal-led is-jade" aria-hidden="true"></span>
+            <span>FEDORA KDE · RUST · TS</span>
+          </span>
+          <span style="color: var(--brass);">LYRA · BLAB · RUSTLE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

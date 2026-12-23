@@ -1,0 +1,6 @@
+dist
+.astro
+.vercel
+pnpm-lock.yaml
+public/Portfolio.pdf
+public/films

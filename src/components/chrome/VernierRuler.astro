@@ -1,0 +1,24 @@
+---
+const ticks = Array.from({ length: 21 });
+---
+
+<aside
+  class="vernier-ruler"
+  id="vernierRuler"
+  aria-hidden="true"
+  transition:persist="vernier-ruler"
+>
+  <div class="vernier-track">
+    <div class="vernier-ticks">
+      {ticks.map(() => (
+        <i />
+      ))}
+    </div>
+    <div class="vernier-needle" id="vernierNeedle">
+      <span id="vernierPct">00%</span>
+    </div>
+  </div>
+  <div class="vernier-chapter" id="vernierChapter">
+    01 · COVER
+  </div>
+</aside>

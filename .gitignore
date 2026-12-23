@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+.vercel/
+
+# Environment secrets (NEVER commit API keys)
+.env
+.env.*
+!.env.example
+
+# Logs & OS artifacts
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+*.tsbuildinfo

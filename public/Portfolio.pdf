@@ -1,0 +1,116 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 13 0 R] >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 4885 >>
+stream
+BT /F2 27 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 794 Tm (Akshay Abraham) Tj ET
+BT /F1 11 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 770 Tm (Student developer | Kottayam, India) Tj ET
+BT /F1 8 Tf 0 0.32 0.29 rg 1 0 0 1 44 752 Tm (akshay@lyraedu.app) Tj ET
+BT /F1 8 Tf 0 0.32 0.29 rg 1 0 0 1 285 752 Tm (akshayabraham.vercel.app) Tj ET
+BT /F1 8 Tf 0 0.32 0.29 rg 1 0 0 1 44 741 Tm (github.com/akshay-abraham) Tj ET
+BT /F1 8 Tf 0 0.32 0.29 rg 1 0 0 1 285 741 Tm (linkedin.com/in/akshayabraham37) Tj ET
+BT /F1 9.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 725 Tm (Class 12 PCMB student from Kottayam building Lyra, an AI learning tool that helps students reason) Tj ET
+BT /F1 9.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 712 Tm (through problems. Started with Arduino and ESP projects, then moved into programming, web development,) Tj ET
+BT /F1 9.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 699 Tm (and AI through CS50, Scrimba, and independent projects.) Tj ET
+BT /F2 10.5 Tf 0 0.35 0.30 rg 1 0 0 1 44 676 Tm (SELECTED PROJECTS) Tj ET
+0.78 0.83 0.80 RG 0.5 w 44 670 m 551 670 l S
+BT /F2 10 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 654 Tm (Lyra - AI & learning) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 640 Tm (An AI learning system that guides students through problems and helps them develop their reasoning.) Tj ET
+BT /F1 8 Tf 0.30 0.36 0.33 rg 1 0 0 1 44 628 Tm (AI / Learning / TypeScript / Next.js) Tj ET
+BT /F1 8 Tf 0 0.32 0.29 rg 1 0 0 1 44 616 Tm (lyraedu.app) Tj ET
+BT /F2 10 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 600 Tm (Mitra - Wearable companion & care) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 586 Tm (A caretaker system connecting ESP32 wearables, a home base, and a care app for motion events, location, and) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 574 Tm (panic alerts.) Tj ET
+BT /F1 8 Tf 0.30 0.36 0.33 rg 1 0 0 1 44 562 Tm (Care / ESP32 / Kotlin / TypeScript | With Chris V Jacob) Tj ET
+BT /F2 10 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 545 Tm (Blab - Linux dictation) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 531 Tm (Hold a shortcut, speak, and release to transcribe. A Rust dictation tool for Linux with Groq Whisper,) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 519 Tm (pause-aware transcription, and clipboard delivery.) Tj ET
+BT /F1 8 Tf 0.30 0.36 0.33 rg 1 0 0 1 44 507 Tm (Rust / Linux / Wayland / Ratatui) Tj ET
+BT /F1 8 Tf 0 0.32 0.29 rg 1 0 0 1 44 495 Tm (github.com/akshay-abraham/blab) Tj ET
+BT /F2 10 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 479 Tm (Rustle - Offline reading & audio) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 465 Tm (A native Linux reader for your own Economist EPUB and audio editions. Read and listen offline, follow linked) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 453 Tm (articles, and keep your progress locally.) Tj ET
+BT /F1 8 Tf 0.30 0.36 0.33 rg 1 0 0 1 44 441 Tm (Rust / GPUI / SQLite / libmpv) Tj ET
+BT /F1 8 Tf 0 0.32 0.29 rg 1 0 0 1 44 429 Tm (github.com/akshay-abraham/rustle) Tj ET
+BT /F2 10.5 Tf 0 0.35 0.30 rg 1 0 0 1 44 403 Tm (TECHNICAL SKILLS) Tj ET
+0.78 0.83 0.80 RG 0.5 w 44 397 m 551 397 l S
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 381 Tm (Languages: Rust, TypeScript, Python, Kotlin, JavaScript, C, HTML, CSS) Tj ET
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 369 Tm (Web & apps: Next.js, React, Tailwind CSS, Node.js, Vite, FastAPI, Android) Tj ET
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 357 Tm (Native & Linux: GPUI, Ratatui, Tokio, libmpv, Wayland, Fedora Linux, KDE Plasma) Tj ET
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 345 Tm (AI & data: LangChain, OpenCV, MediaPipe, Supabase, PostgreSQL, SQLite) Tj ET
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 333 Tm (Hardware & tools: Arduino, ESP32 / ESP8266, Git, Docker, Vercel, Arch Linux) Tj ET
+BT /F2 10.5 Tf 0 0.35 0.30 rg 1 0 0 1 44 311 Tm (EDUCATION) Tj ET
+0.78 0.83 0.80 RG 0.5 w 44 305 m 551 305 l S
+BT /F2 9.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 289 Tm (Girideepam Bethany Central School, Kottayam) Tj ET
+BT /F1 9 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 276 Tm (Class 12 - Physics, Chemistry, Mathematics & Biology | Student Council) Tj ET
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 264 Tm (Coursework: CS50x / CS50P / CS50W / Scrimba) Tj ET
+BT /F2 10.5 Tf 0 0.35 0.30 rg 1 0 0 1 44 241 Tm (AWARDS) Tj ET
+0.78 0.83 0.80 RG 0.5 w 44 235 m 551 235 l S
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 219 Tm (AIBoomi Startup Weekend Kochi - 1st place | October 2026) Tj ET
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 207 Tm (HackTVM Access Point - 1st by points among Phase 2 qualifiers | October 2026) Tj ET
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 195 Tm (SAMEEKSHA - 1st place | February 2026) Tj ET
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 183 Tm (Hackfinity - 1st place | November 2025) Tj ET
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 171 Tm (Hack4Future - 2nd place | November 2025) Tj ET
+BT /F1 8.5 Tf 0.10 0.15 0.14 rg 1 0 0 1 44 159 Tm (Attended Y Combinator Startup School India | April 2026) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [44 750 119.60000000000001 762] /Border [0 0 0] /A << /S /URI /URI (mailto:akshay@lyraedu.app) >> >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [285 750 385.8 762] /Border [0 0 0] /A << /S /URI /URI (https://akshayabraham.vercel.app) >> >>
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Link /Rect [44 739 149 751] /Border [0 0 0] /A << /S /URI /URI (https://github.com/akshay-abraham/) >> >>
+endobj
+10 0 obj
+<< /Type /Annot /Subtype /Link /Rect [285 739 415.20000000000005 751] /Border [0 0 0] /A << /S /URI /URI (https://www.linkedin.com/in/akshayabraham37/) >> >>
+endobj
+11 0 obj
+<< /Type /Annot /Subtype /Link /Rect [44 614 90.2 626] /Border [0 0 0] /A << /S /URI /URI (https://lyraedu.app) >> >>
+endobj
+12 0 obj
+<< /Type /Annot /Subtype /Link /Rect [44 493 170 505] /Border [0 0 0] /A << /S /URI /URI (https://github.com/akshay-abraham/blab) >> >>
+endobj
+13 0 obj
+<< /Type /Annot /Subtype /Link /Rect [44 427 178.4 439] /Border [0 0 0] /A << /S /URI /URI (https://github.com/akshay-abraham/rustle) >> >>
+endobj
+14 0 obj
+<< /Title (Akshay Abraham - Resume) /Author (Akshay Abraham) /Subject (Software development, projects, skills and education) >>
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000307 00000 n 
+0000000404 00000 n 
+0000000506 00000 n 
+0000005443 00000 n 
+0000005596 00000 n 
+0000005744 00000 n 
+0000005891 00000 n 
+0000006065 00000 n 
+0000006199 00000 n 
+0000006351 00000 n 
+0000006507 00000 n 
+trailer
+<< /Size 15 /Root 1 0 R /Info 14 0 R >>
+startxref
+6651
+%%EOF

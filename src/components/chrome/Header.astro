@@ -1,0 +1,234 @@
+---
+import BrandMark from '@/components/icons/BrandMark.astro';
+import { MOBILE_NAV_LINKS, NAV_LINKS, isNavActive } from '@/data/navigation';
+
+const pathname = Astro.url.pathname;
+---
+
+<header
+  class="vernier-header"
+  id="vernierHeader"
+  data-mobile-nav-open="false"
+  transition:persist="vernier-header"
+>
+  <div class="header-left">
+    <a
+      href="/"
+      class="brand-pill"
+      id="vernierBrandLink"
+      aria-label="Akshay Abraham, Home"
+      data-foley="detent"
+    >
+      <span class="brand-glyph-wrap">
+        <BrandMark size={14} variant="glyph" />
+      </span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-word">Akshay Abraham</span>
+    </a>
+
+    <div class="telemetry-pill" aria-label="Live local time in Kottayam">
+      <span class="clock-led" aria-hidden="true"></span>
+      <span>KOTTAYAM</span>
+      <span id="vernierIstClock">--:-- IST</span>
+    </div>
+  </div>
+
+  <div class="header-center">
+    <nav class="desk-nav" id="vernierDeskNav" aria-label="Primary navigation">
+      <div
+        class="desk-indicator"
+        id="vernierDeskIndicator"
+        aria-hidden="true"
+      ></div>
+      {NAV_LINKS.map((link) => {
+        const active = isNavActive(pathname, link.href);
+        return (
+          <a
+            href={link.href}
+            class="desk-link"
+            data-nav-href={link.href}
+            data-foley="detent"
+            aria-current={active ? 'page' : undefined}
+          >
+            <span class="desk-dot" aria-hidden="true" />
+            <span>{link.label}</span>
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+
+  <div class="header-right">
+    <button
+      type="button"
+      class="instrument-btn"
+      id="vernierSfxToggle"
+      aria-pressed="true"
+      aria-label="Toggle tactile foley sound effects"
+      title="Toggle tactile foley sound"
+    >
+      <span class="sfx-eq" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      <span class="sfx-label-text" id="vernierSfxLabel">
+        SFX ON
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="instrument-btn desk-only-btn"
+      id="vernierTerminalTrigger"
+      aria-label="Open interactive terminal"
+      title="Open Terminal (`)"
+      data-foley="detent"
+    >
+      <span>~/</span>
+    </button>
+
+    <button
+      type="button"
+      class="instrument-btn desk-only-btn"
+      id="vernierCmdTrigger"
+      aria-label="Open command portal"
+      title="Command Portal (Cmd+K)"
+      data-foley="detent"
+    >
+      <span>⌘K</span>
+    </button>
+
+    <div class="mob-nav-anchor" id="vernierMobAnchor">
+      <nav
+        class="mob-pill"
+        id="vernierMobPill"
+        data-expanded="false"
+        aria-label="Mobile navigation"
+      >
+        <div class="mob-links" id="vernierMobLinks" aria-hidden="true">
+          {MOBILE_NAV_LINKS.map((link) => {
+            const active = isNavActive(pathname, link.href);
+            return (
+              <a
+                href={link.href}
+                class="mob-link"
+                data-nav-href={link.href}
+                data-foley="detent"
+                aria-current={active ? 'page' : undefined}
+                style={`--delay: ${link.mobileDelayMs ?? 0}ms`}
+                tabindex="-1"
+              >
+                {link.id === 'home' && (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  </svg>
+                )}
+                {link.id === 'projects' && (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                  </svg>
+                )}
+                {link.id === 'journey' && (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7.5v4.5l3 2" />
+                  </svg>
+                )}
+                {link.id === 'skills' && (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="16 18 22 12 16 6" />
+                    <polyline points="8 6 2 12 8 18" />
+                  </svg>
+                )}
+                {link.id === 'watch' && (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="M7 4v16M17 4v16M2 12h20" />
+                  </svg>
+                )}
+                <span>{link.shortLabel}</span>
+              </a>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          class="mob-toggle"
+          id="vernierMobToggle"
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+          aria-controls="vernierMobLinks"
+        >
+          <svg
+            class="ic-menu"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="4" y1="8.5" x2="20" y2="8.5" />
+            <line x1="4" y1="15.5" x2="20" y2="15.5" />
+          </svg>
+          <svg
+            class="ic-x"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </div>
+</header>

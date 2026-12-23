@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background-color: var(--vermilion);
+    color: var(--surface-elevated);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--vermilion);
+    outline-offset: 3px;
+  }
+}
+
+/* Dot-matrix architectural surface utility (Nothing / Teenage Engineering cue) */
+.atelier-dot-grid {
+  background-image: radial-gradient(
+    rgba(22, 20, 18, 0.14) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+}
+
+.atelier-shell {
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  padding-inline: clamp(18px, 3vw, 32px);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--vermilion);
+  margin: 0 0 10px;
+}
+
+/* Chamfered optical frame utility for non-generic imagery */
+.optical-frame {
+  clip-path: polygon(
+    14px 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0 100%,
+    0 14px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
