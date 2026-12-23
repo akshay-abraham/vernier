@@ -43,6 +43,43 @@ export function bootJourneyViewfinder(): void {
 
   const foley = getFoley();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Give the last page the same reading time as an intermediate frame.
+  // Both sticky elements reach the end of their containing block together.
+  const last = chapters[chapters.length - 1];
+  const stage = last.closest<HTMLElement>('.vf-stage-grid');
+  if (stage && chassisWrap && !reduced) {
+    const measure = () => {
+      const mobile = window.innerWidth <= 980;
+      const top = parseFloat(getComputedStyle(chassisWrap).top) || 0;
+      const view = chassisWrap.offsetHeight;
+      const card = last.offsetHeight;
+      const offset = mobile
+        ? view + 14
+        : Math.max(
+            0,
+            Math.min(view - card, window.innerHeight * 0.42 - top - card / 2)
+          );
+      const fits = top + offset + card <= window.innerHeight - 8;
+      stage.toggleAttribute('data-hold', fits);
+      stage.style.setProperty('--last-top', top + offset + 'px');
+      stage.style.setProperty(
+        '--last-tail',
+        Math.max(0, view - offset - card) + 'px'
+      );
+      stage.style.setProperty(
+        '--viewer-tail',
+        Math.max(0, offset + card - view) + 'px'
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(last);
+    observer.observe(chassisWrap);
+    window.addEventListener('resize', measure, { signal });
+    signal.addEventListener('abort', () => observer.disconnect(), {
+      once: true,
+    });
+    measure();
+  }
   let activeIndex = Math.max(
     0,
     slides.findIndex((s) => s.getAttribute('data-active') === 'true')

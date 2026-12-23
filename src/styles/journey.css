@@ -889,3 +889,27 @@
     text-align: left;
   }
 }
+
+/* Leave a short reading interval without capturing wheel, keyboard or touch input. */
+@media (prefers-reduced-motion: no-preference) {
+  .vf-stage-grid[data-hold] .vf-chapters {
+    padding-bottom: 0;
+  }
+  .vf-stage-grid[data-hold] .vf-chapters::after {
+    content: '';
+    flex: 0 0 clamp(120px, 24svh, 240px);
+  }
+  .vf-stage-grid[data-hold] .vf-chapter:last-child {
+    position: sticky;
+    top: var(--last-top);
+    margin-bottom: var(--last-tail);
+  }
+  .vf-stage-grid[data-hold] .vf-chassis-wrap {
+    margin-bottom: var(--viewer-tail);
+  }
+}
+@media (max-width: 980px) and (prefers-reduced-motion: no-preference) {
+  .vf-stage-grid[data-hold] .vf-chapters {
+    margin-top: calc(-1 * var(--viewer-tail));
+  }
+}
