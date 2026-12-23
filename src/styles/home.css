@@ -561,6 +561,12 @@
   line-height: 1.55;
   text-wrap: pretty;
 }
+.manifesto-example p {
+  margin: 0;
+}
+.manifesto-example p + p {
+  margin-top: 12px;
+}
 .manifesto-example a {
   color: inherit;
   text-decoration: underline #ff795c;
