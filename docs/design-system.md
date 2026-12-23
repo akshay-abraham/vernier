@@ -1,6 +1,7 @@
 # Vernier design notes
 
-> Original design brief. See the [roadmap](roadmap.md) for current progress.  
+> Original design brief. See the [roadmap](roadmap.md) for current progress.
+>
 > **Stack:** Astro 7.5 (static output) + Svelte 5 islands + Vanilla TypeScript core + Tailwind CSS v4 + `pnpm`  
 > **Hosting:** Vercel (static CDN, `$0` Hobby, zero runtime serverless overhead)
 
