@@ -97,7 +97,8 @@ class AtelierFoleyEngine {
   private ensureContext(
     requireRunning = false
   ): { ac: AudioContext; out: AudioNode } | null {
-    if (!this.enabled || typeof window === 'undefined') return null;
+    if (!this.enabled || typeof window === 'undefined' || document.hidden)
+      return null;
 
     if (requireRunning) {
       if (!this.ac || this.ac.state !== 'running' || !this.masterOut) {
@@ -113,7 +114,17 @@ class AtelierFoleyEngine {
     if (!AudioCtx) return null;
 
     if (!this.ac) {
-      this.ac = new AudioCtx();
+      try {
+        this.ac = new AudioCtx();
+      } catch {
+        // An unavailable audio output must never block navigation or a dialog.
+        return null;
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && this.ac?.state === 'running') {
+          void this.ac.suspend().catch(() => undefined);
+        }
+      });
 
       const bus = this.ac.createGain();
       bus.gain.value = 0.96;
@@ -152,7 +163,11 @@ class AtelierFoleyEngine {
       this.masterOut = bus;
     }
 
-    if (this.ac.state === 'suspended') {
+    if (
+      this.ac.state !== 'running' &&
+      this.ac.state !== 'closed' &&
+      !document.hidden
+    ) {
       void this.ac.resume().catch(() => undefined);
     }
     return this.masterOut ? { ac: this.ac, out: this.masterOut } : null;
