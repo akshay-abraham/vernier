@@ -836,27 +836,44 @@ class AtelierFoleyEngine {
     });
   }
 
-  /**
-   * Arc-style heavyweight letterpress playing-card flick & tactile snap
-   * for interactive portrait and archival moment photo cards.
-   */
-  public cardFlick(pitchScale = 1, requireRunning = false): void {
-    const engine = this.ensureContext(requireRunning);
+  public cardLift(pitch: number): void {
+    const engine = this.ensureContext();
     if (!engine) return;
     const { ac, out } = engine;
     const now = ac.currentTime;
-    const p = pitchScale * jitter(0.035);
+    const paper = ac.createBufferSource();
+    paper.buffer = this.getWhiteNoise(ac);
+    const fiber = ac.createBiquadFilter();
+    fiber.type = 'bandpass';
+    fiber.frequency.setValueAtTime(620 * pitch, now);
+    fiber.frequency.exponentialRampToValueAtTime(1700 * pitch, now + 0.05);
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.085, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
+    paper.connect(fiber).connect(gain).connect(out);
+    paper.start(now);
+    paper.stop(now + 0.07);
+  }
+
+  public cardSnap(pitch: number): void {
+    const engine = this.ensureContext();
+    if (!engine) return;
+    const { ac, out } = engine;
+    const now = ac.currentTime;
+    const p = pitch * jitter(0.012);
 
     // Paper-edge crisp snap
     const src = ac.createBufferSource();
     src.buffer = this.getWhiteNoise(ac);
     const hp = ac.createBiquadFilter();
     hp.type = 'bandpass';
-    hp.frequency.setValueAtTime(4200 * p, now);
-    hp.frequency.exponentialRampToValueAtTime(1600 * p, now + 0.018);
+    hp.frequency.setValueAtTime(3300 * p, now);
+    hp.frequency.exponentialRampToValueAtTime(1250 * p, now + 0.018);
     hp.Q.setValueAtTime(1.8, now);
     const ng = ac.createGain();
-    ng.gain.setValueAtTime(requireRunning ? 0.14 : 0.26, now);
+    ng.gain.setValueAtTime(0, now);
+    ng.gain.linearRampToValueAtTime(0.18, now + 0.001);
     ng.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
     src.connect(hp).connect(ng).connect(out);
     src.start(now);
@@ -868,7 +885,7 @@ class AtelierFoleyEngine {
     body.frequency.setValueAtTime(340 * p, now + 0.004);
     body.frequency.exponentialRampToValueAtTime(145 * p, now + 0.032);
     const bg = ac.createGain();
-    bg.gain.setValueAtTime(requireRunning ? 0.08 : 0.15, now + 0.004);
+    bg.gain.setValueAtTime(0.085, now + 0.004);
     bg.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
     body.connect(bg).connect(out);
     body.start(now + 0.004);

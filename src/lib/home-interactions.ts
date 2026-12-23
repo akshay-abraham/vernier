@@ -66,15 +66,21 @@ export function bootHomeCover(): void {
     });
   });
 
-  // 2. Arc-Style Optical Portrait Playing Card 3D Tilt, Specular Sheen & Tactile Card-Flick
+  // Click confirms release. Cancelled gestures never trigger the snap.
+  function bindCardSound(element: HTMLElement, pitch: number) {
+    if (element.dataset.soundBound) return;
+    element.dataset.soundBound = 'true';
+    element.addEventListener('pointerdown', (event) => {
+      if (event.isPrimary && event.button === 0) foley.cardLift(pitch);
+    });
+    element.addEventListener('click', () => foley.cardSnap(pitch));
+  }
+
   const card = document.getElementById('specimenCard');
   const azEl = document.getElementById('specimenAzimuth');
+  if (card) bindCardSound(card, 0.94);
   if (card && finePointer && !reduced && card.dataset.bound !== 'true') {
     card.dataset.bound = 'true';
-
-    card.addEventListener('pointerenter', () => {
-      foley.cardFlick(0.92, true);
-    });
 
     card.addEventListener('pointermove', (e) => {
       const rect = card.getBoundingClientRect();
@@ -103,7 +109,6 @@ export function bootHomeCover(): void {
     });
 
     card.addEventListener('click', (e) => {
-      foley.cardFlick(1.04, false);
       const rect = card.getBoundingClientRect();
       window.dispatchEvent(
         new CustomEvent('atelier:pulse', {
@@ -349,6 +354,7 @@ export function bootHomeCover(): void {
     }));
 
     lbTriggers.forEach((btn, idx) => {
+      bindCardSound(btn, 1 + (idx % 6) * 0.03);
       const printCard = btn.closest<HTMLElement>('.print-card');
       if (
         printCard &&
@@ -357,9 +363,6 @@ export function bootHomeCover(): void {
         printCard.dataset.cardBound !== 'true'
       ) {
         printCard.dataset.cardBound = 'true';
-        printCard.addEventListener('pointerenter', () => {
-          foley.cardFlick(0.95 + idx * 0.045, true);
-        });
         printCard.addEventListener('pointermove', (e) => {
           const rect = printCard.getBoundingClientRect();
           const px = (e.clientX - rect.left) / rect.width;
@@ -378,7 +381,6 @@ export function bootHomeCover(): void {
       if (btn.dataset.bound === 'true') return;
       btn.dataset.bound = 'true';
       btn.addEventListener('click', () => {
-        foley.cardFlick(1.06 + idx * 0.03, false);
         window.dispatchEvent(
           new CustomEvent('vernier:lightbox-open', {
             detail: { slides, index: idx },
