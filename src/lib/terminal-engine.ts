@@ -588,7 +588,7 @@ export function executeTerminalCommand(
           },
           {
             kind: 'text',
-            text: 'Summary      : Native Rust Wayland dictation engine (5.9 MiB idle RSS)',
+            text: 'Summary      : Native Rust Wayland dictation engine (4.0 MiB idle PSS)',
           },
           {
             kind: 'link',
@@ -641,7 +641,7 @@ export function executeTerminalCommand(
           },
           {
             kind: 'text',
-            text: '     Memory: 5.9M (peak: 24.2M)',
+            text: '     Memory: 4.0M PSS (peak: 11.9M PSS)',
           },
           {
             kind: 'muted',

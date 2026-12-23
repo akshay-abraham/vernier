@@ -170,6 +170,7 @@ export function bootHomeCover(): void {
   const ghCells = document.querySelectorAll<HTMLButtonElement>('[data-gh-day]');
   const ghDateEl = document.getElementById('ghInspectDate');
   const ghLevelEl = document.getElementById('ghInspectLevel');
+  const ghSwatchEl = document.getElementById('ghInspectSwatch');
   if (ghCells.length > 0 && ghDateEl && ghLevelEl) {
     let activeCell: HTMLButtonElement | null = null;
     const inspectCell = (cell: HTMLButtonElement, withTick: boolean) => {
@@ -185,6 +186,9 @@ export function bootHomeCover(): void {
         exactCount && exactCount !== ''
           ? `${exactCount} CONTRIBUTIONS · ${levelName}`
           : `INTENSITY · ${levelName}`;
+      if (ghSwatchEl) {
+        ghSwatchEl.setAttribute('data-lv', cell.dataset.level ?? '0');
+      }
       if (withTick) foley.tick();
     };
 

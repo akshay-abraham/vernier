@@ -1,4 +1,6 @@
 ---
+import { GITHUB_ORGS } from '@/data/identity';
+import { getBrandIcon } from '@/lib/brand-icons';
 import { getGithubCalendar, type ContributionDay } from '@/lib/github';
 
 const gh = getGithubCalendar();
@@ -66,6 +68,11 @@ const stackDistribution = [
   { name: 'Python / CV', pct: 10, color: 'var(--brass)' },
   { name: 'C / ESP32', pct: 8, color: 'var(--muted)' },
 ];
+
+const orgItems = GITHUB_ORGS.map((org) => ({
+  ...org,
+  brandIcon: org.iconType === 'brand' ? getBrandIcon(org.iconRef) : null,
+}));
 ---
 
 <section
@@ -131,29 +138,45 @@ const stackDistribution = [
       </div>
     </div>
 
-    <!-- Live Crosshair Inspector Bar -->
-    <div class="gh-inspector" aria-live="polite">
-      <div class="gh-inspector-left">
-        <span class="gh-inspector-tag">INSPECTOR</span>
-        <span id="ghInspectDate" class="gh-inspector-date">
-          {latestActive?.date ?? gh.fetchedAt}
-        </span>
+    <!-- Structured 2-Column Precision Inspector & Scale Deck -->
+    <div class="gh-inspector-deck" aria-live="polite">
+      <div class="gh-inspect-cell">
+        <span class="gh-inspect-kicker">DAY INSPECTOR</span>
+        <div class="gh-inspect-readout">
+          <span
+            id="ghInspectSwatch"
+            class="gh-inspect-swatch"
+            data-lv={latestActive?.level ?? 0}
+            aria-hidden="true"
+          />
+          <span id="ghInspectDate" class="gh-inspector-date">
+            {latestActive?.date ?? gh.fetchedAt}
+          </span>
+          <span class="gh-inspect-sep" aria-hidden="true">
+            /
+          </span>
+          <span id="ghInspectLevel" class="gh-inspector-level">
+            {hasExactCounts
+              ? `${latestActive?.count ?? 0} CONTRIBUTIONS · ${LEVEL_NAMES[latestActive?.level ?? 0]}`
+              : `INTENSITY · ${LEVEL_NAMES[latestActive?.level ?? 0]}`}
+          </span>
+        </div>
       </div>
-      <div class="gh-inspector-right">
-        <span id="ghInspectLevel" class="gh-inspector-level">
-          {hasExactCounts
-            ? `${latestActive?.count ?? 0} CONTRIBUTIONS · ${LEVEL_NAMES[latestActive?.level ?? 0]}`
-            : `INTENSITY · ${LEVEL_NAMES[latestActive?.level ?? 0]}`}
-        </span>
-        <span class="gh-legend" aria-hidden="true">
-          <span>LESS</span>
-          <i data-lv="0"></i>
-          <i data-lv="1"></i>
-          <i data-lv="2"></i>
-          <i data-lv="3"></i>
-          <i data-lv="4"></i>
-          <span>MORE</span>
-        </span>
+
+      <div class="gh-inspect-cell is-scale">
+        <span class="gh-inspect-kicker">ACTIVITY SCALE</span>
+        <div class="gh-scale-row">
+          <span class="gh-legend" aria-hidden="true">
+            <span>LESS</span>
+            <i data-lv="0"></i>
+            <i data-lv="1"></i>
+            <i data-lv="2"></i>
+            <i data-lv="3"></i>
+            <i data-lv="4"></i>
+            <span>MORE</span>
+          </span>
+          <span class="gh-scale-hint">SELECT ANY CELL</span>
+        </div>
       </div>
     </div>
 
@@ -216,28 +239,157 @@ const stackDistribution = [
       </div>
     </div>
 
-    <!-- Bottom Stack Distribution Bar -->
-    <div class="gh-stack-bar-wrap">
-      <div class="gh-stack-head">
-        <span>PRIMARY LANGUAGES</span>
-        <span>LYRA · MITRA · BLAB · RUSTLE</span>
+    <!-- Bottom Structured Split: Primary Languages + Organizations -->
+    <div class="gh-bottom-grid">
+      <div class="gh-stack-bar-wrap">
+        <div class="gh-stack-head">
+          <span>PRIMARY LANGUAGES</span>
+        </div>
+        <div class="gh-stack-track" aria-hidden="true">
+          {stackDistribution.map((item) => (
+            <span
+              class="gh-stack-seg"
+              style={`width: ${item.pct}%; background: ${item.color};`}
+            />
+          ))}
+        </div>
+        <div class="gh-stack-legend">
+          {stackDistribution.map((item) => (
+            <span class="gh-stack-item">
+              <i style={`background: ${item.color};`} aria-hidden="true" />
+              <span>{item.name}</span>
+              <strong>{item.pct}%</strong>
+            </span>
+          ))}
+        </div>
       </div>
-      <div class="gh-stack-track" aria-hidden="true">
-        {stackDistribution.map((item) => (
-          <span
-            class="gh-stack-seg"
-            style={`width: ${item.pct}%; background: ${item.color};`}
-          />
-        ))}
-      </div>
-      <div class="gh-stack-legend">
-        {stackDistribution.map((item) => (
-          <span class="gh-stack-item">
-            <i style={`background: ${item.color};`} aria-hidden="true" />
-            <span>{item.name}</span>
-            <strong>{item.pct}%</strong>
-          </span>
-        ))}
+
+      <div class="gh-orgs-wrap" aria-label="GitHub organizations">
+        <div class="gh-stack-head">
+          <span>ORGANIZATIONS</span>
+          <span class="gh-orgs-count">{orgItems.length} VERIFIED</span>
+        </div>
+
+        <div class="gh-orgs-list">
+          {orgItems.map((org) => (
+            <div class="gh-org-item">
+              <a
+                href={org.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="gh-org-trigger"
+                data-foley="tick"
+                aria-label={`${org.name} (${org.handle}) website`}
+              >
+                <span class="gh-org-avatar" aria-hidden="true">
+                  {org.iconType === 'image' ? (
+                    <img
+                      src={org.iconRef}
+                      alt=""
+                      width="20"
+                      height="20"
+                      loading="lazy"
+                    />
+                  ) : org.brandIcon ? (
+                    <svg
+                      viewBox={org.brandIcon.viewBox}
+                      width="18"
+                      height="18"
+                      fill="currentColor"
+                    >
+                      <path d={org.brandIcon.path} />
+                    </svg>
+                  ) : null}
+                </span>
+                <span class="gh-org-label">{org.name}</span>
+                {org.verified && (
+                  <span
+                    class="gh-org-verified-dot"
+                    title="Verified organization"
+                    aria-hidden="true"
+                  >
+                    <svg viewBox="0 0 16 16" width="11" height="11" fill="none">
+                      <circle cx="8" cy="8" r="7" fill="currentColor" />
+                      <path
+                        d="M5 8.1 7.1 10.2 11.2 5.9"
+                        stroke="#FFFDF9"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                )}
+              </a>
+
+              {/* GitHub-Inspired Solid Matte Hover / Focus Card */}
+              <div
+                class="gh-org-popover"
+                role="region"
+                aria-label={`${org.name} overview`}
+              >
+                <div class="gh-org-card">
+                  <div class="gh-org-card-head">
+                    <span class="gh-org-card-mark" aria-hidden="true">
+                      {org.iconType === 'image' ? (
+                        <img
+                          src={org.iconRef}
+                          alt=""
+                          width="22"
+                          height="22"
+                          loading="lazy"
+                        />
+                      ) : org.brandIcon ? (
+                        <svg
+                          viewBox={org.brandIcon.viewBox}
+                          width="20"
+                          height="20"
+                          fill="currentColor"
+                        >
+                          <path d={org.brandIcon.path} />
+                        </svg>
+                      ) : null}
+                    </span>
+                    <div class="gh-org-card-id">
+                      <div class="gh-org-card-title-row">
+                        <strong>{org.name}</strong>
+                        {org.verified && (
+                          <span class="gh-org-verified-badge">Verified</span>
+                        )}
+                      </div>
+                      <span class="gh-org-card-handle">{org.handle}</span>
+                    </div>
+                  </div>
+
+                  <p class="gh-org-card-bio">{org.bio}</p>
+
+                  <div class="gh-org-card-links">
+                    <a
+                      href={org.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="gh-org-card-btn is-primary"
+                      data-foley="detent"
+                    >
+                      <span>{org.websiteLabel}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                      href={org.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="gh-org-card-btn"
+                      data-foley="tick"
+                    >
+                      <span>GitHub</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   </div>

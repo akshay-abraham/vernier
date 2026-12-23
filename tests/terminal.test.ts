@@ -48,7 +48,7 @@ function makeSnapshot(): TerminalSnapshot {
         status: 'shipped',
         description: 'Low-memory Rust dictation on Linux Wayland.',
         tags: ['Rust', 'Wayland'],
-        metrics: [{ label: 'Idle RSS', value: '5.9 MiB' }],
+        metrics: [{ label: 'Idle PSS', value: '4.0 MiB' }],
         github: 'https://github.com/akshay-abraham/blab',
         href: '/projects/blab',
       },
@@ -173,7 +173,7 @@ describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt',
       'systemctl --user status blab',
       snap
     );
-    expect(blabSvc.lines.some((l) => l.text.includes('5.9M'))).toBe(true);
+    expect(blabSvc.lines.some((l) => l.text.includes('4.0M'))).toBe(true);
 
     const osRel = executeTerminalCommand('cat /etc/os-release', snap);
     expect(osRel.lines.some((l) => l.text.includes('ID=fedora'))).toBe(true);

@@ -10,10 +10,11 @@
 
 /* ---------- 04 · SIGNAL VERMILION GITHUB OSCILLOGRAPH ---------- */
 .gh-chassis {
+  position: relative;
   border-radius: 24px;
   border: 1px solid var(--hairline-strong);
   background: var(--surface-elevated);
-  overflow: hidden;
+  overflow: visible;
   box-shadow: 0 20px 44px -26px rgba(22, 20, 18, 0.24);
 }
 
@@ -24,6 +25,7 @@
   justify-content: space-between;
   gap: 8px 16px;
   padding: 12px 20px;
+  border-radius: 23px 23px 0 0;
   background: var(--ink);
   color: var(--surface-elevated);
   border-bottom: 2px solid var(--vermilion);
@@ -79,46 +81,94 @@
   color: var(--muted);
 }
 
-.gh-inspector {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  padding: 11px 20px;
+/* Structured 2-Column Inspector & Scale Deck */
+.gh-inspector-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   background: var(--bg);
   border-bottom: 1px solid var(--hairline);
   font-family: var(--font-mono);
-  font-size: 10.5px;
 }
 
-.gh-inspector-left,
-.gh-inspector-right {
+.gh-inspect-cell {
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-right: 1px solid var(--hairline);
+}
+
+.gh-inspect-cell.is-scale {
+  border-right: 0;
+  align-items: flex-end;
+}
+
+.gh-inspect-kicker {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.gh-inspect-readout {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
 }
 
-.gh-inspector-tag {
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--ink);
-  color: var(--surface-elevated);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+.gh-inspect-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--gh-0);
+  flex-shrink: 0;
+}
+
+.gh-inspect-swatch[data-lv='1'] {
+  background: var(--gh-1);
+}
+.gh-inspect-swatch[data-lv='2'] {
+  background: var(--gh-2);
+}
+.gh-inspect-swatch[data-lv='3'] {
+  background: var(--gh-3);
+}
+.gh-inspect-swatch[data-lv='4'] {
+  background: var(--gh-4);
+}
+
+.gh-inspect-sep {
+  color: var(--muted);
+  opacity: 0.5;
 }
 
 .gh-inspector-date {
   font-weight: 700;
   color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .gh-inspector-level {
   color: var(--vermilion-deep);
   font-weight: 700;
   letter-spacing: 0.08em;
+}
+
+.gh-scale-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.gh-scale-hint {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  opacity: 0.8;
 }
 
 .gh-legend {
@@ -256,23 +306,32 @@
   }
 }
 
-.gh-stack-bar-wrap {
-  padding: 14px 20px 18px;
+.gh-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
   border-top: 1px solid var(--hairline);
   background: var(--bg);
+  border-radius: 0 0 23px 23px;
+}
+
+.gh-stack-bar-wrap {
+  padding: 16px 20px 18px;
+  border-right: 1px solid var(--hairline);
 }
 
 .gh-stack-head {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 6px 14px;
   font-family: var(--font-mono);
   font-size: 9.5px;
-  letter-spacing: 0.09em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 9px;
+  margin-bottom: 10px;
 }
 
 .gh-stack-track {
@@ -290,10 +349,10 @@
 }
 
 .gh-stack-legend {
-  margin-top: 10px;
+  margin-top: 11px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 8px 16px;
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--ink-soft);
@@ -309,6 +368,248 @@
   width: 8px;
   height: 8px;
   border-radius: 2px;
+}
+
+/* Organizations Strip + GitHub-Style Hover Popover Cards */
+.gh-orgs-wrap {
+  padding: 16px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.gh-orgs-count {
+  color: var(--pine);
+  font-weight: 700;
+}
+
+.gh-orgs-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.gh-org-item {
+  position: relative;
+}
+
+.gh-org-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px 6px 7px;
+  border-radius: 11px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  transition:
+    border-color 160ms ease,
+    transform 160ms var(--ease-mechanical),
+    box-shadow 160ms ease;
+}
+
+.gh-org-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.gh-org-avatar img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  display: block;
+}
+
+.gh-org-label {
+  white-space: nowrap;
+}
+
+.gh-org-verified-dot {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pine);
+}
+
+.gh-org-popover {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  padding-bottom: 10px;
+  width: 292px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition:
+    opacity 160ms ease,
+    transform 180ms var(--ease-mechanical),
+    visibility 0s linear 160ms;
+  z-index: 40;
+}
+
+.gh-org-item:first-child .gh-org-popover {
+  right: auto;
+  left: 0;
+}
+
+@media (any-hover: hover) {
+  .gh-org-trigger:hover {
+    border-color: var(--vermilion);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -12px rgba(22, 20, 18, 0.35);
+  }
+
+  .gh-org-item:hover .gh-org-popover,
+  .gh-org-item:focus-within .gh-org-popover {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition:
+      opacity 160ms ease,
+      transform 180ms var(--ease-mechanical),
+      visibility 0s linear 0s;
+  }
+}
+
+.gh-org-card {
+  border-radius: 16px;
+  border: 1px solid var(--hairline-strong);
+  border-top: 3px solid var(--vermilion);
+  background: var(--surface-elevated);
+  padding: 14px 15px;
+  box-shadow:
+    0 22px 44px -16px rgba(22, 20, 18, 0.32),
+    0 2px 6px rgba(22, 20, 18, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gh-org-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gh-org-card-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--hairline-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.gh-org-card-mark img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+}
+
+.gh-org-card-id {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gh-org-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.gh-org-verified-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(22, 74, 65, 0.12);
+  color: var(--pine);
+  border: 1px solid rgba(22, 74, 65, 0.25);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.gh-org-card-handle {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.gh-org-card-bio {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink-soft);
+}
+
+.gh-org-card-links {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.gh-org-card-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.gh-org-card-btn.is-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface-elevated);
+}
+
+@media (any-hover: hover) {
+  .gh-org-card-btn:hover {
+    background: var(--vermilion);
+    border-color: var(--vermilion);
+    color: var(--surface-elevated);
+  }
 }
 
 /* ---------- 05 · QUIET CINEMA & ECONOMIST RIBBON ---------- */
@@ -552,10 +853,16 @@
   margin: 10px 0 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+  font-size: clamp(1.38rem, 2.15vw, 1.82rem);
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  line-height: 1.18;
   color: var(--ink);
+}
+
+.economist-title-lockup {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
 }
 
 .economist-title em {
@@ -1019,6 +1326,31 @@
   .gh-kpi:nth-child(1),
   .gh-kpi:nth-child(2) {
     border-bottom: 1px solid var(--hairline);
+  }
+
+  .gh-inspector-deck,
+  .gh-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gh-inspect-cell {
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .gh-inspect-cell.is-scale {
+    border-bottom: 0;
+    align-items: flex-start;
+  }
+
+  .gh-stack-bar-wrap {
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .gh-org-popover {
+    left: 0;
+    right: auto;
   }
 
   .field-notes-grid,

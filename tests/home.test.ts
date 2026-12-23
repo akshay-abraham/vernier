@@ -90,7 +90,7 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
     expect(portal).not.toContain('Verified External References');
   });
 
-  it('documents all 4 Lyra podiums, HackTVM, YC, and exact Blab RSS specs', () => {
+  it('documents all 4 Lyra podiums, HackTVM, YC, and exact Blab PSS specs', () => {
     const hero = fs.readFileSync(
       path.join(ROOT, 'src/components/home/HeroCover.astro'),
       'utf8'
@@ -103,8 +103,30 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
     expect(hero).toContain('Hackfinity');
     expect(hero).toContain('Hack4Future');
     expect(hero).toContain('194 builders');
-    expect(dossiers).toContain('5.9 MiB');
-    expect(dossiers).toContain('24.2 MiB');
+    expect(dossiers).toContain('4.0 MiB');
+    expect(dossiers).toContain('11.9 MiB');
+  });
+
+  it('includes curated GitHub organizations (lyraedu, brave, zen-browser only) and inline Economist SVG wordmark', () => {
+    const ghComp = fs.readFileSync(
+      path.join(ROOT, 'src/components/home/GithubOscillograph.astro'),
+      'utf8'
+    );
+    const identity = fs.readFileSync(
+      path.join(ROOT, 'src/data/identity.ts'),
+      'utf8'
+    );
+    const ribbon = fs.readFileSync(
+      path.join(ROOT, 'src/components/home/CinemaEconomistRibbon.astro'),
+      'utf8'
+    );
+    expect(identity).toContain("id: 'lyraedu'");
+    expect(identity).toContain("id: 'brave'");
+    expect(identity).toContain("id: 'zen-browser'");
+    expect(identity).not.toMatch(/me50|code50|revanth/i);
+    expect(ghComp).toContain('GITHUB_ORGS');
+    expect(ghComp).not.toContain('LYRA · MITRA · BLAB · RUSTLE');
+    expect(ribbon).toContain('EconomistWordmark');
   });
 
   it('wires Option A nightly deploy-hook static rebuild with safe fallback', () => {

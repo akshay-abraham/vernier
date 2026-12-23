@@ -1,4 +1,5 @@
 ---
+import EconomistWordmark from '@/components/icons/EconomistWordmark.astro';
 import { FEATURED_FILMS } from '@/lib/films';
 
 const reelFilms = FEATURED_FILMS;
@@ -113,14 +114,18 @@ const reelFilms = FEATURED_FILMS;
       <div class="economist-inner">
         <span class="economist-kicker">WEEKLY READING · ~3 YEARS</span>
         <h3 class="economist-title">
-          Reading <em>The Economist.</em>
+          <span>Reading</span>{' '}
+          <span class="economist-title-lockup">
+            <EconomistWordmark size="heading" />
+            <span>.</span>
+          </span>
         </h3>
         <p class="economist-copy">
           My longest-running habit outside code is reading{' '}
-          <strong>The Economist</strong> every week, about three years now after
-          reading <em>The Hindu</em> earlier. Following technology, policy,
-          science, and economics keeps my product thinking grounded in how the
-          world actually moves.
+          <EconomistWordmark size="body" /> every week, about three years now
+          after reading <em>The Hindu</em> earlier. Following technology,
+          policy, science, and economics keeps my product thinking grounded in
+          how the world actually moves.
         </p>
 
         <div class="economist-ledger">

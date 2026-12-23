@@ -26,6 +26,19 @@ export interface AwardRecord {
   url?: string;
 }
 
+export interface GithubOrganization {
+  id: string;
+  name: string;
+  handle: string;
+  bio: string;
+  website: string;
+  websiteLabel: string;
+  githubUrl: string;
+  verified: boolean;
+  iconType: 'image' | 'brand';
+  iconRef: string;
+}
+
 export const SITE_URL = 'https://akshayabraham.vercel.app';
 export const GOOGLE_SITE_VERIFICATION =
   '-ggF-eMSfmD9YH-4yLzcQDEjUmv9WBmZuwxjsFAHifA';
@@ -301,3 +314,45 @@ export const IDENTITY = {
 export const SAME_AS_URLS: string[] = IDENTITY.officialProfiles.map(
   (profile) => profile.url
 );
+
+/**
+ * Curated GitHub organizations Akshay Abraham belongs to or contributes to.
+ */
+export const GITHUB_ORGS: GithubOrganization[] = [
+  {
+    id: 'lyraedu',
+    name: 'Lyra',
+    handle: '@lyraedu',
+    bio: 'Home of Lyra. Thoughtful tools for learning and well-being.',
+    website: 'https://lyraedu.app',
+    websiteLabel: 'lyraedu.app',
+    githubUrl: 'https://github.com/lyraedu',
+    verified: true,
+    iconType: 'image',
+    iconRef: '/projects/lyra.svg',
+  },
+  {
+    id: 'brave',
+    name: 'Brave Software',
+    handle: '@brave',
+    bio: 'Reinventing the browser, user-first for speed, privacy, better ads, and beyond.',
+    website: 'https://brave.com',
+    websiteLabel: 'brave.com',
+    githubUrl: 'https://github.com/brave',
+    verified: true,
+    iconType: 'brand',
+    iconRef: 'brave',
+  },
+  {
+    id: 'zen-browser',
+    name: 'Zen Browser',
+    handle: '@zen-browser',
+    bio: 'Stay focused, browse fast.',
+    website: 'https://zen-browser.app',
+    websiteLabel: 'zen-browser.app',
+    githubUrl: 'https://github.com/zen-browser',
+    verified: false,
+    iconType: 'brand',
+    iconRef: 'zenbrowser',
+  },
+];

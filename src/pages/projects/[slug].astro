@@ -216,15 +216,15 @@ const DISCIPLINE_LABEL: Record<string, string> = {
           </section>
         )}
 
-        {/* Dedicated measured RSS table on Blab dossier */}
+        {/* Dedicated measured PSS table on Blab dossier */}
         {project.id === 'blab' && (
           <section
             class="rounded-3xl border p-6"
             style="background: #171513; color: var(--surface-elevated); border-color: rgba(246, 242, 233, 0.18);"
-            aria-label="Blab measured RSS comparison"
+            aria-label="Blab measured PSS comparison"
           >
             <p class="eyebrow" style="color: var(--brass);">
-              Measured Memory Telemetry (0.3.0 · Groq · Wayland)
+              Measured Physical Memory (PSS · 0.3.0 · Wayland)
             </p>
             <div class="ram-gauge mt-3">
               <div class="ram-row">
@@ -233,7 +233,7 @@ const DISCIPLINE_LABEL: Record<string, string> = {
                   <div class="ram-fill is-idle" />
                 </div>
                 <span style="color: var(--jade); text-align: right;">
-                  5.9 MiB
+                  4.0 MiB
                 </span>
               </div>
               <div class="ram-row">
@@ -242,7 +242,7 @@ const DISCIPLINE_LABEL: Record<string, string> = {
                   <div class="ram-fill is-peak" />
                 </div>
                 <span style="color: var(--brass); text-align: right;">
-                  24.2 MiB
+                  11.9 MiB
                 </span>
               </div>
               <div class="ram-row">

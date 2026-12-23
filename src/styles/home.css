@@ -1077,14 +1077,14 @@
 }
 
 .ram-fill.is-idle {
-  width: 3.5%;
-  min-width: 10px;
+  width: 2.2%;
+  min-width: 8px;
   background: var(--jade);
 }
 
 .ram-fill.is-peak {
-  width: 8.5%;
-  min-width: 24px;
+  width: 5.2%;
+  min-width: 16px;
   background: var(--brass);
 }
 

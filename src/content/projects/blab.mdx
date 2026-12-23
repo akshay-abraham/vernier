@@ -9,9 +9,9 @@ status: shipped
 description: Hold Meta + Space, speak, and release to transcribe. Modular native Rust dictation for Linux Wayland using Groq Whisper, 25-second pause-aware chunks, and instant clipboard delivery.
 metrics:
   - label: Idle Listener
-    value: 5.9 MiB
+    value: 4.0 MiB PSS
   - label: Active Peak
-    value: 24.2 MiB
+    value: 11.9 MiB PSS
   - label: Packages
     value: Cargo · Fedora COPR
 tags:
@@ -33,4 +33,4 @@ Built on a 13-year-old laptop with no RAM to waste, Blab treats voice dictation 
 
 ## Measured performance
 
-An event-driven Rust hotkey listener sits at **5.9 MiB** RSS while idle. Recording and Groq Whisper transcription spin up a worker peaking at **24.2 MiB** sampled RSS and exit immediately after delivery, with audio saved locally for 15 days for offline recovery via `blab retry`.
+An event-driven Rust hotkey listener sits at **4.0 MiB** PSS (5.9 MiB RSS) with **0 CPU ticks** while idle. Recording and Groq Whisper transcription spin up a worker peaking at **10.7 to 11.9 MiB** sampled PSS across helpers and exit immediately after delivery, with audio saved locally for 15 days for offline recovery via `blab retry`.
