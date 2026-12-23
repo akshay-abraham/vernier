@@ -1,25 +1,6 @@
 import { reelLevel } from './projector';
 import { getFoley } from '@/lib/foley';
 
-const ROLE_NOTES: Record<string, { tag: string; copy: string }> = {
-  product: {
-    tag: 'PRIMARY',
-    copy: 'Shaping human-centered tools from real friction to shipped software.',
-  },
-  lyra: {
-    tag: '4X PODIUM',
-    copy: 'Building Lyra across Web, Android, and iOS for deep student reasoning.',
-  },
-  systems: {
-    tag: 'NATIVE',
-    copy: 'Crafting lean Rust, Wayland, and GPUI utilities on Fedora KDE.',
-  },
-  cinema: {
-    tag: 'FIELD NOTE',
-    copy: 'Logging 200+ watched films and reading The Economist every week.',
-  },
-};
-
 let stackScrollCleanup: (() => void) | null = null;
 let orgPopoverCleanup: (() => void) | null = null;
 
@@ -65,43 +46,6 @@ export function bootHomeCover(): void {
   const foley = getFoley();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(any-hover: hover)').matches;
-
-  // 1. Interactive Role Dial
-  const dialButtons = document.querySelectorAll<HTMLButtonElement>(
-    '[data-role-dial-btn]'
-  );
-  const tagEl = document.getElementById('roleDialTag');
-  const copyEl = document.getElementById('roleDialCopy');
-
-  dialButtons.forEach((btn, idx) => {
-    if (btn.dataset.bound === 'true') return;
-    btn.dataset.bound = 'true';
-
-    btn.addEventListener('click', (e) => {
-      const roleKey = btn.dataset.roleKey ?? 'product';
-      const note = ROLE_NOTES[roleKey];
-      if (!note) return;
-
-      dialButtons.forEach((other) => {
-        other.setAttribute('aria-pressed', String(other === btn));
-      });
-
-      if (tagEl) tagEl.textContent = note.tag;
-      if (copyEl) copyEl.textContent = note.copy;
-
-      foley.detent(0.95 + idx * 0.065);
-      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      window.dispatchEvent(
-        new CustomEvent('atelier:pulse', {
-          detail: {
-            x: rect.left + rect.width * 0.5,
-            y: rect.top + rect.height * 0.5,
-            strength: 0.72,
-          },
-        })
-      );
-    });
-  });
 
   // Click confirms release. Cancelled gestures never trigger the snap.
   function bindCardSound(element: HTMLElement, pitch: number) {

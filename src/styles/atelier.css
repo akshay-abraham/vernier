@@ -163,10 +163,6 @@ html[data-og-capture='true'] .cover-telemetry-bar {
   margin-bottom: 14px;
 }
 
-html[data-og-capture='true'] .role-dial {
-  margin-bottom: 12px;
-}
-
 html[data-og-capture='true'] .cover-title {
   font-size: 5.1rem;
   line-height: 0.88;

@@ -64,54 +64,6 @@ const innerTicks = Array.from({ length: 24 }, (_, i) => {
       <!-- Mobile Split Lockup: Monumental Name + Chamfered Portrait ABOVE THE FOLD -->
       <div class="cover-headline-row">
         <div>
-          <!-- Role Dial (desktop above title, kept compact on mobile right below split row) -->
-          <div
-            class="role-dial role-dial-desktop"
-            role="group"
-            aria-label="Focus area selector"
-          >
-            <button
-              type="button"
-              class="role-dial-btn"
-              data-role-dial-btn
-              data-role-key="product"
-              aria-pressed="true"
-            >
-              <span class="dial-idx">01</span>
-              <span>Product Builder</span>
-            </button>
-            <button
-              type="button"
-              class="role-dial-btn"
-              data-role-dial-btn
-              data-role-key="lyra"
-              aria-pressed="false"
-            >
-              <span class="dial-idx">02</span>
-              <span>Lyra</span>
-            </button>
-            <button
-              type="button"
-              class="role-dial-btn"
-              data-role-dial-btn
-              data-role-key="systems"
-              aria-pressed="false"
-            >
-              <span class="dial-idx">03</span>
-              <span>Rust &amp; Linux</span>
-            </button>
-            <button
-              type="button"
-              class="role-dial-btn"
-              data-role-dial-btn
-              data-role-key="cinema"
-              aria-pressed="false"
-            >
-              <span class="dial-idx">04</span>
-              <span>Cinema &amp; Print</span>
-            </button>
-          </div>
-
           <h1 id="cover-heading" class="cover-title">
             <span class="cover-title-line">Akshay</span>
             <span class="cover-title-line">
@@ -145,63 +97,6 @@ const innerTicks = Array.from({ length: 24 }, (_, i) => {
           </div>
         </a>
       </div>
-
-      <!-- Mobile-only Role Dial directly below title+portrait row -->
-      <div
-        class="role-dial role-dial-mobile"
-        role="group"
-        aria-label="Focus area selector"
-      >
-        <button
-          type="button"
-          class="role-dial-btn"
-          data-role-dial-btn
-          data-role-key="product"
-          aria-pressed="true"
-        >
-          <span class="dial-idx">01</span>
-          <span>Builder</span>
-        </button>
-        <button
-          type="button"
-          class="role-dial-btn"
-          data-role-dial-btn
-          data-role-key="lyra"
-          aria-pressed="false"
-        >
-          <span class="dial-idx">02</span>
-          <span>Lyra</span>
-        </button>
-        <button
-          type="button"
-          class="role-dial-btn"
-          data-role-dial-btn
-          data-role-key="systems"
-          aria-pressed="false"
-        >
-          <span class="dial-idx">03</span>
-          <span>Rust</span>
-        </button>
-        <button
-          type="button"
-          class="role-dial-btn"
-          data-role-dial-btn
-          data-role-key="cinema"
-          aria-pressed="false"
-        >
-          <span class="dial-idx">04</span>
-          <span>Cinema</span>
-        </button>
-      </div>
-
-      <p class="role-dial-readout" aria-live="polite">
-        <span id="roleDialTag" class="role-dial-tag">
-          PRIMARY
-        </span>
-        <span id="roleDialCopy">
-          Shaping human-centered tools from real friction to shipped software.
-        </span>
-      </p>
 
       <p class="cover-lead">
         Product builder from Kottayam leading <strong>Lyra</strong>, a safer AI
