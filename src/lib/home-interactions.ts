@@ -22,6 +22,41 @@ const ROLE_NOTES: Record<string, { tag: string; copy: string }> = {
 let stackScrollCleanup: (() => void) | null = null;
 let orgPopoverCleanup: (() => void) | null = null;
 
+// Coalesce high-frequency pointer events and keep layout reads ahead of style writes.
+function bindCardTilt(
+  card: HTMLElement,
+  update: (x: number, y: number) => void,
+  reset?: () => void
+) {
+  let frame = 0;
+  let x = 0;
+  let y = 0;
+  const render = () => {
+    frame = 0;
+    const { left, top, width, height } = card.getBoundingClientRect();
+    if (!width || !height) return;
+    const px = Math.max(0, Math.min(1, (x - left) / width));
+    const py = Math.max(0, Math.min(1, (y - top) / height));
+    card.style.setProperty('--card-gx', `${(px * 100).toFixed(1)}%`);
+    card.style.setProperty('--card-gy', `${(py * 100).toFixed(1)}%`);
+    update(px, py);
+  };
+  card.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+    x = event.clientX;
+    y = event.clientY;
+    if (!frame) frame = requestAnimationFrame(render);
+  });
+  const clear = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    card.style.transform = '';
+    reset?.();
+  };
+  card.addEventListener('pointerleave', clear);
+  card.addEventListener('pointercancel', clear);
+}
+
 export function bootHomeCover(): void {
   if (typeof window === 'undefined') return;
 
@@ -82,31 +117,27 @@ export function bootHomeCover(): void {
   if (card && finePointer && !reduced && card.dataset.bound !== 'true') {
     card.dataset.bound = 'true';
 
-    card.addEventListener('pointermove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
-      const nx = (px - 0.5) * 2;
-      const ny = (py - 0.5) * 2;
-      const rotY = nx * 7.5;
-      const rotX = -ny * 7.5;
-      card.style.setProperty('--card-gx', `${(px * 100).toFixed(1)}%`);
-      card.style.setProperty('--card-gy', `${(py * 100).toFixed(1)}%`);
-      card.style.transform = `perspective(950px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-2px)`;
+    bindCardTilt(
+      card,
+      (px, py) => {
+        const nx = (px - 0.5) * 2;
+        const ny = (py - 0.5) * 2;
+        const rotY = nx * 7.5;
+        const rotX = -ny * 7.5;
+        card.style.transform = `perspective(950px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-2px)`;
 
-      if (azEl) {
-        const az = Math.round((nx + 1) * 0.5 * 360)
-          .toString()
-          .padStart(3, '0');
-        const el = Math.round(ny * -45);
-        azEl.textContent = `AZ ${az}° · EL ${el >= 0 ? `+${el}` : el}°`;
+        if (azEl) {
+          const az = Math.round((nx + 1) * 0.5 * 360)
+            .toString()
+            .padStart(3, '0');
+          const el = Math.round(ny * -45);
+          azEl.textContent = `AZ ${az}° · EL ${el >= 0 ? `+${el}` : el}°`;
+        }
+      },
+      () => {
+        if (azEl) azEl.textContent = 'AZ 095° · EL +12°';
       }
-    });
-
-    card.addEventListener('pointerleave', () => {
-      card.style.transform = '';
-      if (azEl) azEl.textContent = 'AZ 095° · EL +12°';
-    });
+    );
 
     card.addEventListener('click', (e) => {
       const rect = card.getBoundingClientRect();
@@ -331,8 +362,9 @@ export function bootHomeCover(): void {
     ghCells.forEach((cell) => {
       if (cell.dataset.bound === 'true') return;
       cell.dataset.bound = 'true';
-      cell.addEventListener('pointerenter', () => {
-        if (finePointer) inspectCell(cell, false);
+      cell.addEventListener('pointerenter', (event) => {
+        if (finePointer && event.pointerType !== 'touch')
+          inspectCell(cell, false);
       });
       cell.addEventListener('focus', () => inspectCell(cell, false));
       cell.addEventListener('click', () => inspectCell(cell, true));
@@ -363,18 +395,10 @@ export function bootHomeCover(): void {
         printCard.dataset.cardBound !== 'true'
       ) {
         printCard.dataset.cardBound = 'true';
-        printCard.addEventListener('pointermove', (e) => {
-          const rect = printCard.getBoundingClientRect();
-          const px = (e.clientX - rect.left) / rect.width;
-          const py = (e.clientY - rect.top) / rect.height;
+        bindCardTilt(printCard, (px, py) => {
           const rotY = (px - 0.5) * 11;
           const rotX = -(py - 0.5) * 11;
-          printCard.style.setProperty('--card-gx', `${(px * 100).toFixed(1)}%`);
-          printCard.style.setProperty('--card-gy', `${(py * 100).toFixed(1)}%`);
           printCard.style.transform = `perspective(820px) rotate(0deg) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-7px)`;
-        });
-        printCard.addEventListener('pointerleave', () => {
-          printCard.style.transform = '';
         });
       }
 
