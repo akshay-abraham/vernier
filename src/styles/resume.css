@@ -10,6 +10,8 @@
 }
 
 .resume-toolbar {
+  max-width: 980px;
+  margin-inline: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -146,6 +148,10 @@
   text-transform: uppercase;
 }
 
+.resume-mark-line svg {
+  color: var(--ink);
+}
+
 .resume-name {
   margin: 0;
   font-family: var(--font-display);
@@ -184,6 +190,13 @@
   color: var(--ink);
   text-decoration: none;
   border-bottom: 1px solid var(--hairline-strong);
+}
+
+.resume-coords-meta {
+  margin-top: 2px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
 }
 
 @media (any-hover: hover) {
@@ -347,6 +360,10 @@
 
 .resume-award-title {
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
   font-family: var(--font-display);
   font-size: 14px;
   font-weight: 800;
@@ -355,7 +372,7 @@
 
 .resume-award-proj {
   display: inline-block;
-  margin-left: 6px;
+  margin-left: 0;
   padding: 1px 6px;
   border-radius: 5px;
   background: var(--vermilion-tint);
@@ -487,6 +504,17 @@
   color: var(--muted);
 }
 
+.resume-footer-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (any-hover: hover) {
+  .resume-footer-link:hover {
+    color: var(--vermilion);
+  }
+}
+
 @media (max-width: 860px) {
   .resume-grid {
     grid-template-columns: 1fr;
@@ -500,42 +528,372 @@
   }
 }
 
-/* ---------- PRINT-GRADE A4 OUTPUT ---------- */
+/* ---------- PRECISION-ENGINEERED 1-PAGE SWISS A4 PRINT OUTPUT ---------- */
 @media print {
   @page {
-    size: A4;
-    margin: 11mm;
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   html,
   body {
-    background: #ffffff !important;
+    width: 210mm !important;
+    height: 296.4mm !important;
+    min-height: 0 !important;
+    background: #f6f2e9 !important;
     color: #161412 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    line-height: 1.42 !important;
   }
 
+  /* Strip all interactive website chrome from printed / PDF output */
+  #atelier-field-canvas,
+  .vernier-header,
+  .vernier-ruler,
+  .vernier-shutter,
+  .corner-sfx-pill,
+  .vernier-toast,
+  .site-footer,
+  #vernier-companion-layer,
+  .kde-term-backdrop,
+  .kde-term-window,
+  .photo-lightbox,
   .resume-toolbar {
     display: none !important;
   }
 
+  main#main-content {
+    position: static !important;
+    transform: none !important;
+    opacity: 1 !important;
+    animation: none !important;
+    width: 210mm !important;
+    height: 296.4mm !important;
+    overflow: hidden !important;
+  }
+
   .resume-stage {
-    padding: 0 !important;
+    width: 210mm !important;
+    height: 296.4mm !important;
     max-width: none !important;
+    padding: 5.5mm 6mm !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
   }
 
   .resume-sheet {
+    width: 100% !important;
+    height: 100% !important;
     max-width: none !important;
-    border: 0 !important;
-    border-radius: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border: 1px solid rgba(22, 20, 18, 0.22) !important;
+    border-radius: 13px !important;
     box-shadow: none !important;
-    background: #ffffff !important;
+    background: #fffdf9 !important;
+    overflow: hidden !important;
+  }
+
+  .resume-top-rule {
+    height: 4px !important;
+    background: #e63b1e !important;
+    flex-shrink: 0 !important;
   }
 
   .resume-sheet-inner {
-    padding: 12px 0 0 !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 6mm 7mm 5mm !important;
+    box-sizing: border-box !important;
+  }
+
+  .resume-header {
+    padding-bottom: 10px !important;
+    gap: 8px 18px !important;
+    border-bottom: 1.5px solid #161412 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .resume-id-block {
+    gap: 2.5px !important;
+  }
+
+  .resume-mark-line {
+    font-size: 7.2pt !important;
+    gap: 6.5px !important;
+    letter-spacing: 0.13em !important;
+    color: #e63b1e !important;
+  }
+
+  .resume-mark-line svg {
+    color: #161412 !important;
+  }
+
+  .resume-name {
+    font-size: 23pt !important;
+    line-height: 0.98 !important;
+    letter-spacing: -0.038em !important;
+    color: #161412 !important;
+  }
+
+  .resume-alt-name {
+    font-size: 7.8pt !important;
+    color: #5f584f !important;
+  }
+
+  .resume-role {
+    margin-top: 1.5px !important;
+    font-size: 9.4pt !important;
+    color: #2a2622 !important;
+  }
+
+  .resume-coords-block {
+    gap: 3px !important;
+    font-size: 7.8pt !important;
+    align-items: flex-end !important;
+    color: #2a2622 !important;
+  }
+
+  .resume-coords-block a {
+    color: #161412 !important;
+    padding-bottom: 1px !important;
+    border-bottom: 1px solid rgba(22, 20, 18, 0.24) !important;
+  }
+
+  .resume-coords-meta {
+    margin-top: 2px !important;
+    font-size: 6.9pt !important;
+    letter-spacing: 0.08em !important;
+    color: #5f584f !important;
   }
 
   .resume-grid {
-    grid-template-columns: 1.55fr 0.95fr !important;
-    gap: 24px !important;
+    flex: 1 1 auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 0.92fr) !important;
+    gap: 19px !important;
+    padding-top: 11px !important;
+    padding-bottom: 6px !important;
+  }
+
+  .resume-col-main {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 11px !important;
+  }
+
+  .resume-col-side {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 22.5px !important;
+  }
+
+  .resume-section {
+    break-inside: auto !important;
+  }
+
+  .resume-sec-head {
+    font-size: 7.1pt !important;
+    padding-bottom: 3.5px !important;
+    margin-bottom: 6.5px !important;
+    letter-spacing: 0.1em !important;
+    white-space: nowrap !important;
+    border-bottom: 1px solid rgba(22, 20, 18, 0.24) !important;
+    color: #b82910 !important;
+  }
+
+  .resume-sec-head span:last-child {
+    color: #5f584f !important;
+  }
+
+  .resume-summary {
+    font-size: 8.3pt !important;
+    line-height: 1.44 !important;
+    color: #2a2622 !important;
+  }
+
+  .resume-projects-list {
+    gap: 6.5px !important;
+  }
+
+  .resume-project-item {
+    padding-bottom: 6px !important;
+    border-bottom: 1px dashed rgba(22, 20, 18, 0.14) !important;
+    break-inside: avoid !important;
+  }
+
+  .resume-project-item:last-child {
+    padding-bottom: 0 !important;
+    border-bottom: 0 !important;
+  }
+
+  .resume-proj-name {
+    font-size: 9.6pt !important;
+    color: #161412 !important;
+  }
+
+  .resume-proj-name span {
+    font-size: 6.8pt !important;
+    margin-left: 5.5px !important;
+    color: #5f584f !important;
+  }
+
+  .resume-proj-year {
+    font-size: 6.8pt !important;
+    color: #5f584f !important;
+  }
+
+  .resume-proj-desc {
+    margin-top: 2px !important;
+    font-size: 7.8pt !important;
+    line-height: 1.38 !important;
+    color: #2a2622 !important;
+  }
+
+  .resume-proj-foot {
+    margin-top: 2.5px !important;
+    font-size: 6.9pt !important;
+    color: #5f584f !important;
+  }
+
+  .resume-proj-links {
+    gap: 8px !important;
+  }
+
+  .resume-proj-links a {
+    color: #b82910 !important;
+  }
+
+  .resume-awards-list {
+    gap: 5.5px !important;
+  }
+
+  .resume-award-item {
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+    gap: 8px !important;
+    align-items: baseline !important;
+    break-inside: avoid !important;
+  }
+
+  .resume-award-date {
+    font-size: 6.5pt !important;
+    letter-spacing: 0.015em !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    color: #5f584f !important;
+  }
+
+  .resume-award-title {
+    gap: 2px 5px !important;
+    font-size: 8.2pt !important;
+    line-height: 1.28 !important;
+    color: #161412 !important;
+  }
+
+  .resume-award-proj {
+    font-size: 6.4pt !important;
+    padding: 0.5px 4.5px !important;
+    border-radius: 4px !important;
+    margin-left: 0 !important;
+    background: rgba(230, 59, 30, 0.09) !important;
+    color: #b82910 !important;
+  }
+
+  .resume-award-proj.is-mitra {
+    background: rgba(22, 74, 65, 0.1) !important;
+    color: #164a41 !important;
+  }
+
+  .resume-award-proj.is-yc {
+    background: rgba(230, 177, 67, 0.22) !important;
+    color: #7c5607 !important;
+  }
+
+  .resume-award-summary {
+    margin-top: 1.5px !important;
+    font-size: 7.45pt !important;
+    line-height: 1.35 !important;
+    color: #5f584f !important;
+  }
+
+  .resume-stack-group {
+    margin-bottom: 8.5px !important;
+  }
+
+  .resume-stack-group:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .resume-stack-label {
+    font-size: 7.2pt !important;
+    margin-bottom: 2px !important;
+    color: #161412 !important;
+  }
+
+  .resume-stack-values {
+    font-size: 7.8pt !important;
+    line-height: 1.44 !important;
+    color: #5f584f !important;
+  }
+
+  .resume-profiles-list {
+    gap: 6px !important;
+  }
+
+  .resume-profiles-list a {
+    font-size: 7.6pt !important;
+    padding-bottom: 4.5px !important;
+    color: #2a2622 !important;
+    border-bottom: 1px solid rgba(22, 20, 18, 0.12) !important;
+  }
+
+  .resume-profiles-list a span:first-child {
+    gap: 6px !important;
+    color: #161412 !important;
+  }
+
+  .resume-profiles-list svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  .resume-edu-school {
+    font-size: 8.9pt !important;
+    line-height: 1.3 !important;
+    color: #161412 !important;
+  }
+
+  .resume-edu-meta {
+    margin-top: 3.5px !important;
+    font-size: 7.8pt !important;
+    line-height: 1.48 !important;
+    color: #5f584f !important;
+  }
+
+  .resume-lang-list {
+    gap: 4.5px !important;
+    font-size: 7.8pt !important;
+    line-height: 1.42 !important;
+    color: #2a2622 !important;
+  }
+
+  .resume-sheet-footer {
+    margin-top: auto !important;
+    padding-top: 7.5px !important;
+    border-top: 1px solid rgba(22, 20, 18, 0.22) !important;
+    font-size: 6.9pt !important;
+    letter-spacing: 0.1em !important;
+    color: #5f584f !important;
+    flex-shrink: 0 !important;
   }
 }

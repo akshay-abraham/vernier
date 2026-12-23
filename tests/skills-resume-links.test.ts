@@ -59,7 +59,38 @@ describe('Slice 6B: Skills Patchbay, Swiss Print Resume, and Links Portal', () =
     );
     expect(skillsPage).toContain('DefinedTermSet');
     expect(resumeCss).toContain('@media print');
-    expect(resumeCss).toContain('size: A4');
+    expect(resumeCss).toContain('size: A4 portrait');
+    expect(resumeCss).toContain('print-color-adjust: exact');
+    expect(resumeCss).toContain('.vernier-header');
+    expect(resumeCss).toContain('.site-footer');
     expect(linksPage).toContain('me noopener noreferrer');
+
+    const resumePage = fs.readFileSync(
+      path.join(ROOT, 'src/pages/resume.astro'),
+      'utf8'
+    );
+    expect(resumePage).not.toContain('resumePrintBtn');
+    expect(resumePage).not.toContain('Print / Save PDF');
+    expect(resumePage).toContain('Open PDF ↗');
+    expect(resumePage).toContain('resume-action-btn is-primary');
+
+    const pdfPath = path.join(ROOT, 'public/Portfolio.pdf');
+    expect(fs.existsSync(pdfPath)).toBe(true);
+    expect(fs.statSync(pdfPath).size).toBeGreaterThan(50_000);
+
+    const pdfRaw = fs.readFileSync(pdfPath, 'latin1');
+    const countMatch = pdfRaw.match(/\/Type\s*\/Pages[\s\S]*?\/Count\s+(\d+)/);
+    const pageMatches = pdfRaw.match(/\/Type\s*\/Page\b/g) ?? [];
+    const pageCount = countMatch ? Number(countMatch[1]) : pageMatches.length;
+    expect(pageCount).toBe(1);
+
+    const uris = [...pdfRaw.matchAll(/\/URI\s*\(([^)]+)\)/g)].map((m) => m[1]);
+    expect(uris.length).toBeGreaterThanOrEqual(20);
+    expect(
+      uris.some((u) => /^https?:\/\/(localhost|127\.0\.0\.1)\b/i.test(u))
+    ).toBe(false);
+    const normalizedUris = uris.map((u) => u.replace(/\/$/, '').toLowerCase());
+    expect(new Set(normalizedUris).size).toBe(normalizedUris.length);
+    expect(uris.some((u) => u.endsWith('/resume'))).toBe(true);
   });
 });

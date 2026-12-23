@@ -38,46 +38,30 @@ const resumeJsonLd = {
       <div class="resume-toolbar-meta">
         <span class="resume-toolbar-code">
           <span class="resume-toolbar-led" aria-hidden="true"></span>
-          <span>VERNIER MONOGRAPH // A4 PRINT EDITION</span>
+          <span>VERNIER MONOGRAPH // A4 EDITION</span>
         </span>
         <span class="resume-toolbar-sub">
-          Generated from the same single-source data as Portfolio.pdf.
+          One-page Swiss editorial resume of {IDENTITY.name}.
         </span>
       </div>
 
       <div class="resume-toolbar-actions">
-        <button
-          type="button"
-          id="resumePrintBtn"
-          class="resume-action-btn is-primary"
-          data-foley="detent"
-        >
-          <span>Print / Save PDF</span>
-        </button>
         <a
           href={IDENTITY.resumePdf}
           target="_blank"
           rel="noopener noreferrer"
-          class="resume-action-btn"
-          data-foley="tick"
+          class="resume-action-btn is-primary"
+          data-foley="detent"
         >
-          <span>Open Portfolio.pdf ↗</span>
+          <span>Open PDF ↗</span>
         </a>
-        <button
-          type="button"
-          id="resumeCopyEmailBtn"
-          class="resume-action-btn"
-          data-copy-email={IDENTITY.email}
-          data-foley="tick"
-        >
-          <span>Copy Email</span>
-        </button>
       </div>
     </div>
 
     <!-- Swiss Editorial A4 Monograph Sheet -->
     <article
       class="resume-sheet"
+      data-site-url={SITE_URL}
       aria-label="Curriculum Vitae of Akshay Abraham"
     >
       <div class="resume-top-rule" aria-hidden="true"></div>
@@ -98,20 +82,9 @@ const resumeJsonLd = {
             <a href={SITE_URL} target="_blank" rel="noopener noreferrer">
               {SITE_URL.replace(/^https?:\/\//, '')}
             </a>
-            <a
-              href="https://github.com/akshay-abraham"
-              target="_blank"
-              rel="me noopener noreferrer"
-            >
-              github.com/akshay-abraham
-            </a>
-            <a
-              href="https://www.linkedin.com/in/akshayabraham37/"
-              target="_blank"
-              rel="me noopener noreferrer"
-            >
-              linkedin.com/in/akshayabraham37
-            </a>
+            <span class="resume-coords-meta">
+              {IDENTITY.location.coordinates}
+            </span>
           </div>
         </header>
 
@@ -317,7 +290,15 @@ const resumeJsonLd = {
             {IDENTITY.name} · {IDENTITY.location.label}
           </span>
           <span>
-            VERNIER EDITION · {SITE_URL.replace(/^https?:\/\//, '')}/resume
+            VERNIER EDITION ·{' '}
+            <a
+              href={`${SITE_URL}/resume`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="resume-footer-link"
+            >
+              {SITE_URL.replace(/^https?:\/\//, '')}/resume
+            </a>
           </span>
         </footer>
       </div>
@@ -325,28 +306,25 @@ const resumeJsonLd = {
   </section>
 
   <script>
-    function bootResumeActions() {
-      const printBtn = document.getElementById('resumePrintBtn');
-      if (printBtn && printBtn.dataset.bound !== 'true') {
-        printBtn.dataset.bound = 'true';
-        printBtn.addEventListener('click', () => window.print());
-      }
-
-      const copyBtn = document.getElementById('resumeCopyEmailBtn');
-      if (copyBtn && copyBtn.dataset.bound !== 'true') {
-        copyBtn.dataset.bound = 'true';
-        copyBtn.addEventListener('click', async () => {
-          const email = copyBtn.getAttribute('data-copy-email') ?? '';
-          try {
-            await navigator.clipboard.writeText(email);
-            window.__vernierToast?.(`Copied ${email}`);
-          } catch {
-            window.__vernierToast?.(email);
-          }
-        });
-      }
+    function syncCanonicalPrintLinks() {
+      const sheet = document.querySelector<HTMLElement>('.resume-sheet');
+      const siteUrl = sheet?.dataset.siteUrl?.replace(/\/$/, '');
+      if (!sheet || !siteUrl) return;
+      sheet.querySelectorAll<HTMLAnchorElement>('a[href^="/"]').forEach((a) => {
+        const relPath = a.getAttribute('href');
+        if (relPath) a.href = `${siteUrl}${relPath}`;
+      });
     }
-    document.addEventListener('astro:page-load', bootResumeActions);
-    bootResumeActions();
+
+    function bootResumePdfLinks() {
+      if (new URLSearchParams(window.location.search).has('pdf')) {
+        syncCanonicalPrintLinks();
+      }
+      window.removeEventListener('beforeprint', syncCanonicalPrintLinks);
+      window.addEventListener('beforeprint', syncCanonicalPrintLinks);
+    }
+
+    document.addEventListener('astro:page-load', bootResumePdfLinks);
+    bootResumePdfLinks();
   </script>
 </AtelierLayout>
