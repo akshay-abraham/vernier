@@ -1,20 +1,6 @@
 import { FrameClock } from './frame-clock';
-/**
- * Vernier Full-Viewport Orbital Field (1:1 Raw WebGL2 RGBA16F Ping-Pong FBO)
- *
- * Implements the exact blue-noise FBO particle kinematics studied from
- * modern WebGL orbital fields (coordinate half-height H = 0.2257, viscous
- * spring-lagged radial wake, multi-octave ocean flow, swirling orientation
- * murmuration, and full-viewport sweeping halo) in zero-dependency raw WebGL2:
- * - Zero Three.js bundle overhead (~4 KB minified, < 0.6 ms/frame GPU)
- * - Full-viewport dynamic contrast: capsules emerge sharply from calm paper,
- *   surge 4x in size along the liquid breathing crest, and swim in billowing
- *   simplex currents even when untouched
- * - Vibrant Vernier 3-stop palette (Signal Vermilion, Solar Brass, Luminous Pine
- *   Teal) with velocity-modulated depth and zero purple
- * - Smooth full-screen cursor following that completely ignores interactive UI
- *   button/link clicks (zero filter-click runaway or glitching)
- */
+// The simulation uses a floating point framebuffer when available, a stateless
+// WebGL shader otherwise, and Canvas 2D on browsers without WebGL2.
 
 export interface FieldNode {
   x: number;
@@ -308,6 +294,7 @@ uniform vec2 uRipplePos;
 uniform float uRippleRadius;
 uniform float uRippleAlpha;
 uniform int uFirstFrame;
+uniform float uStep;
 
 out vec4 outState;
 
@@ -325,8 +312,9 @@ void main() {
   float time = uTime * 0.5;
   vec2 curentPos = refPos;
 
-  // Previous displacement offset from rest position (decays smoothly at 0.8 per frame)
-  vec2 pos = (pFrame.xy - refPos) * 0.8;
+  // uStep is elapsed time in reference 60 Hz frames.
+  float retention = pow(0.8, uStep);
+  vec2 pos = (pFrame.xy - refPos) * retention;
 
   float dist = distance(curentPos, uRingPos);
   float noise0 = snoise(vec3(curentPos * 0.2 + vec2(18.4924, 72.9744), time * 0.5));
@@ -383,11 +371,11 @@ void main() {
 
   // Spring-lagged scale & velocity (creates hypnotic trailing wake)
   float scaleDiff = max(0.0, t) - scale;
-  scale += scaleDiff * 0.2;
+  scale += scaleDiff * (1.0 - retention);
 
   vec2 finalPos = curentPos + disp + (pos * 0.25);
 
-  velocity = velocity * 0.5 + scale * 0.25;
+  velocity = mix(scale * 0.5, velocity, pow(0.5, uStep));
 
   outState = vec4(finalPos, scale, velocity);
 }
@@ -623,11 +611,7 @@ function mountFallback2D(canvas: HTMLCanvasElement): () => void {
   const clock = new FrameClock();
 
   const isMobile = () => width < 768;
-  let points = generatePoissonPoints(
-    isMobile() ? 0.022 : 0.019,
-    isMobile() ? 320 : 620,
-    width / Math.max(1, height)
-  );
+  let points: ReturnType<typeof generatePoissonPoints>;
   const ring = { x: 0, y: 0, tx: 0, ty: 0 };
   let pointerActive = false;
 
@@ -709,17 +693,23 @@ function mountFallback2D(canvas: HTMLCanvasElement): () => void {
     pointerActive = false;
   };
 
-  resize();
-  if (!motionQuery.matches) {
+  const syncMotion = () => {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+    if (motionQuery.matches) return draw(0);
     clock.reset(performance.now());
     rafId = requestAnimationFrame(loop);
-  }
+  };
+  resize();
+  if (!motionQuery.matches) syncMotion();
+  motionQuery.addEventListener('change', syncMotion);
   window.addEventListener('resize', resize);
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('pointerleave', onLeave, { passive: true });
 
   return () => {
     if (rafId) cancelAnimationFrame(rafId);
+    motionQuery.removeEventListener('change', syncMotion);
     window.removeEventListener('resize', resize);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerleave', onLeave);
@@ -900,6 +890,7 @@ function createField(canvas: HTMLCanvasElement): () => void {
           uRippleRadius: gl.getUniformLocation(simProgram, 'uRippleRadius'),
           uRippleAlpha: gl.getUniformLocation(simProgram, 'uRippleAlpha'),
           uFirstFrame: gl.getUniformLocation(simProgram, 'uFirstFrame'),
+          uStep: gl.getUniformLocation(simProgram, 'uStep'),
         }
       : null;
 
@@ -1056,6 +1047,7 @@ function createField(canvas: HTMLCanvasElement): () => void {
       gl.uniform1f(simLoc.uRippleRadius, ripple.radius);
       gl.uniform1f(simLoc.uRippleAlpha, ripple.alpha);
       gl.uniform1i(simLoc.uFirstFrame, firstFrame);
+      gl.uniform1f(simLoc.uStep, dt * 60);
 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -1112,22 +1104,55 @@ function createField(canvas: HTMLCanvasElement): () => void {
     }
   };
 
+  // Lower resolution only after sustained pressure. Keep particle positions
+  // intact, and reset the quality budget when the viewport changes materially.
+  let quality = 1;
+  let slowFrames = 0;
+  const sizeBuffer = () => {
+    const cap = width <= 768 ? 1.5 : 2;
+    dpr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, cap) * quality);
+    canvas.width = Math.max(1, Math.round(width * dpr));
+    canvas.height = Math.max(1, Math.round(height * dpr));
+  };
+
+  let geometryAspect = 0;
+  let geometryMobile = false;
   const resize = () => {
-    width = window.innerWidth;
-    height = window.innerHeight;
+    width = Math.max(1, window.innerWidth);
+    height = Math.max(1, window.innerHeight);
+    const aspect = width / height;
     const mobile = width <= 768;
-    dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    rebuildGeometry();
-    warmup(motionQuery.matches ? 10 : 6);
+    const rebuild =
+      mobile !== geometryMobile ||
+      Math.abs(geometryAspect - aspect) > 0.05 * geometryAspect;
+    if (rebuild) {
+      geometryAspect = aspect;
+      geometryMobile = mobile;
+      quality = 1;
+      slowFrames = 0;
+      rebuildGeometry();
+    }
+    sizeBuffer();
+    if (rebuild) warmup(motionQuery.matches ? 10 : 6);
+    else render(0);
   };
 
   const loop = (now: number) => {
     rafId = requestAnimationFrame(loop);
     if (document.hidden) return;
-    const dt = clock.step(now, width <= 768 ? 30 : 60);
-    if (dt) render(dt);
+    const fps = width <= 768 ? 30 : 60;
+    const dt = clock.step(now, fps);
+    if (!dt) return;
+    if (quality > 0.65 && dpr > 0.75) {
+      slowFrames =
+        dt > 1.45 / fps ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames >= fps * 2) {
+        slowFrames = 0;
+        quality = Math.max(0.65, quality * 0.8);
+        sizeBuffer();
+      }
+    }
+    render(dt);
   };
 
   const start = () => {
