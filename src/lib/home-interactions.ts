@@ -16,7 +16,7 @@ const ROLE_NOTES: Record<string, { tag: string; copy: string }> = {
   },
   cinema: {
     tag: 'FIELD NOTE',
-    copy: 'Logging 215+ watched films and reading The Economist every week.',
+    copy: 'Logging 200+ watched films and reading The Economist every week.',
   },
 };
 

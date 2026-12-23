@@ -43,7 +43,7 @@
     <td width="50%">
       <img src="docs/screenshots/screening-room.png" alt="Screening Room personal cinema archive with 3-tier verdicts and custom Vernier filters" width="100%" />
       <br />
-      <sub><strong>Screening Room</strong> · 215+ watched films &amp; series with 3-tier personal verdicts and notes</sub>
+      <sub><strong>Screening Room</strong> · 200+ watched films &amp; series with 3-tier personal verdicts and notes</sub>
     </td>
     <td width="50%">
       <img src="docs/screenshots/terminal-fastfetch.png" alt="Floating modernized KDE Plasma Foot terminal running custom ak. monogram fastfetch on Fedora 45" width="100%" />

@@ -37,22 +37,20 @@ describe('Slice R2: Screening Room 2.0, 3-Tier Verdicts & Local Movie Studio', (
 
   it('implements original 3-tier personal verdict system and removes runtime/TMDB score & dev copy', () => {
     expect(Object.keys(VERDICT_META)).toEqual(['standout', 'worth', 'pass']);
-    expect(FILMS.length).toBeGreaterThanOrEqual(215);
+    // Personal ratings and the set of titles change during curation.
     expect(FEATURED_FILMS.length).toBeGreaterThanOrEqual(15);
-
-    const flow = FILMS.find((f) => f.slug === 'flow-2024');
-    const eeaao = FILMS.find(
-      (f) => f.slug === 'everything-everywhere-all-at-once-2022'
+    expect(FEATURED_FILMS).toEqual(
+      FILMS.filter((f) => f.verdict === 'standout' && f.poster)
     );
-    const pastLives = FILMS.find((f) => f.slug === 'past-lives-2023');
-    const quantumania = FILMS.find(
-      (f) => f.slug === 'ant-man-and-the-wasp-quantumania-2023'
-    );
-
-    expect(flow?.verdict).toBe('standout');
-    expect(eeaao?.verdict).toBe('standout');
-    expect(pastLives?.verdict).toBe('pass');
-    expect(quantumania?.verdict).toBe('pass');
+    for (const film of FILMS) {
+      if (film.verdict !== undefined)
+        expect(Object.keys(VERDICT_META)).toContain(film.verdict);
+      if (film.poster)
+        expect(
+          fs.existsSync(path.join(ROOT, 'public', film.poster)),
+          film.slug
+        ).toBe(true);
+    }
 
     const svelte = fs.readFileSync(
       path.join(ROOT, 'src/components/islands/ScreeningRoom.svelte'),

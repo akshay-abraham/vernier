@@ -147,8 +147,14 @@ describe('Bidirectional skills patchbay registry', () => {
 });
 
 describe('Static watched cinema & series archive', () => {
-  it('contains all 215+ entries with unique slugs, TV series included, sorted descending by release year', () => {
-    expect(FILMS.length).toBeGreaterThanOrEqual(215);
+  it('contains the complete source collection with unique slugs, TV series included, sorted descending by release year', () => {
+    const source = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'src/data/films.json'), 'utf8')
+    ) as { slug: string }[];
+    expect(FILMS.map((f) => f.slug).sort()).toEqual(
+      source.map((f) => f.slug).sort()
+    );
+    expect(FILMS.length).toBeGreaterThanOrEqual(200);
     const slugs = new Set(FILMS.map((f) => f.slug));
     expect(slugs.size).toBe(FILMS.length);
 
