@@ -574,6 +574,14 @@ export function bootHomeCover(): void {
   const gate = reelTrack?.parentElement;
   if (gate && reelTrack && !gate.dataset.gateBound) {
     gate.dataset.gateBound = 'true';
+    // Hybrid screens can report different hover capabilities in CSS and JS.
+    const hoverGate = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch' && finePointer)
+        gate.toggleAttribute('data-inspecting', event.type === 'pointerenter');
+    };
+    gate.addEventListener('pointerenter', hoverGate);
+    gate.addEventListener('pointerleave', hoverGate);
+    gate.addEventListener('pointercancel', hoverGate);
     let primed = false;
     const perforations = new IntersectionObserver(
       (entries) => {
@@ -612,6 +620,10 @@ export function bootHomeCover(): void {
       () => {
         visibility.disconnect();
         perforations.disconnect();
+        gate.removeEventListener('pointerenter', hoverGate);
+        gate.removeEventListener('pointerleave', hoverGate);
+        gate.removeEventListener('pointercancel', hoverGate);
+        gate.removeAttribute('data-inspecting');
         delete gate.dataset.gateBound;
       },
       { once: true }

@@ -713,6 +713,7 @@
   }
 }
 
+.filmstrip-viewport[data-inspecting] .filmstrip-track,
 .filmstrip-viewport:focus-within .filmstrip-track {
   animation-play-state: paused;
 }
