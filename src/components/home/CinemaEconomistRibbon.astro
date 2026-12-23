@@ -1,10 +1,7 @@
 ---
-import { FEATURED_FILMS, FILMS } from '@/lib/films';
+import { FEATURED_FILMS } from '@/lib/films';
 
-const reelFilms = FEATURED_FILMS.slice(0, 30);
-const totalFilms = FILMS.length;
-const earliestYear = FILMS[FILMS.length - 1]?.year ?? 1925;
-const latestYear = FILMS[0]?.year ?? 2026;
+const reelFilms = FEATURED_FILMS;
 ---
 
 <section
@@ -15,44 +12,38 @@ const latestYear = FILMS[0]?.year ?? 2026;
 >
   <div class="section-header-bar">
     <div>
-      <p class="eyebrow">Outside The Terminal // Quiet Habits</p>
+      <p class="eyebrow">Outside Code // Quiet Habits</p>
       <h2 id="field-notes-heading" class="section-title">
         Cinema &amp; <em>Weekly Print.</em>
       </h2>
     </div>
     <a href="/watch" class="btn-machined is-secondary" data-foley="detent">
-      <span>Screening Room ({totalFilms})</span>
+      <span>Screening Room</span>
       <span aria-hidden="true">↗</span>
     </a>
   </div>
 
   <div class="field-notes-grid">
-    <!-- Left: Authentic Moving 35mm Celluloid Film Reel (Curated Featured Selection) -->
+    <!-- Left: Physical 35mm Celluloid Film Reel (Minimal Edge Markings) -->
     <article class="cinema-ribbon-card">
       <div class="cinema-ribbon-head">
         <div>
           <span class="cinema-kicker">
             <span class="signal-led" aria-hidden="true"></span>
-            <span>
-              CURATED REEL · {reelFilms.length} FEATURED OF {totalFilms} (
-              {earliestYear} TO {latestYear})
-            </span>
+            <span>CINEMA LOG</span>
           </span>
-          <h3 class="cinema-ribbon-title">
-            Selected favorites, rolling on 35mm.
-          </h3>
+          <h3 class="cinema-ribbon-title">Favorites, rolling on 35mm.</h3>
           <p class="cinema-ribbon-sub">
-            A curated strip of favorite films and series, lazy-loaded as a real
-            moving reel. Open the Screening Room to filter and sort all{' '}
-            {totalFilms} watched titles.
+            Films and series that stayed with me. Open the Screening Room to
+            browse verdicts, personal notes, and filters.
           </p>
         </div>
       </div>
 
-      <!-- Physical 35mm Film Strip: Sprockets, Edge Codes & Frames Move Together -->
+      <!-- Physical 35mm Film Strip: Sprockets, Minimal Frame Numbers & Posters Move Together -->
       <div
         class="filmstrip-viewport"
-        aria-label="Moving 35mm film reel of curated favorite movies and series"
+        aria-label="Moving 35mm film reel of favorite movies and series"
       >
         <div class="filmstrip-track">
           {[0, 1].map((dup) => (
@@ -71,10 +62,10 @@ const latestYear = FILMS[0]?.year ?? 2026;
                     title={`${film.title} (${film.year})`}
                   >
                     <span class="film-perf-strip top" aria-hidden="true">
-                      <i></i>
-                      <i></i>
-                      <i></i>
-                      <em class="film-edge-code">VERNIER {frameCode}</em>
+                      <i />
+                      <i />
+                      <i />
+                      <em class="film-edge-code">{frameCode}</em>
                     </span>
 
                     <span class="film-frame-box">
@@ -92,10 +83,12 @@ const latestYear = FILMS[0]?.year ?? 2026;
                     </span>
 
                     <span class="film-perf-strip bottom" aria-hidden="true">
-                      <i></i>
-                      <i></i>
-                      <i></i>
-                      <em class="film-edge-code">35MM</em>
+                      <i />
+                      <i />
+                      <i />
+                      <em class="film-edge-code">
+                        {idx % 2 === 0 ? '35MM' : ''}
+                      </em>
                     </span>
                   </a>
                 );
@@ -106,9 +99,9 @@ const latestYear = FILMS[0]?.year ?? 2026;
       </div>
 
       <div class="cinema-ribbon-foot">
-        <span>LAZY-LOADED FEATURED SELECTION · {reelFilms.length} TITLES</span>
+        <span>35MM FAVORITES REEL</span>
         <a href="/watch" class="inline-action-link" data-foley="detent">
-          <span>All {totalFilms} in Screening Room</span>
+          <span>See all</span>
           <span aria-hidden="true">↗</span>
         </a>
       </div>

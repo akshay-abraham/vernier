@@ -165,7 +165,7 @@ function bootGlobalLightbox(): void {
     img.src = s.src;
     img.alt = s.alt;
     if (counterEl) {
-      counterEl.textContent = `FRAME ${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      counterEl.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
     }
     if (tagEl) tagEl.textContent = s.tag;
     if (titleEl) titleEl.textContent = s.title;

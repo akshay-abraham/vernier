@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FEATURED_FILMS } from '../src/lib/films';
+import { getGithubCalendar } from '../src/lib/github';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -116,5 +117,35 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
     expect(workflow).toContain('DEPLOY_HOOK_URL');
     expect(fetchScript).toContain('--safe');
     expect(pkg).toContain('build:live');
+  });
+
+  it('calibrates GitHub activity levels across all 5 tiers and strips dev jargon from production UI', () => {
+    const gh = getGithubCalendar();
+    const countsByLevel = [0, 0, 0, 0, 0];
+    for (const d of gh.days) countsByLevel[d.level]++;
+    expect(countsByLevel[1]).toBeGreaterThan(0);
+    expect(countsByLevel[2]).toBeGreaterThan(15);
+    expect(countsByLevel[3]).toBeGreaterThan(10);
+    expect(countsByLevel[4]).toBeGreaterThan(5);
+
+    const footer = fs.readFileSync(
+      path.join(ROOT, 'src/components/chrome/SiteFooter.astro'),
+      'utf8'
+    );
+    const reel = fs.readFileSync(
+      path.join(ROOT, 'src/components/home/CinemaEconomistRibbon.astro'),
+      'utf8'
+    );
+    const ghComp = fs.readFileSync(
+      path.join(ROOT, 'src/components/home/GithubOscillograph.astro'),
+      'utf8'
+    );
+    expect(footer).not.toContain('Fedora KDE');
+    expect(footer).not.toContain('Dotfiles');
+    expect(footer).not.toContain('statically');
+    expect(reel).not.toContain('VERNIER');
+    expect(reel).not.toContain('LAZY-LOADED');
+    expect(ghComp).not.toContain('STATIC SNAPSHOT');
+    expect(ghComp).not.toContain('Zero Client Fetch');
   });
 });

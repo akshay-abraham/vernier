@@ -201,11 +201,6 @@
   border-radius: 26px;
   border: 1px solid rgba(246, 242, 233, 0.2);
   background-color: #161412;
-  background-image: radial-gradient(
-    rgba(246, 242, 233, 0.07) 1px,
-    transparent 1px
-  );
-  background-size: 16px 16px;
   color: var(--surface-elevated);
   padding: 14px;
   max-width: 100%;
@@ -633,15 +628,6 @@
   position: relative;
 }
 
-.workshop-band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: var(--pattern-compass-subtle);
-  background-size: 56px 56px;
-  pointer-events: none;
-}
-
 .workshop-grid {
   position: relative;
   z-index: 2;
@@ -689,26 +675,47 @@
 
 /* ---------- RESPONSIVE REFINEMENTS (SLICE 6A) ---------- */
 @media (max-width: 980px) {
+  .journey-cover-band {
+    padding-top: calc(var(--header-height) + 12px);
+    padding-bottom: 20px;
+  }
+
   .journey-cover-grid,
   .vf-stage-grid,
   .pillars-grid,
   .workshop-grid {
     grid-template-columns: 1fr;
+    gap: 18px;
   }
 
-  /* On mobile, place the interactive Viewfinder FIRST, then chapters below */
+  /* On mobile, place the interactive Viewfinder FIRST with crisp ergonomics */
   .vf-chassis-wrap {
     order: -1;
     position: relative;
     top: auto;
   }
 
+  .vf-chassis {
+    padding: 12px;
+    border-radius: 20px;
+  }
+
+  .vf-aperture {
+    aspect-ratio: 4 / 3;
+  }
+
+  .vf-chapter-card {
+    padding: 15px 16px;
+    border-radius: 16px;
+  }
+
   .vf-thumb-strip {
     display: flex;
     overflow-x: auto;
-    gap: 7px;
+    gap: 8px;
     padding-bottom: 4px;
     scrollbar-width: none;
+    scroll-snap-type: x proximity;
   }
 
   .vf-thumb-strip::-webkit-scrollbar {
@@ -716,7 +723,8 @@
   }
 
   .vf-thumb {
-    flex: 0 0 58px;
+    flex: 0 0 64px;
+    scroll-snap-align: start;
   }
 
   .awards-ledger-head {
@@ -726,6 +734,7 @@
   .award-row {
     grid-template-columns: 1fr;
     gap: 8px;
+    padding: 15px;
   }
 
   .award-ref-cell {

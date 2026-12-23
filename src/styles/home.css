@@ -7,12 +7,10 @@
 /* ---------- 01 · COVER SHEET HERO ---------- */
 .cover-section {
   position: relative;
-  padding-top: calc(var(--header-height) + clamp(18px, 3.6vw, 44px));
-  padding-bottom: clamp(44px, 5.5vw, 76px);
-  min-height: min(100svh, 920px);
+  padding-top: calc(var(--header-height) + clamp(8px, 1.4vw, 18px));
+  padding-bottom: clamp(44px, 5.5vw, 72px);
   display: flex;
   flex-direction: column;
-  justify-content: center;
 }
 
 .cover-telemetry-bar {
@@ -563,24 +561,15 @@
   border-top: 2px solid var(--vermilion);
   border-bottom: 1px solid rgba(253, 251, 246, 0.14);
   overflow: hidden;
-  padding-block: clamp(52px, 7vw, 100px);
-}
-
-.manifesto-band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: var(--pattern-compass-subtle);
-  background-size: 56px 56px;
-  pointer-events: none;
+  padding-block: clamp(60px, 8vw, 112px);
 }
 
 .manifesto-inner {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: clamp(28px, 4.8vw, 60px);
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: clamp(32px, 5vw, 68px);
   align-items: center;
 }
 
@@ -589,21 +578,21 @@
   align-items: center;
   gap: 10px;
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.15em;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--brass);
-  margin: 0 0 16px;
+  margin: 0 0 18px;
 }
 
 .manifesto-statement {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.9rem, 4.2vw, 3.45rem);
-  line-height: 1.06;
-  letter-spacing: -0.035em;
+  font-weight: 800;
+  font-size: clamp(2rem, 4.3vw, 3.55rem);
+  line-height: 1.04;
+  letter-spacing: -0.038em;
   color: var(--surface-elevated);
 }
 
@@ -616,58 +605,66 @@
 }
 
 .manifesto-sub {
-  margin: 20px 0 0;
+  margin: 22px 0 0;
   max-width: 54ch;
-  color: rgba(246, 242, 233, 0.76);
-  font-size: 15px;
-  line-height: 1.65;
+  color: rgba(246, 242, 233, 0.78);
+  font-size: 15.5px;
+  line-height: 1.66;
 }
 
 .manifesto-principles {
-  margin-top: 26px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(246, 242, 233, 0.14);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 18px;
 }
 
 .principle-chip {
-  padding: 13px 14px;
-  border-radius: 13px;
-  border: 1px solid rgba(246, 242, 233, 0.16);
-  background: #1d1a17;
+  padding: 16px 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(246, 242, 233, 0.14);
+  border-top: 2px solid var(--vermilion);
+  background: #1b1815;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .principle-num {
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.14em;
-  color: var(--vermilion);
+  color: var(--brass);
   font-weight: 700;
   display: block;
-  margin-bottom: 5px;
 }
 
 .principle-title {
   font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--surface-elevated);
-  margin: 0 0 4px;
+  margin: 2px 0 0;
 }
 
 .principle-desc {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: rgba(246, 242, 233, 0.68);
+  font-size: 13px;
+  line-height: 1.52;
+  color: rgba(246, 242, 233, 0.72);
   margin: 0;
 }
 
 /* Harmonic Schematic Panel */
 .schematic-panel {
-  border-radius: 20px;
-  border: 1px solid rgba(246, 242, 233, 0.18);
-  background: #1c1916;
-  padding: 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(246, 242, 233, 0.16);
+  background: #1a1714;
+  padding: 22px;
+  box-shadow: 0 28px 60px -30px rgba(0, 0, 0, 0.6);
 }
 
 .schematic-head {

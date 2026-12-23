@@ -12,21 +12,10 @@ import { NAV_LINKS } from '@/data/navigation';
           <BrandMark size={24} variant="accent-dot" />
           <div>
             <strong>Akshay Abraham</strong>
-            <span>VERNIER // EDITION 04</span>
+            <span>PRODUCT BUILDER · LYRA</span>
           </div>
         </a>
-        <p class="footer-note">
-          Built statically with Astro, Svelte 5, and TypeScript on Fedora KDE.
-          Dotfiles live in{' '}
-          <a
-            href="https://github.com/akshay-abraham/tachyon-dots"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            tachyon-dots ↗
-          </a>
-          .
-        </p>
+        <p class="footer-note">Built with Astro, Svelte 5, and TypeScript.</p>
       </div>
 
       <div class="footer-cols">
@@ -42,41 +31,31 @@ import { NAV_LINKS } from '@/data/navigation';
             ))}
             <li>
               <a href="/links" data-foley="tick">
-                Links Portal
-              </a>
-            </li>
-            <li>
-              <a href="/terminal" data-foley="tick">
-                Terminal (~/)
+                Links
               </a>
             </li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <span class="footer-col-head">MACHINE &amp; FEEDS</span>
+          <span class="footer-col-head">FEEDS</span>
           <ul>
+            <li>
+              <a href="/rss.xml">RSS Feed</a>
+            </li>
             <li>
               <a href="/llms.txt">llms.txt</a>
             </li>
             <li>
-              <a href="/llms-full.txt">llms-full.txt</a>
-            </li>
-            <li>
-              <a href="/rss.xml">rss.xml</a>
-            </li>
-            <li>
-              <a href="/sitemap-index.xml">sitemap-index.xml</a>
+              <a href="/sitemap-index.xml">Sitemap</a>
             </li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <span class="footer-col-head">COORDINATES</span>
+          <span class="footer-col-head">CONTACT</span>
           <p class="footer-coords">
             {IDENTITY.location.city}, {IDENTITY.location.region}
-            <br />
-            {IDENTITY.location.coordinates}
             <br />
             <a href={`mailto:${IDENTITY.email}`}>{IDENTITY.email}</a>
           </p>
@@ -85,8 +64,8 @@ import { NAV_LINKS } from '@/data/navigation';
     </div>
 
     <div class="footer-bottom">
-      <span>© 2026 {IDENTITY.alternateName}</span>
-      <span>SIGNAL VERMILION · SOLID MATTE ARCHIVAL STOCK · KOTTAYAM, IN</span>
+      <span>© 2026 {IDENTITY.name}</span>
+      <span>{IDENTITY.location.label}</span>
     </div>
   </div>
 </footer>

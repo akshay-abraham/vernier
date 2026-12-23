@@ -714,23 +714,14 @@
   color: var(--ink);
 }
 
-/* ---------- 07 · MINIMAL PORTAL SECTION (ZERO CARD CLUTTER) ---------- */
+/* ---------- 07 · MINIMAL PORTAL SECTION (LIVE MAGNETIC SURFACE) ---------- */
 .contact-portal-band {
   position: relative;
   background: var(--ink);
   color: var(--surface-elevated);
   border-top: 2px solid var(--vermilion);
-  padding-block: clamp(52px, 7vw, 96px);
+  padding-block: clamp(56px, 7.5vw, 102px);
   overflow: hidden;
-}
-
-.contact-portal-band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: var(--pattern-compass-subtle);
-  background-size: 56px 56px;
-  pointer-events: none;
 }
 
 .portal-shell {
@@ -775,6 +766,56 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+/* Unified Split Email + Copy Icon Pill */
+.email-split-pill {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 12px;
+  background: var(--vermilion);
+  border: 1px solid var(--vermilion);
+  overflow: hidden;
+  transition:
+    transform 200ms var(--ease-mechanical),
+    background 180ms ease;
+}
+
+.email-split-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 15px 12px 17px;
+  color: var(--surface-elevated);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.email-split-copy {
+  appearance: none;
+  border: 0;
+  border-left: 1px solid rgba(255, 253, 249, 0.24);
+  background: rgba(0, 0, 0, 0.14);
+  color: var(--surface-elevated);
+  width: 42px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+@media (any-hover: hover) {
+  .email-split-pill:hover {
+    transform: translateY(-2px);
+  }
+  .email-split-main:hover {
+    background: var(--vermilion-deep);
+  }
+  .email-split-copy:hover {
+    background: rgba(0, 0, 0, 0.3);
+  }
 }
 
 .btn-contact-primary {

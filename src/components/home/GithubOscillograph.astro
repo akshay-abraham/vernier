@@ -76,9 +76,9 @@ const stackDistribution = [
 >
   <div class="section-header-bar">
     <div>
-      <p class="eyebrow">Build-Time Telemetry // Zero Client Fetch</p>
+      <p class="eyebrow">Code &amp; Shipping Cadence</p>
       <h2 id="github-heading" class="section-title">
-        GitHub <em>Oscillograph.</em>
+        GitHub <em>Activity.</em>
       </h2>
     </div>
     <a
@@ -94,18 +94,14 @@ const stackDistribution = [
   </div>
 
   <div class="gh-chassis">
-    <!-- Top Carbon Telemetry Header -->
+    <!-- Top Carbon Header -->
     <div class="gh-top-bar">
       <div class="gh-top-left">
         <span class="signal-led" aria-hidden="true"></span>
         <span>CONTRIBUTION MATRIX // 53 WEEKS</span>
       </div>
       <div class="gh-top-right">
-        <span>SYNCED {gh.fetchedAt}</span>
-        <span class="telemetry-sep" aria-hidden="true">
-          /
-        </span>
-        <span style="color: var(--jade);">STATIC SNAPSHOT</span>
+        <span>{gh.total.toLocaleString()} YEARLY CONTRIBUTIONS</span>
       </div>
     </div>
 
@@ -223,8 +219,8 @@ const stackDistribution = [
     <!-- Bottom Stack Distribution Bar -->
     <div class="gh-stack-bar-wrap">
       <div class="gh-stack-head">
-        <span>PRIMARY LANGUAGES ACROSS LYRA · MITRA · BLAB · RUSTLE</span>
-        <span>OPTION A · NIGHTLY STATIC SYNC</span>
+        <span>PRIMARY LANGUAGES</span>
+        <span>LYRA · MITRA · BLAB · RUSTLE</span>
       </div>
       <div class="gh-stack-track" aria-hidden="true">
         {stackDistribution.map((item) => (

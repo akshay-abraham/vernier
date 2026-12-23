@@ -7,23 +7,20 @@
   class="glb-backdrop"
   role="dialog"
   aria-modal="true"
-  aria-label="Full screen photo inspector"
+  aria-label="Full screen photo viewer"
   hidden
   transition:persist="vernier-lightbox"
 >
-  <div class="glb-hud-top">
-    <div class="glb-meta-group">
-      <span id="glbCounter" class="glb-counter">
-        FRAME 01 / 01
-      </span>
-      <span id="glbTag" class="glb-tag"></span>
-    </div>
+  <div class="glb-top-float">
+    <span id="glbCounter" class="glb-counter-pill">
+      01 / 01
+    </span>
 
-    <div class="glb-actions">
+    <div class="glb-control-pill">
       <button
         type="button"
         id="glbZoomOut"
-        class="glb-btn"
+        class="glb-icon-btn"
         aria-label="Zoom out"
         title="Zoom out (-)"
       >
@@ -32,7 +29,7 @@
       <button
         type="button"
         id="glbZoomReset"
-        class="glb-btn glb-zoom-readout"
+        class="glb-zoom-btn"
         aria-label="Reset zoom"
         title="Toggle zoom"
       >
@@ -41,20 +38,32 @@
       <button
         type="button"
         id="glbZoomIn"
-        class="glb-btn"
+        class="glb-icon-btn"
         aria-label="Zoom in"
         title="Zoom in (+)"
       >
         +
       </button>
+      <span class="glb-pill-sep" aria-hidden="true"></span>
       <button
         type="button"
         id="glbClose"
-        class="glb-btn is-close"
+        class="glb-icon-btn is-close"
         aria-label="Close full screen viewer"
         title="Close (Esc)"
       >
-        ✕
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
       </button>
     </div>
   </div>
@@ -66,7 +75,19 @@
       class="glb-nav-arrow is-prev"
       aria-label="Previous photo"
     >
-      ←
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m15 18-6-6 6-6" />
+      </svg>
     </button>
 
     <div id="glbCanvas" class="glb-img-wrap">
@@ -79,17 +100,29 @@
       class="glb-nav-arrow is-next"
       aria-label="Next photo"
     >
-      →
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m9 18 6-6-6-6" />
+      </svg>
     </button>
   </div>
 
-  <div class="glb-hud-bottom">
-    <div class="glb-caption-wrap">
-      <h3 id="glbTitle" class="glb-title"></h3>
+  <div class="glb-bottom-float">
+    <div class="glb-caption-sheet">
+      <div class="glb-caption-head">
+        <span id="glbTag" class="glb-tag"></span>
+        <h3 id="glbTitle" class="glb-title"></h3>
+      </div>
       <p id="glbDetail" class="glb-detail"></p>
     </div>
-    <span class="glb-hint">
-      CLICK IMAGE TO ZOOM · RIGHT-CLICK / LONG-PRESS TO SAVE
-    </span>
   </div>
 </div>

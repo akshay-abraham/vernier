@@ -1,8 +1,9 @@
 /**
  * Unified Orchestrated Atelier Field:
  * Resonance Nodes carry vector momentum & dipole charge across the drafting canvas.
- * Architectural Drafting Compass Needles physically align to the combined vector
- * field of passing nodes, pointer proximity, and radial shockwaves.
+ * Precision dual-taper Drafting Compass Needles physically align to the combined
+ * vector field of passing nodes, pointer proximity, and radial shockwaves across
+ * BOTH the main archival paper backdrop and every [data-magnetic-surface] card/band.
  */
 
 export interface FieldNode {
@@ -30,7 +31,7 @@ export interface NeedleSample {
 }
 
 /**
- * Pure vector-field calculation for a single compass needle at (x, y).
+ * Pure vector-field calculation for a single compass needle at viewport (x, y).
  * Exported for deterministic Vitest unit testing.
  */
 export function sampleNeedleField(
@@ -43,15 +44,15 @@ export function sampleNeedleField(
 ): NeedleSample {
   // Subtle ambient flow baseline
   const baseAngle =
-    Math.sin(x * 0.0075 + time * 0.7) * 0.42 +
-    Math.cos(y * 0.0085 - time * 0.55) * 0.42;
-  let vx = Math.cos(baseAngle) * 0.35;
-  let vy = Math.sin(baseAngle) * 0.35;
+    Math.sin(x * 0.0068 + time * 0.65) * 0.44 +
+    Math.cos(y * 0.0078 - time * 0.52) * 0.44;
+  let vx = Math.cos(baseAngle) * 0.36;
+  let vy = Math.sin(baseAngle) * 0.36;
   let energy = 0;
   let chargeSum = 0;
 
   // 1. Magnetic dipole influence of nearby drifting Resonance Nodes
-  const nodeRange = 175;
+  const nodeRange = 185;
   const nodeRangeSq = nodeRange * nodeRange;
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];
@@ -61,27 +62,27 @@ export function sampleNeedleField(
     if (distSq > nodeRangeSq || distSq < 1) continue;
     const dist = Math.sqrt(distSq);
     const falloff = 1 - dist / nodeRange;
-    const weight = falloff * falloff * 1.45;
-    vx += (dx / dist) * weight + n.vx * falloff * 0.6;
-    vy += (dy / dist) * weight + n.vy * falloff * 0.6;
-    energy += weight * 0.65;
+    const weight = falloff * falloff * 1.5;
+    vx += (dx / dist) * weight + n.vx * falloff * 0.65;
+    vy += (dy / dist) * weight + n.vy * falloff * 0.65;
+    energy += weight * 0.68;
     chargeSum += n.charge * weight;
   }
 
-  // 2. Observer pointer influence
+  // 2. Observer pointer magnetic pull
   if (pointer.active) {
     const dx = pointer.x - x;
     const dy = pointer.y - y;
     const distSq = dx * dx + dy * dy;
-    const pRange = 210;
+    const pRange = 230;
     if (distSq < pRange * pRange && distSq > 1) {
       const dist = Math.sqrt(distSq);
       const falloff = 1 - dist / pRange;
-      const weight = falloff * falloff * 2.1;
+      const weight = falloff * falloff * 2.35;
       vx += (dx / dist) * weight;
       vy += (dy / dist) * weight;
-      energy += weight * 0.75;
-      chargeSum += weight * 0.8;
+      energy += weight * 0.85;
+      chargeSum += weight * 0.95;
     }
   }
 
@@ -92,11 +93,11 @@ export function sampleNeedleField(
     const dy = y - p.y;
     const dist = Math.hypot(dx, dy);
     const band = Math.abs(dist - p.radius);
-    if (band < 48 && dist > 1) {
-      const ring = (1 - band / 48) * p.alpha * p.strength;
-      vx += (dx / dist) * ring * 2.4;
-      vy += (dy / dist) * ring * 2.4;
-      energy += ring * 0.95;
+    if (band < 52 && dist > 1) {
+      const ring = (1 - band / 52) * p.alpha * p.strength;
+      vx += (dx / dist) * ring * 2.5;
+      vy += (dy / dist) * ring * 2.5;
+      energy += ring * 0.98;
       chargeSum += ring;
     }
   }
@@ -122,6 +123,15 @@ function hexToRgb(hex: string, fallback: [number, number, number]) {
   ];
 }
 
+interface SurfaceEntry {
+  host: HTMLElement;
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  tone: 'dark' | 'light';
+  w: number;
+  h: number;
+}
+
 export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
@@ -132,7 +142,9 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
     [230, 59, 30]
   );
   const pine = hexToRgb(styles.getPropertyValue('--pine'), [22, 74, 65]);
+  const jade = hexToRgb(styles.getPropertyValue('--jade'), [46, 229, 157]);
   const ink = hexToRgb(styles.getPropertyValue('--ink'), [22, 20, 18]);
+  const paper: [number, number, number] = [246, 242, 233];
 
   const rgba = (rgb: [number, number, number], a: number) =>
     `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${a.toFixed(3)})`;
@@ -147,9 +159,142 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
   const pointer = { x: -999, y: -999, active: false };
   const pulses: Shockwave[] = [];
   const nodes: FieldNode[] = [];
+  let surfaces: SurfaceEntry[] = [];
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const desktopHover = window.matchMedia('(any-hover: hover)');
+
+  /**
+   * Draw a precision dual-taper architectural compass needle at (cx, cy).
+   * Refined south tail + north head + fine central pivot + magnetized north tip.
+   */
+  const drawCompassNeedle = (
+    targetCtx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    sample: NeedleSample,
+    tone: 'light' | 'dark'
+  ) => {
+    const cos = Math.cos(sample.angle);
+    const sin = Math.sin(sample.angle);
+    const northLen = 4.2 + sample.intensity * 5.2;
+    const southLen = 3.0 + sample.intensity * 2.8;
+
+    const nx = cx + cos * northLen;
+    const ny = cy + sin * northLen;
+    const sx = cx - cos * southLen;
+    const sy = cy - sin * southLen;
+
+    const baseRgb = tone === 'dark' ? paper : ink;
+    const negRgb = tone === 'dark' ? jade : pine;
+
+    // 1. South counter-tail (quiet precision stroke)
+    targetCtx.beginPath();
+    targetCtx.moveTo(sx, sy);
+    targetCtx.lineTo(cx, cy);
+    targetCtx.lineWidth = 0.8 + sample.intensity * 0.35;
+    targetCtx.strokeStyle = rgba(
+      baseRgb,
+      tone === 'dark'
+        ? 0.1 + sample.intensity * 0.16
+        : 0.08 + sample.intensity * 0.14
+    );
+    targetCtx.stroke();
+
+    // 2. North magnetic pointer
+    targetCtx.beginPath();
+    targetCtx.moveTo(cx, cy);
+    targetCtx.lineTo(nx, ny);
+    targetCtx.lineWidth = 1.0 + sample.intensity * 0.85;
+    if (sample.dominantCharge === 1) {
+      targetCtx.strokeStyle = rgba(
+        vermilion,
+        tone === 'dark'
+          ? 0.28 + sample.intensity * 0.58
+          : 0.19 + sample.intensity * 0.48
+      );
+    } else if (sample.dominantCharge === -1) {
+      targetCtx.strokeStyle = rgba(
+        negRgb,
+        tone === 'dark'
+          ? 0.22 + sample.intensity * 0.44
+          : 0.16 + sample.intensity * 0.38
+      );
+    } else {
+      targetCtx.strokeStyle = rgba(
+        baseRgb,
+        tone === 'dark'
+          ? 0.16 + sample.intensity * 0.22
+          : 0.12 + sample.intensity * 0.2
+      );
+    }
+    targetCtx.stroke();
+
+    // 3. Central brass/ink pivot pin
+    targetCtx.beginPath();
+    targetCtx.arc(cx, cy, 0.85 + sample.intensity * 0.35, 0, Math.PI * 2);
+    targetCtx.fillStyle = rgba(
+      baseRgb,
+      tone === 'dark'
+        ? 0.22 + sample.intensity * 0.26
+        : 0.18 + sample.intensity * 0.24
+    );
+    targetCtx.fill();
+
+    // 4. Signal Vermilion north tip bead when magnetized
+    if (sample.intensity > 0.14 || tone === 'dark') {
+      targetCtx.beginPath();
+      targetCtx.arc(nx, ny, 0.95 + sample.intensity * 0.75, 0, Math.PI * 2);
+      targetCtx.fillStyle =
+        sample.dominantCharge === -1
+          ? rgba(negRgb, 0.34 + sample.intensity * 0.48)
+          : rgba(
+              vermilion,
+              tone === 'dark'
+                ? 0.28 + sample.intensity * 0.62
+                : 0.2 + sample.intensity * 0.56
+            );
+      targetCtx.fill();
+    }
+  };
+
+  /**
+   * Discover all [data-magnetic-surface] cards/bands on the active route
+   * so the live magnetic compass field operates seamlessly on every dark & large base.
+   */
+  const syncSurfaces = () => {
+    const hosts = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-magnetic-surface]')
+    );
+    const nextSurfaces: SurfaceEntry[] = [];
+
+    for (const host of hosts) {
+      let surfCanvas = host.querySelector<HTMLCanvasElement>(
+        ':scope > canvas.magnetic-surface-canvas'
+      );
+      if (!surfCanvas) {
+        surfCanvas = document.createElement('canvas');
+        surfCanvas.className = 'magnetic-surface-canvas';
+        surfCanvas.setAttribute('aria-hidden', 'true');
+        host.prepend(surfCanvas);
+      }
+      const surfCtx = surfCanvas.getContext('2d');
+      if (!surfCtx) continue;
+      const tone =
+        host.getAttribute('data-magnetic-surface') === 'light'
+          ? 'light'
+          : 'dark';
+      nextSurfaces.push({
+        host,
+        canvas: surfCanvas,
+        ctx: surfCtx,
+        tone,
+        w: 0,
+        h: 0,
+      });
+    }
+    surfaces = nextSurfaces;
+  };
 
   const desiredNodeCount = () => {
     const area = width * height;
@@ -185,6 +330,7 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
       n.x = Math.min(width - 10, Math.max(10, n.x));
       n.y = Math.min(height - 10, Math.max(10, n.y));
     }
+    syncSurfaces();
     if (motionQuery.matches) renderFrame(0.016, false);
   };
 
@@ -194,8 +340,8 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
       const dx = n.x - x;
       const dy = n.y - y;
       const d = Math.hypot(dx, dy);
-      if (d < 220 && d > 1) {
-        const push = (1 - d / 220) * 1.6 * strength;
+      if (d < 230 && d > 1) {
+        const push = (1 - d / 230) * 1.65 * strength;
         n.vx += (dx / d) * push;
         n.vy += (dy / d) * push;
       }
@@ -209,7 +355,7 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
       const p = pulses[i];
       p.radius += 5.4 * dtScale;
       p.alpha *= Math.pow(0.945, dtScale);
-      if (p.alpha < 0.018 || p.radius > Math.max(width, height) * 0.7) {
+      if (p.alpha < 0.018 || p.radius > Math.max(width, height) * 0.72) {
         pulses.splice(i, 1);
       }
     }
@@ -237,15 +383,14 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
         const dx = a.x - pointer.x;
         const dy = a.y - pointer.y;
         const distSq = dx * dx + dy * dy;
-        if (distSq < 170 * 170 && distSq > 1) {
+        if (distSq < 175 * 175 && distSq > 1) {
           const dist = Math.sqrt(distSq);
-          const push = (1 - dist / 170) * 0.095;
+          const push = (1 - dist / 175) * 0.095;
           ax += (dx / dist) * push;
           ay += (dy / dist) * push;
         }
       }
 
-      // Gentle coherent drift + damping
       const targetVx = Math.sin(a.y * 0.004 + time + a.charge) * 0.34;
       const targetVy = Math.cos(a.x * 0.004 + time * 0.85) * 0.34;
       a.vx = (a.vx + ax * dtScale + (targetVx - a.vx) * 0.02 * dtScale) * 0.988;
@@ -278,32 +423,62 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
     }
   };
 
+  const renderSurfaceOverlays = (spacing: number) => {
+    for (let s = 0; s < surfaces.length; s++) {
+      const entry = surfaces[s];
+      if (!entry.host.isConnected) continue;
+      const rect = entry.host.getBoundingClientRect();
+      // Skip off-screen surfaces completely for crisp 60fps performance
+      if (rect.bottom < -40 || rect.top > height + 40 || rect.width < 40) {
+        continue;
+      }
+
+      const rw = Math.round(rect.width);
+      const rh = Math.round(rect.height);
+      if (entry.w !== rw || entry.h !== rh) {
+        entry.w = rw;
+        entry.h = rh;
+        entry.canvas.width = Math.round(rw * dpr);
+        entry.canvas.height = Math.round(rh * dpr);
+        entry.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      const sctx = entry.ctx;
+      sctx.clearRect(0, 0, rw, rh);
+
+      const step = spacing;
+      const startY = Math.max(step * 0.5, -rect.top);
+      const endY = Math.min(rh, height - rect.top + step * 0.5);
+
+      for (let lx = step * 0.5; lx < rw; lx += step) {
+        for (let ly = startY; ly < endY; ly += step) {
+          const vx = rect.left + lx;
+          const vy = rect.top + ly;
+          const sample = sampleNeedleField(
+            vx,
+            vy,
+            time,
+            nodes,
+            pointer,
+            pulses
+          );
+          drawCompassNeedle(sctx, lx, ly, sample, entry.tone);
+        }
+      }
+    }
+  };
+
   const renderFrame = (dtScale: number, advance = true) => {
     if (advance) stepPhysics(dtScale);
     ctx.clearRect(0, 0, width, height);
 
-    // 1. Calibrated Drafting Compass Needles responding to Nodes + Pointer + Shockwaves
     const spacing = width < 768 ? 64 : 54;
+
+    // 1. Refined Architectural Drafting Compass Needles on Main Archival Stock
     for (let x = spacing * 0.5; x < width; x += spacing) {
       for (let y = spacing * 0.5; y < height; y += spacing) {
         const sample = sampleNeedleField(x, y, time, nodes, pointer, pulses);
-        const half = (4.5 + sample.intensity * 6.5) * 0.5;
-        const cos = Math.cos(sample.angle);
-        const sin = Math.sin(sample.angle);
-
-        ctx.beginPath();
-        ctx.moveTo(x - cos * half, y - sin * half);
-        ctx.lineTo(x + cos * half, y + sin * half);
-        ctx.lineWidth = 0.85 + sample.intensity * 0.95;
-
-        if (sample.dominantCharge === 1) {
-          ctx.strokeStyle = rgba(vermilion, 0.14 + sample.intensity * 0.42);
-        } else if (sample.dominantCharge === -1) {
-          ctx.strokeStyle = rgba(pine, 0.14 + sample.intensity * 0.36);
-        } else {
-          ctx.strokeStyle = rgba(ink, 0.085 + sample.intensity * 0.14);
-        }
-        ctx.stroke();
+        drawCompassNeedle(ctx, x, y, sample, 'light');
       }
     }
 
@@ -356,6 +531,9 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
       ctx.lineWidth = 1.3;
       ctx.stroke();
     }
+
+    // 5. Synchronized live magnetic compass surfaces inside visible cards & dark bands
+    renderSurfaceOverlays(spacing);
   };
 
   const loop = (now: number) => {
@@ -406,6 +584,10 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
       detail?.strength ?? 1
     );
   };
+  const onPageLoad = () => {
+    syncSurfaces();
+    if (motionQuery.matches) renderFrame(0.016, false);
+  };
   const onVisibility = () => {
     if (document.hidden) stop();
     else start();
@@ -429,6 +611,7 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
   window.addEventListener('pointerleave', onPointerLeave, { passive: true });
   window.addEventListener('blur', onPointerLeave);
   window.addEventListener('atelier:pulse', onPulseEvent);
+  document.addEventListener('astro:page-load', onPageLoad);
   document.addEventListener('visibilitychange', onVisibility);
   motionQuery.addEventListener('change', onMotionChange);
 
@@ -440,6 +623,7 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
     window.removeEventListener('pointerleave', onPointerLeave);
     window.removeEventListener('blur', onPointerLeave);
     window.removeEventListener('atelier:pulse', onPulseEvent);
+    document.removeEventListener('astro:page-load', onPageLoad);
     document.removeEventListener('visibilitychange', onVisibility);
     motionQuery.removeEventListener('change', onMotionChange);
   };
