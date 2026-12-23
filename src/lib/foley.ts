@@ -1,3 +1,4 @@
+import { voice, type Cue } from './companion-sound';
 import { motorLoop, startMotor } from './projector';
 /**
  * Vernier Tactile Foley 2.0 (Physically Modeled Web Audio Engine)
@@ -69,6 +70,43 @@ class AtelierFoleyEngine {
     }
   }
 
+  private lastPetAt = -Infinity;
+  private previousCue?: Cue;
+  private stopCue?: () => void;
+  public companion(cue: Cue, ghost: boolean, pan: number, direct = false) {
+    const stamp = performance.now();
+    // Give story beats priority over travel. Never let a swoop mask possession.
+    const accent = [
+      'fall',
+      'tired',
+      'possess',
+      'peek',
+      'near',
+      'annoyed',
+      'love',
+      'play',
+    ].includes(cue);
+    const gap = direct ? 165 : accent ? 450 : 3200;
+    if (
+      stamp - this.lastPetAt < gap &&
+      !(accent && this.previousCue === 'swoop')
+    )
+      return;
+    const engine = this.ensureContext(true);
+    if (!engine) return;
+    this.lastPetAt = stamp;
+    this.previousCue = cue;
+    this.stopCue?.();
+    this.stopCue = voice(
+      engine.ac,
+      engine.out,
+      this.getPinkNoise(engine.ac),
+      cue,
+      ghost,
+      pan
+    );
+  }
+
   public isEnabled(): boolean {
     return this.enabled;
   }
@@ -86,7 +124,10 @@ class AtelierFoleyEngine {
 
   public setEnabled(next: boolean): boolean {
     this.enabled = next;
-    if (!next) this.setTransport(0);
+    if (!next) {
+      this.stopCue?.();
+      this.setTransport(0);
+    }
     if (typeof window !== 'undefined') {
       try {
         window.localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off');
@@ -135,6 +176,7 @@ class AtelierFoleyEngine {
       });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden && this.ac?.state === 'running') {
+          this.stopCue?.();
           void this.ac.suspend().catch(() => undefined);
         }
       });
