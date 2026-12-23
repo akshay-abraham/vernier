@@ -1,7 +1,6 @@
-# Quantalink v2: Master Architecture & Design System Specification
+# Vernier design notes
 
-> **Status:** Slice 1 Complete · Ready for Slice 2  
-> **Target Branch:** `feat/astro-atelier` (leaving `main` untouched until final sign-off)  
+> Original design brief. See the [roadmap](roadmap.md) for current progress.  
 > **Stack:** Astro 7.5 (static output) + Svelte 5 islands + Vanilla TypeScript core + Tailwind CSS v4 + `pnpm`  
 > **Hosting:** Vercel (static CDN, `$0` Hobby, zero runtime serverless overhead)
 
@@ -60,7 +59,7 @@ Every visual and canvas subsystem reads directly from one CSS token source via `
 Designed from day one to scale smoothly from 0 blog posts to 100+, from 10 projects to 50+, and from 210 films to 1,000+ without structural rewrites.
 
 ```text
-Quantalink/ (branch: feat/astro-atelier)
+vernier/ (branch: feat/astro-atelier)
 ├── astro.config.mjs                 # Static output, Svelte 5, MDX, Sitemap, Tailwind v4
 ├── package.json                     # Strict pnpm scripts, engines, packageManager lock
 ├── tsconfig.json                    # Strict TypeScript + path aliases (@/*)
