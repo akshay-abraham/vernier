@@ -38,9 +38,8 @@ Active development roadmap for [akshayabraham.vercel.app](https://akshayabraham.
 
 ## Resonance
 
-V3 asked players to chase six targets, then learn a second control under a timer. Keep one gesture throughout. Each correct round adds a note to the same melody.
+Choose a companion and echo six notes. Pip plays them in order, Wisp reverses them and Fold mirrors the pads. The Meet button skips the game.
 
-- [x] Prototype three pads, four rounds, replay, visual cues and keyboard controls. No audio or timers before Play.
-- [ ] Test on a phone with the sound off. Check timing, thumb reach and whether the next action is clear. Tune the three notes during the audio review.
-- [ ] Sketch a paper glider that folds into shape as the sequence grows. Let it take flight on the sixth note. Use a still illustration for reduced motion.
-- [ ] Try the cat and wisp as optional rewards after the glider works. Keep companions inside the game until the player explicitly chooses to bring one along.
+- [x] Animate three original SVG characters with a shared sound engine and reduced motion support.
+- [x] Keep one companion across routes and reloads in the current tab. Tap to switch, move or rest.
+- [ ] Listen on a phone and check how the pets move around the content while reading.

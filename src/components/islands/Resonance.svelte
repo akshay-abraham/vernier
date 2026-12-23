@@ -2,7 +2,24 @@
   import { onDestroy } from 'svelte';
   import { getFoley } from '@/lib/foley';
 
-  const pads = ['Low', 'Middle', 'High'];
+  import Pet from './Pet.svelte';
+  import { pets, companion, adopt, responseFor } from '@/lib/companion';
+
+  const pads = pets;
+  const instructions = [
+    'Repeat the notes in order.',
+    'Play the notes backwards.',
+    'Swap left and right. Keep the middle.',
+  ];
+  const answer = $derived(responseFor(pets[chosen], pattern));
+  let chosen = $state(0);
+  let reward = $state(false);
+  function choose(i: number) {
+    if (phase === 'listen' || phase === 'echo') return;
+    chosen = i;
+    getFoley().harmonic(notes[i]);
+    adopt(pets[i]);
+  }
   const notes = [293.66, 369.99, 440];
   const goal = 6;
   let pattern = $state<number[]>([]);
@@ -33,10 +50,18 @@
     if (phase === 'listen') return;
     silence();
     getFoley().unlock();
-    if (phase === 'won') pattern = [];
+    if (phase === 'won') {
+      pattern = [];
+      reward = false;
+    }
     if (!pattern.length || phase === 'next') {
       do {
-        pattern.push(Math.floor(Math.random() * pads.length));
+        // Avoid long runs of the same note.
+        const last = pattern.at(-1);
+        const options = [0, 1, 2].filter(
+          (n) => n !== last || n !== pattern.at(-2)
+        );
+        pattern.push(options[Math.floor(Math.random() * options.length)]);
       } while (pattern.length < 3);
     }
     phase = 'listen';
@@ -48,10 +73,13 @@
         return;
       }
       play(pattern[cursor++]);
-      timer = window.setTimeout(() => {
-        lit = -1;
-        timer = window.setTimeout(beat, 200);
-      }, 420);
+      timer = window.setTimeout(
+        () => {
+          lit = -1;
+          timer = window.setTimeout(beat, 200);
+        },
+        420 - (pattern.length - 3) * 30
+      );
     }
     timer = window.setTimeout(beat, 320);
   }
@@ -60,12 +88,19 @@
     silence();
     play(index);
     timer = window.setTimeout(silence, 160);
-    if (pattern[count] !== index) {
+    if (answer[count] !== index) {
       phase = 'miss';
       return;
     }
     count++;
-    if (count === pattern.length) phase = count === goal ? 'won' : 'next';
+    if (count === pattern.length) {
+      phase = count === goal ? 'won' : 'next';
+      if (phase === 'won') {
+        adopt(pets[chosen]);
+        reward = true;
+        window.dispatchEvent(new Event('vernier:encore'));
+      }
+    }
   }
   function key(event: KeyboardEvent) {
     if (
@@ -96,10 +131,26 @@
   <div class="deck">
     <div>
       <h2 id="resonance-title">Resonance</h2>
-      <p>
-        Watch the pads, then repeat the notes. Tap or use keys 1 to 3. Reach six
-        notes to win.
-      </p>
+      <p>{instructions[chosen]} Wake {pets[chosen]} at six notes.</p>
+      <div class="choices" role="group" aria-label="Choose a companion">
+        {#each pets as name, i (name)}
+          <button
+            aria-pressed={chosen === i}
+            disabled={phase === 'listen' || phase === 'echo'}
+            onclick={() => {
+              if (chosen === i) return;
+              silence();
+              pattern = [];
+              count = 0;
+              reward = false;
+              phase = 'idle';
+              chosen = i;
+            }}
+          >
+            {name}
+          </button>
+        {/each}
+      </div>
       <button class="start" onclick={listen} aria-disabled={phase === 'listen'}>
         {phase === 'listen'
           ? 'Playing…'
@@ -111,8 +162,18 @@
                 ? 'Replay sequence'
                 : 'Play'}
       </button>
+      {#if phase !== 'listen' && phase !== 'echo' && $companion !== pets[chosen]}
+        <button class="preview" onclick={() => choose(chosen)}>
+          Meet {pets[chosen]} now
+        </button>
+      {/if}
     </div>
     <div>
+      <div class="score" aria-hidden="true">
+        {#each Array(goal) as _, i}
+          <i class:filled={i < count} class:active={i < pattern.length}></i>
+        {/each}
+      </div>
       <div class="pads">
         {#each pads as label, i (label)}
           <button
@@ -120,7 +181,13 @@
             aria-disabled={phase !== 'echo'}
             onclick={() => hit(i)}
           >
-            <b>{i + 1}</b>{label}
+            <span class="portrait">
+              <Pet
+                name={label}
+                awake={lit === i || reward || $companion === label}
+              />
+            </span><b>{i + 1}</b>
+            {label}
           </button>
         {/each}
       </div>
@@ -128,9 +195,9 @@
         {#if phase === 'listen'}Watch · {lit < 0 ? '…' : lit + 1}
         {:else if phase === 'echo'}Your turn · {count} / {pattern.length}
         {:else if phase === 'miss'}Try again · You got {count} right
-        {:else if phase === 'won'}Six in tune. You win!
+        {:else if phase === 'won'}Six in tune. {pets[chosen]} is coming along!
         {:else if phase === 'next'}In tune · {count} / {goal}
-        {:else}Sound optional{/if}
+        {:else}Tap the pads or press 1, 2, 3{/if}
       </p>
     </div>
   </div>
@@ -182,9 +249,62 @@
     outline-offset: 6px;
   }
   b {
+    font: 700 12px var(--font-mono);
+  }
+  .portrait {
     display: block;
-    font: 700 30px var(--font-display);
-    margin-bottom: 8px;
+    margin: 0 auto 12px;
+    width: 78%;
+    max-width: 100px;
+  }
+  .choices,
+  .score {
+    display: flex;
+    gap: 6px;
+    margin: 18px 0 0;
+  }
+  .choices button,
+  .preview {
+    background: none;
+    box-shadow: none;
+    color: var(--bg);
+    padding: 10px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .choices button {
+    border: 1px solid #716a61;
+  }
+  .choices button[aria-pressed='true'] {
+    border-color: #ff805e;
+    color: #ff997f;
+  }
+  .preview {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .score {
+    margin: 0 0 18px;
+  }
+  .score i {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background: #47423d;
+  }
+  .score i.active {
+    background: #978b7f;
+  }
+  .score i.filled {
+    background: #ff805e;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lit .portrait {
+      transform: translateY(-8px) rotate(6deg);
+    }
+    .portrait {
+      transition: transform 110ms ease-out;
+    }
   }
   .start {
     margin-top: 18px;

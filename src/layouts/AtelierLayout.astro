@@ -13,6 +13,7 @@ import PhotoLightbox from '@/components/chrome/PhotoLightbox.astro';
 import SiteFooter from '@/components/chrome/SiteFooter.astro';
 import VernierRuler from '@/components/chrome/VernierRuler.astro';
 import BrandMark from '@/components/icons/BrandMark.astro';
+import Companion from '@/components/islands/Companion.svelte';
 import TerminalConsole from '@/components/islands/TerminalConsole.svelte';
 import { GOOGLE_SITE_VERIFICATION, IDENTITY } from '@/data/identity';
 import { getBrandIconPath } from '@/lib/brand-icons';
@@ -222,11 +223,9 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
 
     <PhotoLightbox />
 
-    <div
-      id="vernier-companion-layer"
-      aria-live="polite"
-      transition:persist="vernier-companion"
-    ></div>
+    <div id="vernier-companion-layer" transition:persist="vernier-companion">
+      <Companion client:load />
+    </div>
 
     <div
       id="vernierToast"
