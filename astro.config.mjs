@@ -23,7 +23,6 @@ export default defineConfig({
     svelte(),
     mdx(),
     sitemap({
-      lastmod: new Date(),
       serialize(item) {
         const pathname = new URL(item.url).pathname.replace(/\/+$/, '') || '/';
         item.priority = PRIORITY_BY_PATH[pathname] ?? 0.8;

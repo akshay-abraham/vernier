@@ -114,13 +114,17 @@ export function buildPersonNode() {
       '@type': 'EducationalOrganization',
       name: IDENTITY.education.school,
     },
-    memberOf: GITHUB_ORGS.map((org) => ({
-      '@type': 'Organization',
-      name: org.name,
-      url: org.website,
-      sameAs: org.githubUrl,
-      description: org.bio,
-    })),
+    '@reverse': {
+      founder: GITHUB_ORGS.filter((org) => org.relationship === 'Founder').map(
+        (org) => ({
+          '@type': 'Organization',
+          name: org.name,
+          url: org.website,
+          sameAs: org.githubUrl,
+          description: org.bio,
+        })
+      ),
+    },
     knowsAbout: ALL_SKILL_NAMES,
     award: IDENTITY.awards.map((award) => `${award.title} (${award.date})`),
     sameAs: SAME_AS_URLS,

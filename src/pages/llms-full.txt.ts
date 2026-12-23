@@ -24,10 +24,10 @@ export const GET: APIRoute = async () => {
     '## Verified Same-Entity Links',
     ...IDENTITY.officialProfiles.map((p) => `- ${p.label}: ${p.url}`),
     '',
-    '## GitHub Organizations',
+    '## GitHub roles and contributions',
     ...GITHUB_ORGS.map(
       (org) =>
-        `- ${org.name} (${org.handle}): ${org.bio} [Website: ${org.website}, GitHub: ${org.githubUrl}]`
+        `- ${org.relationship} at ${org.name} (${org.handle}): ${org.bio} [Website: ${org.website}, GitHub: ${org.githubUrl}]`
     ),
     '',
     '## Awards & Recognition',

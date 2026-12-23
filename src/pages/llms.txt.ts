@@ -35,10 +35,10 @@ export const GET: APIRoute = async () => {
       (profile) => `- ${profile.label} (${profile.handle}): ${profile.url}`
     ),
     '',
-    '## GitHub Organizations',
+    '## GitHub roles and contributions',
     ...GITHUB_ORGS.map(
       (org) =>
-        `- ${org.name} (${org.handle}): ${org.bio} (${org.website} | ${org.githubUrl})`
+        `- ${org.relationship} at ${org.name} (${org.handle}): ${org.bio} (${org.website} | ${org.githubUrl})`
     ),
     '',
     '## Flagship & Open Projects',

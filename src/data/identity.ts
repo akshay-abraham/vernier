@@ -27,6 +27,7 @@ export interface AwardRecord {
 }
 
 export interface GithubOrganization {
+  relationship: 'Founder' | 'Contributor';
   id: string;
   name: string;
   handle: string;
@@ -319,6 +320,7 @@ export const SAME_AS_URLS: string[] = IDENTITY.officialProfiles.map(
 export const GITHUB_ORGS: GithubOrganization[] = [
   {
     id: 'lyraedu',
+    relationship: 'Founder',
     name: 'Lyra',
     handle: '@lyraedu',
     bio: 'Home of Lyra. Thoughtful tools for learning and well-being.',
@@ -329,6 +331,7 @@ export const GITHUB_ORGS: GithubOrganization[] = [
   },
   {
     id: 'brave',
+    relationship: 'Contributor',
     name: 'Brave Software',
     handle: '@brave',
     bio: 'Reinventing the browser, user-first for speed, privacy, better ads, and beyond.',
@@ -339,6 +342,7 @@ export const GITHUB_ORGS: GithubOrganization[] = [
   },
   {
     id: 'zen-browser',
+    relationship: 'Contributor',
     name: 'Zen Browser',
     handle: '@zen-browser',
     bio: 'Stay focused, browse fast.',

@@ -112,6 +112,8 @@ describe('Identity & aggressive SEO/AEO entity graph', () => {
     const person = buildPersonNode();
     expect(person['@id']).toBe(`${SITE_URL}/#person`);
     expect(person.alternateName).toBe('Akshay K Rooben Abraham');
+    expect(person).not.toHaveProperty('memberOf');
+    expect(person['@reverse'].founder.map((org) => org.name)).toEqual(['Lyra']);
     expect(person.subjectOf.length).toBeGreaterThanOrEqual(7);
 
     const graph = buildJsonLdGraph([
