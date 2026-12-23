@@ -642,6 +642,12 @@ function mountFallback2D(canvas: HTMLCanvasElement): () => void {
     ring.x += (goalX - ring.x) * 0.03;
     ring.y += (goalY - ring.y) * 0.03;
 
+    // Keep motion in sync while the opaque entrance shutter covers the field.
+    if (
+      document.documentElement.dataset.vernierBoot === 'armed' &&
+      !motionQuery.matches
+    )
+      return;
     ctx.clearRect(0, 0, width, height);
     const ringRadius =
       0.175 + Math.sin(time) * 0.03 + Math.cos(time * 3) * 0.02;
@@ -980,7 +986,7 @@ function createField(canvas: HTMLCanvasElement): () => void {
     }
   };
 
-  const render = (dt: number) => {
+  const render = (dt: number, present = true) => {
     time += dt;
 
     const aspect = width / Math.max(1, height);
@@ -1069,6 +1075,8 @@ function createField(canvas: HTMLCanvasElement): () => void {
       ping = 1 - ping;
     }
 
+    if (!present) return;
+
     // Pass 2: Render crisp razor-sharp pill-capsules to screen
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
@@ -1108,7 +1116,7 @@ function createField(canvas: HTMLCanvasElement): () => void {
 
   const warmup = (steps = 8) => {
     for (let i = 0; i < steps; i++) {
-      render(0.016);
+      render(0.016, i === steps - 1);
     }
   };
 
@@ -1160,7 +1168,8 @@ function createField(canvas: HTMLCanvasElement): () => void {
         sizeBuffer();
       }
     }
-    render(dt);
+    // Advance physics, but skip painting frames hidden by the entrance shutter.
+    render(dt, document.documentElement.dataset.vernierBoot !== 'armed');
   };
 
   const start = () => {

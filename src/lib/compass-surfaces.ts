@@ -81,8 +81,9 @@ export class CompassSurfaceController {
           const surface = this.surfaces.get(entry.target as HTMLElement);
           if (surface) {
             surface.visible = entry.isIntersecting;
-            if (surface.visible && this.reducedMotion) {
-              this.drawSurface(surface);
+            if (surface.visible) {
+              this.sizeSurface(surface);
+              if (this.reducedMotion) this.drawSurface(surface);
             }
           }
         }
@@ -104,7 +105,10 @@ export class CompassSurfaceController {
     this.resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const surface = this.surfaces.get(entry.target as HTMLElement);
-        if (surface) this.sizeSurface(surface);
+        if (surface?.visible) {
+          this.sizeSurface(surface);
+          if (this.reducedMotion) this.drawSurface(surface);
+        }
       }
     });
 
@@ -211,7 +215,6 @@ export class CompassSurfaceController {
       };
 
       this.surfaces.set(el, surface);
-      this.sizeSurface(surface);
       this.observer?.observe(el);
       this.resizeObserver?.observe(el);
     }
@@ -240,7 +243,6 @@ export class CompassSurfaceController {
     s.canvas.width = Math.round(w * dpr);
     s.canvas.height = Math.round(h * dpr);
     s.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (this.reducedMotion) this.drawSurface(s);
   }
 
   private startLoop(): void {

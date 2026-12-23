@@ -226,10 +226,10 @@ const blabWaveformBars = [
                   <Image
                     src={lyraProductImg}
                     alt="Lyra landing experience: A safer way to grow up with AI, with guided reasoning preview"
-                    widths={[520, 860, 1280]}
-                    sizes="(max-width: 980px) 100vw, 48vw"
+                    widths={[360, 520, 680, 760, 860, 1280]}
+                    sizes="(max-width: 980px) calc(100vw - 80px), 48vw"
                     loading="eager"
-                    decoding="sync"
+                    decoding="async"
                     class="plate-img"
                   />
                   <div class="plate-fiducials" aria-hidden="true" />

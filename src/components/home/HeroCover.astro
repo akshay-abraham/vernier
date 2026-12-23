@@ -4,6 +4,10 @@ import { Image } from 'astro:assets';
 import portraitImg from '@/assets/photos/akshay-abraham-aiboomi-portrait.webp';
 import { IDENTITY } from '@/data/identity';
 
+// Both layouts use the same candidates so the browser fetches one portrait.
+const portraitWidths = [220, 340, 360, 540, 640];
+const portraitSizes = '(max-width: 980px) 114px, 386px';
+
 const outerTicks = Array.from({ length: 72 }, (_, i) => {
   const deg = i * 5;
   const rad = (deg * Math.PI) / 180;
@@ -85,8 +89,8 @@ const innerTicks = Array.from({ length: 24 }, (_, i) => {
             <Image
               src={portraitImg}
               alt={IDENTITY.portrait.alt}
-              widths={[220, 340]}
-              sizes="114px"
+              widths={portraitWidths}
+              sizes={portraitSizes}
               loading="eager"
               fetchpriority="high"
               class="specimen-photo"
@@ -275,8 +279,8 @@ const innerTicks = Array.from({ length: 24 }, (_, i) => {
             <Image
               src={portraitImg}
               alt={IDENTITY.portrait.alt}
-              widths={[360, 540, 640]}
-              sizes="386px"
+              widths={portraitWidths}
+              sizes={portraitSizes}
               loading="eager"
               fetchpriority="high"
               class="specimen-photo"
