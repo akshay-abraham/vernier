@@ -3,6 +3,7 @@
   import { collection, togglePet, type Pet as Name } from '@/lib/companion';
   import { getFoley } from '@/lib/foley';
   import { landing, speech, type Mood } from '@/lib/pet-scenes';
+  import { followLayout, leave, neighbor, reserve } from '@/lib/pet-stage';
   import Pet from './Pet.svelte';
   let { name }: { name: Name } = $props();
   const ghost = $derived(name === 'Wisp');
@@ -13,8 +14,32 @@
   let line = $state('');
   let look = $state(0);
   let right = $state(false);
-  let tucked = $state(false);
-  let move = () => {};
+  let scrolling = false;
+  let hold: number | undefined;
+  let held = false;
+  let lastStart = { x: 0, y: 0 };
+  function cancelHold() {
+    clearTimeout(hold);
+  }
+  function context() {
+    cancelHold();
+    menu = true;
+    line = '';
+  }
+  function press(e: PointerEvent) {
+    held = false;
+    cancelHold();
+    if (e.pointerType === 'mouse') return;
+    lastStart = { x: e.clientX, y: e.clientY };
+    hold = window.setTimeout(() => {
+      held = true;
+      context();
+    }, 540);
+  }
+  function drag(e: PointerEvent) {
+    if (Math.hypot(e.clientX - lastStart.x, e.clientY - lastStart.y) > 10)
+      cancelHold();
+  }
   let tap = () => {};
   let close = () => {};
   function rest() {
@@ -44,9 +69,59 @@
       lastLine = -Infinity,
       lastPossession = -Infinity;
     let anchor: Element | undefined;
+    let offset = 0;
+    let lastScare = -Infinity;
+
+    function follow() {
+      if (motion.matches || document.hidden) return;
+      if (anchor) {
+        const rect = anchor.getBoundingClientRect();
+        if (
+          !anchor.isConnected ||
+          rect.width < 40 ||
+          rect.top < 72 + size() ||
+          rect.top > innerHeight - 6
+        ) {
+          anchor = undefined;
+          if (!scrolling) later(explore, 350);
+        } else {
+          const x = clamp(
+            rect.left + offset,
+            rect.left + 4,
+            rect.right - size() - 4
+          );
+          const y = rect.top - size() * 0.93;
+          if (Math.abs(pos.y - y) > 1 || Math.abs(pos.x - x) > 1)
+            position(x, y);
+          return;
+        }
+      }
+      if (pos.x + size() > innerWidth || pos.y + size() > innerHeight)
+        position(pos.x, pos.y);
+    }
+    function interruptTravel() {
+      if (travel?.playState !== 'running') return;
+      const r = dock.getBoundingClientRect();
+      travel.cancel();
+      anchor = undefined;
+      position(r.left, r.top);
+    }
+    function fright() {
+      if (!ghost || motion.matches || blocked()) return;
+      const other = neighbor(name);
+      if (
+        !other ||
+        Math.hypot(pos.x - other.x, pos.y - other.y) > size() * 4 ||
+        performance.now() - lastScare < 10000
+      )
+        return;
+      lastScare = performance.now();
+      window.dispatchEvent(new Event('vernier:boo'));
+    }
+
     let near = false;
     let lastGrid = -Infinity;
-    let side = ghost;
+    const side = ghost;
     let actorSize = dock.offsetWidth;
     const size = () => actorSize;
     const clamp = (v: number, min: number, max: number) =>
@@ -60,10 +135,7 @@
       return `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;
     }
     function position(x: number, y: number) {
-      pos = {
-        x: clamp(x, 8, innerWidth - size() - 8),
-        y: clamp(y, 78, innerHeight - size() - 12),
-      };
+      pos = reserve(name, { x, y }, size(), innerWidth, innerHeight);
       right = pos.x > innerWidth / 2 - size() / 2;
       dock.style.transform = at(pos.x, pos.y);
     }
@@ -114,7 +186,10 @@
       }
     }
     function plan() {
-      later(explore, 4000 + Math.random() * 3700);
+      later(
+        explore,
+        ghost ? 2600 + Math.random() * 2800 : 4000 + Math.random() * 3700
+      );
     }
     function settleHere() {
       mood = 'sit';
@@ -126,7 +201,7 @@
       const b = base();
       position(b.x, b.y);
       mood = 'sit';
-      tucked = false;
+      scrolling = false;
     }
     function possess(tile: Element) {
       if (
@@ -146,6 +221,7 @@
         return;
       }
       lastPossession = performance.now();
+      fright();
       express('possess', tile);
       trick = art.animate(
         [
@@ -184,11 +260,21 @@
         { duration: 2100 }
       );
       later(() => {
+        fright();
         express('peek', tile);
+        gesture = trigger.animate(
+          [
+            { transform: 'translateY(12px) scale(.74)' },
+            { transform: 'translateY(-14px) scale(1.25) rotate(-9deg)' },
+            { transform: 'translateY(0) scale(1)' },
+          ],
+          { duration: 440 }
+        );
         later(settleHere, 1250);
       }, 1750);
     }
     function travelTo(x: number, y: number, kind: Mood, tile?: Element) {
+      anchor = undefined;
       const from = pos;
       position(x, y);
       const dx = pos.x - from.x,
@@ -228,10 +314,18 @@
       express(kind, tile);
       later(() => {
         anchor = tile;
+        if (tile) {
+          offset = pos.x - tile.getBoundingClientRect().left;
+          follow();
+          if (!anchor) {
+            later(explore, 400);
+            return;
+          }
+        }
         if (ghost && tile && !blocked()) {
           if (
             tile.querySelector('img') &&
-            performance.now() - lastPossession > 23000
+            performance.now() - lastPossession > 12500
           )
             possess(tile);
           else peek(tile);
@@ -241,7 +335,7 @@
     function explore() {
       if (
         blocked() ||
-        dock.contains(document.activeElement) ||
+        (dock.matches(':focus-within') && trigger.matches(':focus-visible')) ||
         near ||
         motion.matches
       ) {
@@ -254,7 +348,12 @@
         later(explore, 12000);
         return;
       }
-      const dest = landing(point.x, point.y);
+      const dest =
+        landing(
+          point.x,
+          point.y,
+          ghost && Math.random() < 0.43 ? anchor : undefined
+        ) ?? landing(point.x, point.y);
       if (dest) {
         const { tile, r } = dest;
         // Reserve the right edge for Wisp even while the other actor is mid-jump.
@@ -271,7 +370,7 @@
         const y = r.top - size() * 0.93;
         if (anchor === tile && Math.abs(pos.y - y) < 8) {
           if (ghost) {
-            if (tile.querySelector('img') && now - lastPossession > 23000)
+            if (tile.querySelector('img') && now - lastPossession > 12500)
               possess(tile);
             else peek(tile);
           } else
@@ -315,9 +414,14 @@
       if (menu) close();
       lastInput = performance.now();
       distance += delta;
-      if (!tucked) {
-        stop();
-        tucked = true;
+      if (!scrolling) {
+        scrolling = true;
+        cancelHold();
+        interruptTravel();
+        clearTimeout(action);
+        if (mood === 'hide') gesture?.cancel();
+        trick?.cancel();
+        if (mood !== 'love' && mood !== 'annoyed') mood = 'sit';
       }
       clearTimeout(settle);
       settle = window.setTimeout(() => {
@@ -325,7 +429,8 @@
         const down = distance > 0;
         distance = 0;
         near = false;
-        home();
+        scrolling = false;
+        follow();
         if (blocked()) {
           plan();
           return;
@@ -362,14 +467,16 @@
         return;
       lastPointer = lastInput = now;
       point = { x: e.clientX, y: e.clientY };
-      if (menu || tucked || motion.matches) return;
+      if (menu || scrolling || motion.matches) return;
       if (
         e.type === 'pointerdown' &&
         e.target instanceof Element &&
         e.target.closest('#resonance')
       ) {
-        home();
-        plan();
+        if (!blocked()) {
+          const b = base();
+          travelTo(b.x, b.y, ghost ? 'swoop' : 'leap');
+        }
         return;
       }
       const dx = point.x - pos.x - size() / 2,
@@ -437,30 +544,60 @@
     };
     tap = () => {
       const now = performance.now();
+      if (held) {
+        held = false;
+        return;
+      }
+      if (menu) {
+        close();
+        return;
+      }
+      interruptTravel();
       stop();
-      menu = !menu;
       express(now - lastTouch < 2400 ? 'annoyed' : 'love', undefined, true);
       lastInput = lastTouch = now;
       if (!menu) later(settleHere, 1800);
     };
-    move = () => {
-      side = !side;
-      home();
-      foley.companion(ghost ? 'swoop' : 'leap', ghost, side ? 0.6 : -0.6, true);
-      close();
-      trigger.focus({ preventScroll: true });
-    };
+    const unfollow = followLayout(follow);
+    window.addEventListener(
+      'vernier:boo',
+      () => {
+        if (
+          ghost ||
+          blocked() ||
+          motion.matches ||
+          scrolling ||
+          near ||
+          travel?.playState === 'running'
+        )
+          return;
+        mood = 'annoyed';
+        line = Math.random() < 0.5 ? 'Wisp!' : 'Not the tail!';
+        clearTimeout(message);
+        message = window.setTimeout(() => (line = ''), 1900);
+        gesture = trigger.animate(
+          [
+            { transform: 'none' },
+            { transform: 'translateY(-20px) rotate(7deg)' },
+            { transform: 'none' },
+          ],
+          { duration: 450 }
+        );
+        later(settleHere, 1800);
+      },
+      { signal }
+    );
     window.addEventListener('pointermove', watch, { signal, passive: true });
     window.addEventListener('pointerdown', watch, { signal, passive: true });
     window.addEventListener('scroll', scroll, { signal, passive: true });
-    let width = innerWidth;
     window.addEventListener(
       'resize',
       () => {
-        // Mobile browser chrome changes height while scrolling. Keep the scroll response.
-        if (innerWidth === width && tucked) return;
-        width = innerWidth;
-        reset();
+        actorSize = dock.offsetWidth;
+        if (motion.matches) {
+          const b = base();
+          position(b.x, b.y);
+        }
       },
       { signal }
     );
@@ -482,6 +619,9 @@
     reset();
     return () => {
       controller.abort();
+      unfollow();
+      leave(name);
+      cancelHold();
       clearTimeout(settle);
       stop();
     };
@@ -491,7 +631,6 @@
 <div
   class="dock"
   class:right
-  class:tucked
   class:menu
   data-pet={name}
   data-state={mood}
@@ -505,6 +644,20 @@
     aria-expanded={menu}
     aria-label={name + ' companion controls'}
     onclick={tap}
+    oncontextmenu={(e) => {
+      e.preventDefault();
+      context();
+    }}
+    onpointerdown={press}
+    onpointermove={drag}
+    onpointerup={cancelHold}
+    onpointercancel={cancelHold}
+    onkeydown={(e) => {
+      if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+        e.preventDefault();
+        context();
+      }
+    }}
   >
     <span class:ghost class:walk={mood === 'walk'}>
       <Pet {name} {mood} {look} />
@@ -512,7 +665,7 @@
   </button>
   {#if line}<span class="bubble">{line}</span>{/if}
   {#if menu}<div class="actions">
-      <button onclick={move}>Move</button><button onclick={rest}>Rest</button>
+      <button onclick={rest}>Rest</button>
     </div>{/if}
 </div>
 <svelte:window
@@ -558,26 +711,41 @@
   .bubble,
   .actions {
     position: absolute;
-    left: 0;
-    bottom: 100%;
+    left: 86%;
+    top: 52%;
+    transform: translateY(-50%);
     background: #25221e;
     color: #fff8e8;
     border-radius: 13px;
     padding: 8px 11px;
     font: 600 12px/1.3 var(--font-mono);
     width: max-content;
-    max-width: min(174px, 47vw);
+    max-width: min(164px, calc(50vw - 46px));
   }
   .bubble {
-    border-bottom-left-radius: 3px;
+    border-radius: 12px;
   }
   .right .bubble,
   .right .actions {
-    right: 0;
+    right: 86%;
     left: auto;
   }
-  .right .bubble {
-    border-radius: 13px 13px 3px 13px;
+  .bubble::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: calc(50% - 5px);
+    border-block: 5px solid transparent;
+    border-right: 8px solid #25221e;
+  }
+  .right .bubble::before {
+    left: auto;
+    right: -7px;
+    transform: rotate(180deg);
+  }
+  .pet {
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   .actions {
     display: flex;
@@ -585,12 +753,6 @@
   }
   .actions button {
     padding: 0 8px;
-  }
-  .menu .bubble {
-    bottom: calc(100% + 48px);
-  }
-  .tucked {
-    visibility: hidden;
   }
   @media (max-width: 600px) {
     .dock {
