@@ -1,7 +1,8 @@
 <script lang="ts">
   import { containModalFocus } from '@/lib/modal-focus';
   import { cubicOut } from 'svelte/easing';
-  import { fade, fly } from 'svelte/transition';
+  import { cardTransform } from '@/lib/card-motion';
+  import { fade } from 'svelte/transition';
   import VernierSelect, {
     type SelectOption,
   } from '@/components/islands/VernierSelect.svelte';
@@ -205,7 +206,19 @@
     };
   });
 
-  function openDetail(slug: string) {
+  let origin: HTMLElement | null = null;
+  function sheetMotion(node: HTMLElement, options: { duration: number }) {
+    const transform = cardTransform(origin, node);
+    return {
+      duration: transform ? options.duration : 150,
+      easing: cubicOut,
+      css: (t: number) =>
+        transform ? `transform: ${transform(t)}` : `opacity: ${t}`,
+    };
+  }
+
+  function openDetail(slug: string, trigger: HTMLElement) {
+    origin = trigger.querySelector<HTMLElement>('.sr-poster-wrap') ?? trigger;
     getFoley().drawer(true);
     activeSlug = slug;
   }
@@ -520,7 +533,7 @@
           type="button"
           class="sr-list-row"
           class:is-standout-row={film.verdict === 'standout'}
-          onclick={() => openDetail(film.slug)}
+          onclick={(event) => openDetail(film.slug, event.currentTarget)}
         >
           <span
             class="sr-list-verdict"
@@ -610,7 +623,7 @@
           <button
             type="button"
             class="sr-card-trigger"
-            onclick={() => openDetail(film.slug)}
+            onclick={(event) => openDetail(film.slug, event.currentTarget)}
             aria-label={`Inspect ${film.title} (${film.year})`}
           >
             <span class="sr-poster-wrap">
@@ -758,8 +771,8 @@
     >
       <div
         class="fm-sheet"
-        in:fly={{ y: 20, duration: 250, easing: cubicOut }}
-        out:fly={{ y: 12, duration: 170, easing: cubicOut }}
+        in:sheetMotion={{ duration: 260 }}
+        out:sheetMotion={{ duration: 175 }}
       >
         <header class="fm-header">
           <span class="fm-counter">

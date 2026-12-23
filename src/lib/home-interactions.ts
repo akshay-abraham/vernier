@@ -383,7 +383,7 @@ export function bootHomeCover(): void {
       btn.addEventListener('click', () => {
         window.dispatchEvent(
           new CustomEvent('vernier:lightbox-open', {
-            detail: { slides, index: idx },
+            detail: { slides, index: idx, source: btn },
           })
         );
       });

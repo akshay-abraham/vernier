@@ -255,6 +255,7 @@ export function bootJourneyViewfinder(): void {
       new CustomEvent('vernier:lightbox-open', {
         detail: {
           slides: allSlides,
+          source: aperture,
           index: Number.isFinite(liveIdx) ? liveIdx : activeIndex,
         },
       })

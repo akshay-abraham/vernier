@@ -1,3 +1,4 @@
+import { cardTransform } from './card-motion';
 import { containModalFocus } from './modal-focus';
 import { isNavActive } from '@/data/navigation';
 import { syncCompassSurfaces } from '@/lib/compass-surfaces';
@@ -150,6 +151,22 @@ function bootGlobalLightbox(): void {
   let touchStartX = 0;
 
   let isOpen = false;
+  let origin: Element | null = null;
+  let motion: Animation | undefined;
+  const animatePhoto = (opening: boolean) => {
+    motion?.cancel();
+    const transform = cardTransform(origin, canvas);
+    if (!transform) return;
+    motion = canvas.animate(
+      [{ transform: transform(0) }, { transform: transform(1) }],
+      {
+        duration: opening ? 260 : 175,
+        direction: opening ? 'normal' : 'reverse',
+        easing: 'cubic-bezier(.22,1,.36,1)',
+        fill: 'forwards',
+      }
+    );
+  };
   let restoreFocus: (() => void) | undefined;
   let swapToken = 0;
 
@@ -223,6 +240,7 @@ function bootGlobalLightbox(): void {
   const close = () => {
     if (!isOpen) return;
     isOpen = false;
+    animatePhoto(false);
     restoreFocus?.();
     restoreFocus = undefined;
     ++swapToken;
@@ -237,9 +255,14 @@ function bootGlobalLightbox(): void {
 
   window.addEventListener('vernier:lightbox-open', (ev) => {
     const detail = (
-      ev as CustomEvent<{ slides: LightboxSlide[]; index?: number }>
+      ev as CustomEvent<{
+        slides: LightboxSlide[];
+        index?: number;
+        source?: Element;
+      }>
     ).detail;
     if (!detail?.slides?.length) return;
+    origin = detail.source ?? null;
     slides = detail.slides;
     isOpen = true;
     foley.drawer(true);
@@ -250,6 +273,7 @@ function bootGlobalLightbox(): void {
     requestAnimationFrame(() => {
       if (!isOpen) return;
       lb.setAttribute('data-open', 'true');
+      animatePhoto(true);
       restoreFocus ??= containModalFocus(lb);
     });
   });
