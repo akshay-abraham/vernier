@@ -2,12 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [
+  "rewrites": [
     {
       "source": "/sitemap.xml",
-      "destination": "/sitemap-index.xml",
-      "permanent": true
-    },
+      "destination": "/sitemap-index.xml"
+    }
+  ],
+  "redirects": [
     {
       "source": "/profile.webp",
       "destination": "/akshay-abraham-aiboomi-portrait.webp",

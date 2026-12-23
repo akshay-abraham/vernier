@@ -20,16 +20,15 @@ describe('Slice 1 foundation invariants', () => {
   it('provides the Signal Vermilion ak. favicon and preserved Vercel redirects', () => {
     expect(existsSync(join(root, 'public/favicon.svg'))).toBe(true);
     const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
-    expect(vercel.redirects).toEqual(
-      expect.arrayContaining([
-        {
-          source: '/sitemap.xml',
-          destination: '/sitemap-index.xml',
-          permanent: true,
-        },
-        { source: '/about', destination: '/journey', permanent: true },
-      ])
-    );
+    expect(vercel.rewrites).toContainEqual({
+      source: '/sitemap.xml',
+      destination: '/sitemap-index.xml',
+    });
+    expect(vercel.redirects).toContainEqual({
+      source: '/about',
+      destination: '/journey',
+      permanent: true,
+    });
     for (const asset of ['apple-icon.png', 'favicon.ico', 'Portfolio.pdf']) {
       expect(existsSync(join(root, 'public', asset))).toBe(true);
     }
