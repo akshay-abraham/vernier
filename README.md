@@ -15,7 +15,7 @@ Easy to read, like a printed page. Fun to touch, like a camera dial. Cards rustl
 | ![Stacked project folders](docs/screenshots/dossiers-desktop.png) | ![Film posters and personal reviews](docs/screenshots/screening-room.png) |
 
 > [!TIP]
-> Turn on **SFX** and swipe across the [contribution graph](https://akshayabraham.vercel.app). Each day plays a note.
+> Turn on **SFX** and swipe across the [contribution graph](https://akshayabraham.vercel.app/#activity). Each day plays a note.
 
 <details>
 <summary><strong>Run locally</strong> · Astro, Svelte and TypeScript</summary>
