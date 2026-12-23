@@ -561,18 +561,6 @@
   line-height: 1.55;
   text-wrap: pretty;
 }
-.manifesto-example p {
-  margin: 0;
-}
-.manifesto-example p + p {
-  margin-top: 12px;
-}
-.manifesto-example a {
-  color: inherit;
-  text-decoration: underline #ff795c;
-  text-underline-offset: 4px;
-}
-
 /* ---------- 03 · STICKY LAYERED PROJECT DOSSIERS (DESKTOP + MOBILE) ---------- */
 .dossiers-section {
   position: relative;
