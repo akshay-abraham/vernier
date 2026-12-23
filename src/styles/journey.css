@@ -193,6 +193,8 @@
 .vf-chassis-wrap {
   position: sticky;
   top: calc(var(--header-height) + 18px);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .vf-chassis {
@@ -206,6 +208,8 @@
   background-size: 16px 16px;
   color: var(--surface-elevated);
   padding: 14px;
+  max-width: 100%;
+  overflow: hidden;
   box-shadow: 0 28px 64px -28px rgba(22, 20, 18, 0.45);
 }
 
@@ -703,9 +707,19 @@
   }
 
   .vf-thumb-strip {
-    grid-template-columns: repeat(7, minmax(46px, 1fr));
+    display: flex;
     overflow-x: auto;
+    gap: 7px;
     padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .vf-thumb-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vf-thumb {
+    flex: 0 0 58px;
   }
 
   .awards-ledger-head {
