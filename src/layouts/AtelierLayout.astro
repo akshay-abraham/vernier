@@ -6,6 +6,7 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/jetbrains-mono';
 import '@/styles/atelier.css';
 import '@/styles/chrome.css';
+import '@/styles/terminal.css';
 import { ClientRouter } from 'astro:transitions';
 import { getCollection } from 'astro:content';
 import Header from '@/components/chrome/Header.astro';
@@ -16,9 +17,11 @@ import BrandMark from '@/components/icons/BrandMark.astro';
 import CommandPortal, {
   type CommandEntry,
 } from '@/components/islands/CommandPortal.svelte';
+import TerminalConsole from '@/components/islands/TerminalConsole.svelte';
 import { GOOGLE_SITE_VERIFICATION, IDENTITY } from '@/data/identity';
 import { NAV_LINKS } from '@/data/navigation';
 import { buildJsonLdGraph, buildPageMeta } from '@/lib/seo';
+import { buildTerminalSnapshot } from '@/lib/terminal-data';
 
 interface Props {
   title: string;
@@ -57,6 +60,7 @@ const relMeLinks = IDENTITY.officialProfiles.filter((p) => p.relMe);
 const projectEntries = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
 );
+const terminalDrawerSnapshot = buildTerminalSnapshot(projectEntries, false);
 
 const commandItems: CommandEntry[] = [
   ...NAV_LINKS.map((link) => ({
@@ -248,6 +252,13 @@ const commandItems: CommandEntry[] = [
       transition:persist="vernier-cmd"
       items={commandItems}
       email={IDENTITY.email}
+    />
+
+    <TerminalConsole
+      client:idle
+      transition:persist="vernier-terminal"
+      mode="drawer"
+      snapshot={terminalDrawerSnapshot}
     />
 
     <script>
