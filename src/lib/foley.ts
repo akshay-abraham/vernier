@@ -47,6 +47,7 @@ class AtelierFoleyEngine {
   private pinkNoise: AudioBuffer | null = null;
   private listeners = new Set<(enabled: boolean) => void>();
   private lastHoverAt = 0;
+  private lastSeatAt = -Infinity;
   private lastCellAt = 0;
   private lastRippleAt = 0;
 
@@ -543,27 +544,63 @@ class AtelierFoleyEngine {
   /**
    * Authentic Leica rangefinder cloth shutter snap for Journey Viewfinder frames.
    */
-  public shutterTick(): void {
-    const engine = this.ensureContext();
+  public shutterTick(index: number, passive: boolean): void {
+    this.seat('frame', index, passive);
+  }
+
+  // A short friction transient followed by the lower, resonant stop.
+  // Scroll and hover must never create or resume an AudioContext.
+  public seat(
+    material: 'frame' | 'paper' | 'edge',
+    index: number,
+    passive = true
+  ): void {
+    const nowMs = performance.now();
+    if (passive && nowMs - this.lastSeatAt < 105) return;
+    const engine = this.ensureContext(passive);
     if (!engine) return;
+    this.lastSeatAt = nowMs;
     const { ac, out } = engine;
     const now = ac.currentTime;
+    const metal = material === 'frame';
+    const edge = material === 'edge';
+    const pitch = (1 + (index % 7) * 0.022) * jitter(0.008);
+    const noise = ac.createBufferSource();
+    noise.buffer = this.getWhiteNoise(ac);
+    const filter = ac.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = (metal ? 2450 : 1350) * pitch;
+    filter.Q.value = metal ? 1.6 : 0.85;
+    const envelope = ac.createGain();
+    envelope.gain.setValueAtTime(0, now);
+    envelope.gain.linearRampToValueAtTime(
+      edge ? 0.055 : metal ? 0.16 : 0.105,
+      now + 0.002
+    );
+    envelope.gain.exponentialRampToValueAtTime(
+      0.0001,
+      now + (metal ? 0.016 : 0.036)
+    );
+    noise.connect(filter).connect(envelope).connect(out);
+    noise.start(now);
+    noise.stop(now + 0.04);
+    if (edge) return;
 
-    // Leading curtain snap
-    this.tick(1.24);
-    // Trailing curtain settle 28ms later
-    const src = ac.createBufferSource();
-    src.buffer = this.getWhiteNoise(ac);
-    const bp = ac.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(1650, now + 0.028);
-    bp.Q.setValueAtTime(1.6, now + 0.028);
-    const g = ac.createGain();
-    g.gain.setValueAtTime(0.24, now + 0.028);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.044);
-    src.connect(bp).connect(g).connect(out);
-    src.start(now + 0.028);
-    src.stop(now + 0.048);
+    const stop = ac.createOscillator();
+    const body = ac.createGain();
+    const contact = now + (metal ? 0.021 : 0.012);
+    stop.type = 'triangle';
+    stop.frequency.setValueAtTime((metal ? 740 : 290) * pitch, contact);
+    stop.frequency.exponentialRampToValueAtTime(
+      (metal ? 410 : 145) * pitch,
+      contact + 0.024
+    );
+    body.gain.setValueAtTime(0, contact);
+    body.gain.linearRampToValueAtTime(metal ? 0.085 : 0.06, contact + 0.0015);
+    body.gain.exponentialRampToValueAtTime(0.0001, contact + 0.036);
+    stop.connect(body).connect(out);
+    stop.start(contact);
+    stop.stop(contact + 0.04);
   }
 
   /**

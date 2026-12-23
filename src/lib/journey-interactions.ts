@@ -50,11 +50,10 @@ export function bootJourneyViewfinder(): void {
   if (aperture) aperture.dataset.activeIndex = String(activeIndex);
   let programmaticLockUntil = 0;
 
-  const setFrame = (nextIdx: number, withAudio: boolean) => {
+  const setFrame = (nextIdx: number, source: 'control' | 'scroll' | 'sync') => {
     const clamped = (nextIdx + slides.length) % slides.length;
-    if (clamped === activeIndex && withAudio) return;
+    if (clamped === activeIndex) return;
 
-    const changed = clamped !== activeIndex;
     activeIndex = clamped;
     if (aperture) aperture.dataset.activeIndex = String(activeIndex);
 
@@ -77,7 +76,7 @@ export function bootJourneyViewfinder(): void {
     }
     if (dateHud) dateHud.textContent = activeSlide.dataset.date ?? '';
 
-    if (changed && capWrap && !reduced) {
+    if (capWrap && !reduced) {
       capWrap.classList.remove('is-shifting');
       void capWrap.offsetWidth;
       capWrap.classList.add('is-shifting');
@@ -90,8 +89,8 @@ export function bootJourneyViewfinder(): void {
     if (capTag) capTag.textContent = activeSlide.dataset.tag ?? '';
     if (capTitle) capTitle.textContent = activeSlide.dataset.title ?? '';
 
-    if (withAudio && changed) {
-      foley.shutterTick();
+    if (source !== 'sync') {
+      foley.shutterTick(activeIndex, source === 'scroll');
     }
   };
 
@@ -122,7 +121,7 @@ export function bootJourneyViewfinder(): void {
       'click',
       (e) => {
         if ((e.target as HTMLElement).closest('a')) return;
-        setFrame(idx, true);
+        setFrame(idx, 'control');
       },
       { signal }
     );
@@ -133,8 +132,7 @@ export function bootJourneyViewfinder(): void {
     thumb.addEventListener(
       'click',
       () => {
-        foley.shutterTick();
-        setFrame(idx, false);
+        setFrame(idx, 'control');
       },
       { signal }
     );
@@ -145,8 +143,7 @@ export function bootJourneyViewfinder(): void {
     dot.addEventListener(
       'click',
       () => {
-        foley.shutterTick();
-        setFrame(idx, false);
+        setFrame(idx, 'control');
         scrollChapterIntoView(idx);
       },
       { signal }
@@ -159,9 +156,8 @@ export function bootJourneyViewfinder(): void {
   prevBtn?.addEventListener(
     'click',
     () => {
-      foley.shutterTick();
       const targetIdx = (activeIndex - 1 + slides.length) % slides.length;
-      setFrame(targetIdx, false);
+      setFrame(targetIdx, 'control');
       if (window.innerWidth <= 980) scrollChapterIntoView(targetIdx);
     },
     { signal }
@@ -169,9 +165,8 @@ export function bootJourneyViewfinder(): void {
   nextBtn?.addEventListener(
     'click',
     () => {
-      foley.shutterTick();
       const targetIdx = (activeIndex + 1) % slides.length;
-      setFrame(targetIdx, false);
+      setFrame(targetIdx, 'control');
       if (window.innerWidth <= 980) scrollChapterIntoView(targetIdx);
     },
     { signal }
@@ -180,7 +175,10 @@ export function bootJourneyViewfinder(): void {
   // Unified Desktop + Mobile scroll-driven chapter synchronization
   let rafId = 0;
 
+  let scrolling = false;
   const syncFrameFromScroll = () => {
+    const source = scrolling ? 'scroll' : 'sync';
+    scrolling = false;
     rafId = 0;
     if (performance.now() < programmaticLockUntil) return;
 
@@ -211,11 +209,12 @@ export function bootJourneyViewfinder(): void {
     }
 
     if (bestIdx !== activeIndex) {
-      setFrame(bestIdx, false);
+      setFrame(bestIdx, source);
     }
   };
 
-  const onScroll = () => {
+  const onScroll = (event: Event) => {
+    scrolling = event.type === 'scroll';
     if (!rafId) rafId = window.requestAnimationFrame(syncFrameFromScroll);
   };
 

@@ -102,9 +102,13 @@ export function bootHomeCover(): void {
   });
 
   // Click confirms release. Cancelled gestures never trigger the snap.
-  function bindCardSound(element: HTMLElement, pitch: number) {
+  function bindCardSound(element: HTMLElement, pitch: number, index = 0) {
     if (element.dataset.soundBound) return;
     element.dataset.soundBound = 'true';
+    element.addEventListener('pointerenter', (event) => {
+      if (finePointer && event.pointerType !== 'touch' && !event.buttons)
+        foley.seat('edge', index);
+    });
     element.addEventListener('pointerdown', (event) => {
       if (event.isPrimary && event.button === 0) foley.cardLift(pitch);
     });
@@ -188,17 +192,33 @@ export function bootHomeCover(): void {
   if (dossierCards.length > 1 && !reduced) {
     let rafId = 0;
     const lastScales = dossierCards.map(() => '1');
+    let seated = -1;
+    let playSeat = false;
 
     const updateStackDepth = () => {
       rafId = 0;
       const vh = window.innerHeight || 800;
+      const bounds = dossierCards.map((card) => card.getBoundingClientRect());
+      // A small dead zone prevents repeated clicks at the same scroll boundary.
+      const nextSeat = bounds.findLastIndex(
+        (rect, i) => rect.top <= vh * 0.43 + (i <= seated ? 10 : -10)
+      );
+      if (
+        playSeat &&
+        nextSeat >= 0 &&
+        nextSeat !== seated &&
+        bounds[nextSeat].bottom > 0
+      )
+        foley.seat('paper', nextSeat);
+      seated = nextSeat;
+      playSeat = false;
       for (let i = 0; i < dossierCards.length; i++) {
         const current = dossierCards[i];
         const next = dossierCards[i + 1];
         let nextVal = '1';
         if (next) {
-          const curRect = current.getBoundingClientRect();
-          const nextRect = next.getBoundingClientRect();
+          const curRect = bounds[i];
+          const nextRect = bounds[i + 1];
           // Progress 0 -> 1 as next card rises over current sticky card
           const overlap = Math.min(
             1,
@@ -214,7 +234,8 @@ export function bootHomeCover(): void {
       }
     };
 
-    const onScroll = () => {
+    const onScroll = (event: Event) => {
+      playSeat = event.type === 'scroll';
       if (!rafId) rafId = window.requestAnimationFrame(updateStackDepth);
     };
 
@@ -386,7 +407,7 @@ export function bootHomeCover(): void {
     }));
 
     lbTriggers.forEach((btn, idx) => {
-      bindCardSound(btn, 1 + (idx % 6) * 0.03);
+      bindCardSound(btn, 1 + (idx % 6) * 0.03, idx + 1);
       const printCard = btn.closest<HTMLElement>('.print-card');
       if (
         printCard &&

@@ -478,6 +478,7 @@ export function bootVernierChrome(): void {
 
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement | null;
+    if (target?.closest('[data-sound-bound]')) return;
     const el = target?.closest('[data-foley]');
     if (el) {
       const kind = el.getAttribute('data-foley');
