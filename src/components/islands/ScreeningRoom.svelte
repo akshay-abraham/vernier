@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { cubicOut } from 'svelte/easing';
+  import { fade, fly } from 'svelte/transition';
   import VernierSelect, {
     type SelectOption,
   } from '@/components/islands/VernierSelect.svelte';
@@ -174,21 +176,41 @@
     visibleLimit = PAGE_STEP;
   }
 
+  function portalToBody(node: HTMLElement) {
+    if (typeof document !== 'undefined') {
+      document.body.appendChild(node);
+    }
+    return {
+      destroy() {
+        node.remove();
+      },
+    };
+  }
+
+  $effect(() => {
+    if (typeof document === 'undefined') return;
+    if (activeSlug) {
+      document.documentElement.dataset.vernierModalOpen = 'true';
+      document.body.style.overflow = 'hidden';
+    } else {
+      delete document.documentElement.dataset.vernierModalOpen;
+      document.body.style.overflow = '';
+    }
+    return () => {
+      delete document.documentElement.dataset.vernierModalOpen;
+      document.body.style.overflow = '';
+    };
+  });
+
   function openDetail(slug: string) {
     getFoley().drawer(true);
     activeSlug = slug;
-    if (typeof document !== 'undefined') {
-      document.body.style.overflow = 'hidden';
-    }
   }
 
   function closeDetail() {
     if (!activeSlug) return;
     getFoley().drawer(false);
     activeSlug = null;
-    if (typeof document !== 'undefined') {
-      document.body.style.overflow = '';
-    }
   }
 
   function stepDetail(delta: number) {
@@ -717,11 +739,13 @@
   <!-- Modern Archival Film Detail Modal (Zero Runtime, Zero TMDB Score, Full Review Space) -->
   {#if activeFilm}
     <div
+      use:portalToBody
       class="fm-backdrop"
       role="dialog"
       aria-modal="true"
       aria-label={`${activeFilm.title} details`}
       tabindex="-1"
+      transition:fade={{ duration: 190, easing: cubicOut }}
       onclick={(e) => {
         if (e.target === e.currentTarget) closeDetail();
       }}
@@ -729,7 +753,11 @@
         if (e.key === 'Escape') closeDetail();
       }}
     >
-      <div class="fm-sheet">
+      <div
+        class="fm-sheet"
+        in:fly={{ y: 20, duration: 250, easing: cubicOut }}
+        out:fly={{ y: 12, duration: 170, easing: cubicOut }}
+      >
         <header class="fm-header">
           <span class="fm-counter">
             {String(activeIndex + 1).padStart(2, '0')} / {String(
@@ -800,177 +828,179 @@
           </div>
         </header>
 
-        <div class="fm-body">
-          <div class="fm-poster-col">
-            <div
-              class="fm-poster-frame"
-              class:is-standout={activeFilm.verdict === 'standout'}
-            >
-              {#if activeFilm.poster}
-                <img
-                  src={activeFilm.poster}
-                  alt={`${activeFilm.title} (${activeFilm.year})`}
-                />
-              {/if}
-            </div>
-
-            <div class="fm-meta-pair">
-              <div>
-                <span>YEAR</span>
-                <strong>{activeFilm.year}</strong>
+        {#key activeFilm.slug}
+          <div class="fm-body" in:fade={{ duration: 180, easing: cubicOut }}>
+            <div class="fm-poster-col">
+              <div
+                class="fm-poster-frame"
+                class:is-standout={activeFilm.verdict === 'standout'}
+              >
+                {#if activeFilm.poster}
+                  <img
+                    src={activeFilm.poster}
+                    alt={`${activeFilm.title} (${activeFilm.year})`}
+                  />
+                {/if}
               </div>
-              <div>
-                <span>LANGUAGE</span>
-                <strong>{getLanguageLabel(activeFilm.language)}</strong>
-              </div>
-            </div>
-          </div>
 
-          <div class="fm-content-col">
-            <div class="fm-badges">
-              {#if activeFilm.verdict}
-                <span class={`fm-verdict-pill is-${activeFilm.verdict}`}>
-                  {#if activeFilm.verdict === 'standout'}
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M12 1.8 14.9 9.1 22.2 12 14.9 14.9 12 22.2 9.1 14.9 1.8 12 9.1 9.1 12 1.8Z"
-                      />
-                    </svg>
-                  {:else if activeFilm.verdict === 'worth'}
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.8"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="m5 12.5 4.5 4.5L19 7.5" />
-                    </svg>
-                  {:else}
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.6"
-                      stroke-linecap="round"
-                      aria-hidden="true"
-                    >
-                      <path d="m6 6 12 12M18 6 6 18" />
-                    </svg>
-                  {/if}
-                  <span>{VERDICT_META[activeFilm.verdict].label}</span>
-                </span>
-              {/if}
-              <span class="fm-type-pill">
-                {activeFilm.mediaType === 'tv' ? 'Series' : 'Film'}
-              </span>
-              {#if activeFilm.country}
-                <span class="fm-type-pill">{activeFilm.country}</span>
-              {/if}
-            </div>
-
-            <h2 class="fm-title">
-              {activeFilm.title}
-            </h2>
-
-            {#if activeFilm.tagline}
-              <p class="fm-tagline">{activeFilm.tagline}</p>
-            {/if}
-
-            <!-- Dedicated Personal Review Space -->
-            {#if activeReview}
-              <section class="fm-review-box" aria-label="Personal review">
-                <div class="fm-review-head">
-                  <span>AKSHAY'S REVIEW</span>
-                  {#if activeFilm.letterboxdUrl}
-                    <a
-                      href={activeFilm.letterboxdUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Letterboxd ↗
-                    </a>
-                  {/if}
+              <div class="fm-meta-pair">
+                <div>
+                  <span>YEAR</span>
+                  <strong>{activeFilm.year}</strong>
                 </div>
-                <p class="fm-review-text">{activeReview}</p>
-              </section>
-            {/if}
-
-            {#if activeFilm.director}
-              <div class="fm-credit-line">
-                <span>DIRECTED BY</span>
-                <strong>{activeFilm.director}</strong>
+                <div>
+                  <span>LANGUAGE</span>
+                  <strong>{getLanguageLabel(activeFilm.language)}</strong>
+                </div>
               </div>
-            {/if}
+            </div>
 
-            {#if activeFilm.cast && activeFilm.cast.length > 0}
-              <div class="fm-credit-line">
-                <span>CAST</span>
-                <strong>{activeFilm.cast.join(', ')}</strong>
+            <div class="fm-content-col">
+              <div class="fm-badges">
+                {#if activeFilm.verdict}
+                  <span class={`fm-verdict-pill is-${activeFilm.verdict}`}>
+                    {#if activeFilm.verdict === 'standout'}
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M12 1.8 14.9 9.1 22.2 12 14.9 14.9 12 22.2 9.1 14.9 1.8 12 9.1 9.1 12 1.8Z"
+                        />
+                      </svg>
+                    {:else if activeFilm.verdict === 'worth'}
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m5 12.5 4.5 4.5L19 7.5" />
+                      </svg>
+                    {:else}
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.6"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 6 12 12M18 6 6 18" />
+                      </svg>
+                    {/if}
+                    <span>{VERDICT_META[activeFilm.verdict].label}</span>
+                  </span>
+                {/if}
+                <span class="fm-type-pill">
+                  {activeFilm.mediaType === 'tv' ? 'Series' : 'Film'}
+                </span>
+                {#if activeFilm.country}
+                  <span class="fm-type-pill">{activeFilm.country}</span>
+                {/if}
               </div>
-            {/if}
 
-            {#if activeFilm.genres && activeFilm.genres.length > 0}
-              <div class="fm-genres">
-                {#each activeFilm.genres as genre (genre)}
-                  <span>{genre}</span>
-                {/each}
+              <h2 class="fm-title">
+                {activeFilm.title}
+              </h2>
+
+              {#if activeFilm.tagline}
+                <p class="fm-tagline">{activeFilm.tagline}</p>
+              {/if}
+
+              <!-- Dedicated Personal Review Space -->
+              {#if activeReview}
+                <section class="fm-review-box" aria-label="Personal review">
+                  <div class="fm-review-head">
+                    <span>AKSHAY'S REVIEW</span>
+                    {#if activeFilm.letterboxdUrl}
+                      <a
+                        href={activeFilm.letterboxdUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Letterboxd ↗
+                      </a>
+                    {/if}
+                  </div>
+                  <p class="fm-review-text">{activeReview}</p>
+                </section>
+              {/if}
+
+              {#if activeFilm.director}
+                <div class="fm-credit-line">
+                  <span>DIRECTED BY</span>
+                  <strong>{activeFilm.director}</strong>
+                </div>
+              {/if}
+
+              {#if activeFilm.cast && activeFilm.cast.length > 0}
+                <div class="fm-credit-line">
+                  <span>CAST</span>
+                  <strong>{activeFilm.cast.join(', ')}</strong>
+                </div>
+              {/if}
+
+              {#if activeFilm.genres && activeFilm.genres.length > 0}
+                <div class="fm-genres">
+                  {#each activeFilm.genres as genre (genre)}
+                    <span>{genre}</span>
+                  {/each}
+                </div>
+              {/if}
+
+              {#if activeFilm.overview}
+                <p class="fm-overview">{activeFilm.overview}</p>
+              {/if}
+
+              <div class="fm-actions">
+                {#if activeFilm.imdbId}
+                  <a
+                    href={`https://www.imdb.com/title/${activeFilm.imdbId}/`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="fm-ext-btn is-primary"
+                  >
+                    <span>IMDb</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                {/if}
+                {#if activeFilm.letterboxdUrl}
+                  <a
+                    href={activeFilm.letterboxdUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="fm-ext-btn"
+                  >
+                    <span>Letterboxd Review</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                {/if}
+                {#if activeFilm.tmdbId}
+                  <a
+                    href={`https://www.themoviedb.org/${activeFilm.mediaType}/${activeFilm.tmdbId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="fm-ext-btn"
+                  >
+                    <span>TMDB</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                {/if}
               </div>
-            {/if}
-
-            {#if activeFilm.overview}
-              <p class="fm-overview">{activeFilm.overview}</p>
-            {/if}
-
-            <div class="fm-actions">
-              {#if activeFilm.imdbId}
-                <a
-                  href={`https://www.imdb.com/title/${activeFilm.imdbId}/`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="fm-ext-btn is-primary"
-                >
-                  <span>IMDb</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              {/if}
-              {#if activeFilm.letterboxdUrl}
-                <a
-                  href={activeFilm.letterboxdUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="fm-ext-btn"
-                >
-                  <span>Letterboxd Review</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              {/if}
-              {#if activeFilm.tmdbId}
-                <a
-                  href={`https://www.themoviedb.org/${activeFilm.mediaType}/${activeFilm.tmdbId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="fm-ext-btn"
-                >
-                  <span>TMDB</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              {/if}
             </div>
           </div>
-        </div>
+        {/key}
       </div>
     </div>
   {/if}

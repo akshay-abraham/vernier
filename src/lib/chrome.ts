@@ -2,6 +2,7 @@ import { isNavActive } from '@/data/navigation';
 import { syncCompassSurfaces } from '@/lib/compass-surfaces';
 import { mountAtelierField } from '@/lib/field';
 import { getFoley } from '@/lib/foley';
+import { bootVercelTelemetry, trackVercelRoute } from '@/lib/vercel-telemetry';
 
 const DWELL_MS = 550;
 const AUTO_COLLAPSE_MS = 5000;
@@ -77,11 +78,22 @@ function syncDesktopIndicator(): void {
   ind.classList.add('is-ready');
 }
 
-function updateVernierRuler(): void {
+let rulerIdleTimer: ReturnType<typeof setTimeout> | null = null;
+
+function updateVernierRuler(fromScroll = false): void {
+  const ruler = document.getElementById('vernierRuler');
   const needle = document.getElementById('vernierNeedle');
   const pctEl = document.getElementById('vernierPct');
   const chapterEl = document.getElementById('vernierChapter');
   if (!needle || !pctEl || !chapterEl) return;
+
+  if (fromScroll && ruler) {
+    ruler.setAttribute('data-scrolling', 'true');
+    if (rulerIdleTimer) clearTimeout(rulerIdleTimer);
+    rulerIdleTimer = setTimeout(() => {
+      ruler.removeAttribute('data-scrolling');
+    }, 850);
+  }
 
   const maxScroll = Math.max(
     1,
@@ -136,6 +148,9 @@ function bootGlobalLightbox(): void {
   let didDrag = false;
   let touchStartX = 0;
 
+  let isOpen = false;
+  let swapToken = 0;
+
   const applyTransform = () => {
     img.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
     canvas.setAttribute('data-zoomed', String(scale > 1));
@@ -158,13 +173,12 @@ function bootGlobalLightbox(): void {
     applyTransform();
   };
 
-  const renderSlide = (nextIdx: number) => {
+  const renderSlide = (nextIdx: number, immediate = false) => {
     if (slides.length === 0) return;
     index = (nextIdx + slides.length) % slides.length;
     const s = slides[index];
-    resetZoom();
-    img.src = s.src;
-    img.alt = s.alt;
+    const token = ++swapToken;
+
     if (counterEl) {
       counterEl.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
     }
@@ -174,13 +188,46 @@ function bootGlobalLightbox(): void {
     const multi = slides.length > 1;
     if (prevBtn) prevBtn.hidden = !multi;
     if (nextBtn) nextBtn.hidden = !multi;
+
+    const commitSrc = () => {
+      if (token !== swapToken) return;
+      resetZoom();
+      img.alt = s.alt;
+      if (img.getAttribute('src') === s.src && img.complete) {
+        img.classList.remove('is-swapping');
+        return;
+      }
+      img.src = s.src;
+      const reveal = () => {
+        if (token === swapToken) img.classList.remove('is-swapping');
+      };
+      if (typeof img.decode === 'function') {
+        img.decode().then(reveal).catch(reveal);
+      } else {
+        img.addEventListener('load', reveal, { once: true });
+        img.addEventListener('error', reveal, { once: true });
+      }
+    };
+
+    if (immediate) {
+      img.classList.add('is-swapping');
+      commitSrc();
+    } else {
+      img.classList.add('is-swapping');
+      window.setTimeout(commitSrc, 115);
+    }
   };
 
   const close = () => {
-    if (lb.hidden) return;
-    lb.hidden = true;
+    if (!isOpen) return;
+    isOpen = false;
+    lb.setAttribute('data-open', 'false');
+    lb.setAttribute('aria-hidden', 'true');
+    delete document.documentElement.dataset.vernierModalOpen;
     document.body.style.overflow = '';
-    resetZoom();
+    window.setTimeout(() => {
+      if (!isOpen) resetZoom();
+    }, 240);
   };
 
   window.addEventListener('vernier:lightbox-open', (ev) => {
@@ -189,10 +236,15 @@ function bootGlobalLightbox(): void {
     ).detail;
     if (!detail?.slides?.length) return;
     slides = detail.slides;
+    isOpen = true;
     foley.drawer(true);
-    renderSlide(detail.index ?? 0);
-    lb.hidden = false;
+    document.documentElement.dataset.vernierModalOpen = 'true';
     document.body.style.overflow = 'hidden';
+    renderSlide(detail.index ?? 0, true);
+    lb.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => {
+      lb.setAttribute('data-open', 'true');
+    });
   });
 
   document.getElementById('glbClose')?.addEventListener('click', () => {
@@ -297,7 +349,7 @@ function bootGlobalLightbox(): void {
   canvas.addEventListener(
     'wheel',
     (e) => {
-      if (lb.hidden) return;
+      if (!isOpen) return;
       e.preventDefault();
       setZoom(scale + (e.deltaY < 0 ? 0.25 : -0.25));
     },
@@ -305,21 +357,25 @@ function bootGlobalLightbox(): void {
   );
 
   window.addEventListener('keydown', (e) => {
-    if (lb.hidden) return;
+    if (!isOpen) return;
     if (e.key === 'Escape') {
       e.preventDefault();
+      foley.drawer(false);
       close();
     } else if (e.key === 'ArrowLeft' && slides.length > 1) {
-      foley.tick();
+      foley.tick(0.94);
       renderSlide(index - 1);
     } else if (e.key === 'ArrowRight' && slides.length > 1) {
-      foley.tick();
+      foley.tick(1.06);
       renderSlide(index + 1);
     } else if (e.key === '+' || e.key === '=') {
+      foley.zoom('in');
       setZoom(scale + 0.5);
     } else if (e.key === '-') {
+      foley.zoom('out');
       setZoom(scale - 0.5);
     } else if (e.key === '0') {
+      foley.zoom('reset');
       resetZoom();
     }
   });
@@ -335,9 +391,11 @@ export function bootVernierChrome(): void {
   if (window.__vernierBooted) {
     syncActiveLinks(window.location.pathname);
     updateVernierRuler();
+    trackVercelRoute(window.location.pathname);
     return;
   }
   window.__vernierBooted = true;
+  bootVercelTelemetry();
 
   const foley = getFoley();
 
@@ -354,19 +412,25 @@ export function bootVernierChrome(): void {
   });
 
   // 1. Mount persistent orchestrated field canvas & Stage 2 interactive compass surfaces
+  // Skip continuous WebGL2 loop during ?pdf=1 print export so headless Chromium completes instantly
+  const isPdfExport = document.documentElement.dataset.pdfExport === 'true';
   const canvas = document.getElementById(
     'atelier-field-canvas'
   ) as HTMLCanvasElement | null;
-  if (canvas) {
+  if (canvas && !isPdfExport) {
     mountAtelierField(canvas);
   }
-  syncCompassSurfaces();
+  if (!isPdfExport) {
+    syncCompassSurfaces();
+  }
 
   // 2. Vernier scroll ruler + resize sync
-  window.addEventListener('scroll', updateVernierRuler, { passive: true });
+  window.addEventListener('scroll', () => updateVernierRuler(true), {
+    passive: true,
+  });
   window.addEventListener('resize', () => {
     syncDesktopIndicator();
-    updateVernierRuler();
+    updateVernierRuler(false);
   });
 
   // 3. Bottom-right corner SFX toggle + directed global click, hover & open-canvas ripple choreography
@@ -577,6 +641,7 @@ export function bootVernierChrome(): void {
     syncActiveLinks(nextPath);
     updateVernierRuler();
     syncCompassSurfaces();
+    trackVercelRoute(nextPath);
     if (nextPath !== lastPathname) {
       lastPathname = nextPath;
       window.dispatchEvent(
@@ -592,24 +657,38 @@ export function bootVernierChrome(): void {
     }
   });
 
-  // Initial sync + First-Visit Vernier Boot Calibration Opening Choreography
+  // Initial sync + Interactive First-Visit Vernier Boot Shutter (Click to Unlock Sound + 2.6s Auto-Open)
   syncActiveLinks(window.location.pathname);
-  updateVernierRuler();
+  updateVernierRuler(false);
 
   if (document.documentElement.dataset.vernierBoot === 'armed') {
     if (shutterLabel) {
-      shutterLabel.textContent = 'VERNIER // 09.59°N 76.52°E';
+      shutterLabel.textContent = 'ENTER WITH SOUND';
     }
-    window.setTimeout(() => {
-      if (shutterLabel) shutterLabel.textContent = 'VERNIER // CALIBRATED';
-    }, 240);
 
-    window.setTimeout(() => {
+    let released = false;
+    let autoTimer: number | null = null;
+
+    const releaseBootShutter = (fromGesture: boolean) => {
+      if (released) return;
+      released = true;
+      if (autoTimer) window.clearTimeout(autoTimer);
+      shutter?.removeEventListener('pointerdown', onShutterTap);
+      window.removeEventListener('keydown', onShutterKey);
+
       try {
         window.sessionStorage.setItem('vernier:entered', '1');
       } catch {
         // Ignore storage restrictions
       }
+
+      if (fromGesture) {
+        if (!foley.isEnabled()) {
+          foley.setEnabled(true);
+        }
+        foley.bootOpen();
+      }
+
       if (shutter) {
         shutter.setAttribute('data-state', 'closing');
         void shutter.offsetWidth;
@@ -630,10 +709,22 @@ export function bootVernierChrome(): void {
           detail: {
             x: window.innerWidth * 0.5,
             y: window.innerHeight * 0.34,
-            strength: 1.05,
+            strength: fromGesture ? 1.2 : 1.0,
           },
         })
       );
-    }, 460);
+    };
+
+    const onShutterTap = () => releaseBootShutter(true);
+    const onShutterKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+        e.preventDefault();
+        releaseBootShutter(true);
+      }
+    };
+
+    shutter?.addEventListener('pointerdown', onShutterTap, { once: true });
+    window.addEventListener('keydown', onShutterKey);
+    autoTimer = window.setTimeout(() => releaseBootShutter(false), 2600);
   }
 }

@@ -17,7 +17,7 @@ import BrandMark from '@/components/icons/BrandMark.astro';
 import TerminalConsole from '@/components/islands/TerminalConsole.svelte';
 import { GOOGLE_SITE_VERIFICATION, IDENTITY } from '@/data/identity';
 import { getBrandIconPath } from '@/lib/brand-icons';
-import { buildJsonLdGraph, buildPageMeta } from '@/lib/seo';
+import { buildJsonLdGraph, buildPageMeta, buildWebPageNode } from '@/lib/seo';
 import { buildTerminalSnapshot } from '@/lib/terminal-data';
 
 interface Props {
@@ -51,7 +51,7 @@ const meta = buildPageMeta({
   ogImage,
 });
 
-const jsonLd = buildJsonLdGraph(extraJsonLd);
+const jsonLd = buildJsonLdGraph([buildWebPageNode(meta), ...extraJsonLd]);
 const relMeLinks = IDENTITY.officialProfiles.filter((p) => p.relMe);
 
 const projectEntries = (await getCollection('projects')).sort(
@@ -74,6 +74,14 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
     <meta name="author" content={IDENTITY.name} />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta
+      name="googlebot"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
     <link rel="canonical" href={meta.canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
@@ -81,6 +89,18 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
       type="application/rss+xml"
       title={`${IDENTITY.name} · Writing`}
       href="/rss.xml"
+    />
+    <link
+      rel="alternate"
+      type="text/plain"
+      title={`${IDENTITY.name} · LLM Context`}
+      href="/llms.txt"
+    />
+    <link
+      rel="alternate"
+      type="text/plain"
+      title={`${IDENTITY.name} · Full AI Dossier`}
+      href="/llms-full.txt"
     />
 
     {relMeLinks.map((profile) => (
@@ -94,11 +114,13 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
     <meta property="og:url" content={meta.canonicalUrl} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={meta.ogImageUrl} />
+    <meta property="og:image:type" content={meta.ogImageType} />
     <meta property="og:image:width" content={String(meta.ogImageWidth)} />
     <meta property="og:image:height" content={String(meta.ogImageHeight)} />
     <meta property="og:image:alt" content={meta.ogImageAlt} />
 
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={meta.twitterCreator} />
     <meta name="twitter:creator" content={meta.twitterCreator} />
     <meta name="twitter:title" content={meta.title} />
     <meta name="twitter:description" content={meta.description} />
@@ -110,6 +132,15 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
     <script is:inline>
       (() => {
         try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.has('og')) {
+            document.documentElement.dataset.ogCapture = 'true';
+            return;
+          }
+          if (params.has('pdf')) {
+            document.documentElement.dataset.pdfExport = 'true';
+            return;
+          }
           const reduced =
             window.matchMedia &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -151,9 +182,22 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
     >
       <div class="shutter-blade top"></div>
       <div class="shutter-blade bottom"></div>
-      <div class="shutter-reticle">
-        <BrandMark size={18} variant="glyph" />
-        <span id="vernierShutterLabel">VERNIER // TRANSIT</span>
+      <div class="shutter-reticle" id="vernierShutterReticle">
+        <div class="shutter-reticle-row">
+          <BrandMark size={18} variant="glyph" />
+          <span id="vernierShutterLabel">ENTER WITH SOUND</span>
+          <span class="shutter-audio-eq" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+        </div>
+        <span class="shutter-boot-hint" id="vernierShutterHint">
+          TURN UP VOLUME · CLICK ANYWHERE FOR TACTILE AUDIO
+        </span>
+        <span class="shutter-boot-bar" aria-hidden="true">
+          <i></i>
+        </span>
       </div>
     </div>
 
@@ -201,7 +245,7 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
     ></div>
 
     <TerminalConsole
-      client:media="(min-width: 901px) and (pointer: fine)"
+      client:media="(min-width: 901px)"
       transition:persist="vernier-terminal"
       snapshot={terminalDrawerSnapshot}
       fedoraIconPath={fedoraIconPath}

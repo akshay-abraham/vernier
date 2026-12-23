@@ -5,7 +5,7 @@ import { NAV_LINKS } from '@/data/navigation';
 import { getBrandIcon } from '@/lib/brand-icons';
 
 const socialLinks = IDENTITY.officialProfiles
-  .filter((p) => ['github', 'linkedin', 'x', 'instagram'].includes(p.id))
+  .filter((p) => ['github', 'linkedin', 'instagram', 'x'].includes(p.id))
   .map((p) => ({
     ...p,
     icon: getBrandIcon(p.id),

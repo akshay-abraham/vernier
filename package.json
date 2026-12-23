@@ -25,7 +25,8 @@
     "films:studio": "node tools/movie-manager/server.mjs",
     "github:sync": "node scripts/fetch-github.mjs",
     "resume:generate": "node scripts/generate-resume.mjs",
-    "resume:check": "node scripts/generate-resume.mjs --check"
+    "resume:check": "node scripts/generate-resume.mjs --check",
+    "og:generate": "node scripts/generate-og.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
@@ -37,6 +38,8 @@
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "astro": "^7.5.3",
     "svelte": "^5.63.0",
     "tailwindcss": "^4.3.5",

@@ -1,13 +1,18 @@
 import { getFoley } from '@/lib/foley';
 
-let vfObserverCleanup: (() => void) | null = null;
+let vfAbort: AbortController | null = null;
+let vfShutterTimer: number | null = null;
 
 export function bootJourneyViewfinder(): void {
   if (typeof window === 'undefined') return;
 
-  if (vfObserverCleanup) {
-    vfObserverCleanup();
-    vfObserverCleanup = null;
+  if (vfAbort) {
+    vfAbort.abort();
+    vfAbort = null;
+  }
+  if (vfShutterTimer) {
+    window.clearTimeout(vfShutterTimer);
+    vfShutterTimer = null;
   }
 
   const chapters = Array.from(
@@ -19,18 +24,31 @@ export function bootJourneyViewfinder(): void {
   const thumbs = Array.from(
     document.querySelectorAll<HTMLButtonElement>('[data-vf-thumb]')
   );
+  const mobDots = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-vf-dot]')
+  );
+  const chassisWrap = document.querySelector<HTMLElement>('.vf-chassis-wrap');
   const aperture = document.getElementById('vfAperture');
   const frameHud = document.getElementById('vfFrameHud');
   const dateHud = document.getElementById('vfDateHud');
+  const capWrap = document.querySelector<HTMLElement>('.vf-caption-copy');
   const capTag = document.getElementById('vfCaptionTag');
   const capTitle = document.getElementById('vfCaptionTitle');
 
   if (chapters.length === 0 || slides.length === 0) return;
 
+  const controller = new AbortController();
+  const { signal } = controller;
+  vfAbort = controller;
+
   const foley = getFoley();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let activeIndex = 0;
-  let shutterTimer: number | null = null;
+  let activeIndex = Math.max(
+    0,
+    slides.findIndex((s) => s.getAttribute('data-active') === 'true')
+  );
+  if (aperture) aperture.dataset.activeIndex = String(activeIndex);
+  let programmaticLockUntil = 0;
 
   const setFrame = (nextIdx: number, withAudio: boolean) => {
     const clamped = (nextIdx + slides.length) % slides.length;
@@ -38,14 +56,7 @@ export function bootJourneyViewfinder(): void {
 
     const changed = clamped !== activeIndex;
     activeIndex = clamped;
-
-    if (changed && aperture && !reduced) {
-      aperture.setAttribute('data-shutter', 'blink');
-      if (shutterTimer) window.clearTimeout(shutterTimer);
-      shutterTimer = window.setTimeout(() => {
-        aperture.removeAttribute('data-shutter');
-      }, 95);
-    }
+    if (aperture) aperture.dataset.activeIndex = String(activeIndex);
 
     chapters.forEach((el, i) =>
       el.setAttribute('data-active', String(i === activeIndex))
@@ -56,12 +67,26 @@ export function bootJourneyViewfinder(): void {
     thumbs.forEach((el, i) =>
       el.setAttribute('data-active', String(i === activeIndex))
     );
+    mobDots.forEach((el, i) =>
+      el.setAttribute('data-active', String(i === activeIndex))
+    );
 
     const activeSlide = slides[activeIndex];
     if (frameHud) {
       frameHud.textContent = `FRAME ${String(activeIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
     }
     if (dateHud) dateHud.textContent = activeSlide.dataset.date ?? '';
+
+    if (changed && capWrap && !reduced) {
+      capWrap.classList.remove('is-shifting');
+      void capWrap.offsetWidth;
+      capWrap.classList.add('is-shifting');
+      if (vfShutterTimer) window.clearTimeout(vfShutterTimer);
+      vfShutterTimer = window.setTimeout(() => {
+        capWrap.classList.remove('is-shifting');
+      }, 260);
+    }
+
     if (capTag) capTag.textContent = activeSlide.dataset.tag ?? '';
     if (capTitle) capTitle.textContent = activeSlide.dataset.title ?? '';
 
@@ -70,75 +95,150 @@ export function bootJourneyViewfinder(): void {
     }
   };
 
+  const scrollChapterIntoView = (idx: number) => {
+    const target = chapters[idx];
+    if (!target) return;
+    programmaticLockUntil = performance.now() + 700;
+    const isMobile = window.innerWidth <= 980;
+    if (isMobile && chassisWrap) {
+      const vfBottom = chassisWrap.getBoundingClientRect().bottom;
+      const top =
+        window.scrollY + target.getBoundingClientRect().top - vfBottom - 14;
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    } else {
+      target.scrollIntoView({
+        behavior: reduced ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    }
+  };
+
   // Click chapter -> lock viewfinder frame
   chapters.forEach((ch, idx) => {
-    if (ch.dataset.bound === 'true') return;
-    ch.dataset.bound = 'true';
-    ch.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('a')) return;
-      setFrame(idx, true);
-    });
+    ch.addEventListener(
+      'click',
+      (e) => {
+        if ((e.target as HTMLElement).closest('a')) return;
+        setFrame(idx, true);
+      },
+      { signal }
+    );
   });
 
-  // Click contact-sheet thumbnail -> lock frame + scroll chapter gently on desktop
+  // Click desktop contact-sheet thumbnail -> lock frame
   thumbs.forEach((thumb, idx) => {
-    if (thumb.dataset.bound === 'true') return;
-    thumb.dataset.bound = 'true';
-    thumb.addEventListener('click', () => {
-      foley.shutterTick();
-      setFrame(idx, false);
-    });
+    thumb.addEventListener(
+      'click',
+      () => {
+        foley.shutterTick();
+        setFrame(idx, false);
+      },
+      { signal }
+    );
+  });
+
+  // Click mobile 7-segment bar -> lock frame + align chapter beneath sticky top viewfinder
+  mobDots.forEach((dot, idx) => {
+    dot.addEventListener(
+      'click',
+      () => {
+        foley.shutterTick();
+        setFrame(idx, false);
+        scrollChapterIntoView(idx);
+      },
+      { signal }
+    );
   });
 
   // Prev / Next viewfinder controls
   const prevBtn = document.getElementById('vfPrevBtn');
   const nextBtn = document.getElementById('vfNextBtn');
-  if (prevBtn && prevBtn.dataset.bound !== 'true') {
-    prevBtn.dataset.bound = 'true';
-    prevBtn.addEventListener('click', () => {
+  prevBtn?.addEventListener(
+    'click',
+    () => {
       foley.shutterTick();
-      setFrame(activeIndex - 1, false);
-    });
-  }
-  if (nextBtn && nextBtn.dataset.bound !== 'true') {
-    nextBtn.dataset.bound = 'true';
-    nextBtn.addEventListener('click', () => {
+      const targetIdx = (activeIndex - 1 + slides.length) % slides.length;
+      setFrame(targetIdx, false);
+      if (window.innerWidth <= 980) scrollChapterIntoView(targetIdx);
+    },
+    { signal }
+  );
+  nextBtn?.addEventListener(
+    'click',
+    () => {
       foley.shutterTick();
-      setFrame(activeIndex + 1, false);
-    });
-  }
+      const targetIdx = (activeIndex + 1) % slides.length;
+      setFrame(targetIdx, false);
+      if (window.innerWidth <= 980) scrollChapterIntoView(targetIdx);
+    },
+    { signal }
+  );
 
-  // Desktop scroll-driven chapter synchronization (IntersectionObserver)
-  const isDesktop = window.matchMedia('(min-width: 981px)').matches;
-  if (isDesktop && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const idx = Number(
-              (entry.target as HTMLElement).dataset.vfChapter ?? '0'
-            );
-            setFrame(idx, false);
-          }
-        }
-      },
-      { rootMargin: '-34% 0px -46% 0px', threshold: 0.05 }
-    );
-    chapters.forEach((ch) => observer.observe(ch));
-    vfObserverCleanup = () => observer.disconnect();
-    document.addEventListener(
-      'astro:before-preparation',
-      () => {
-        if (vfObserverCleanup) {
-          vfObserverCleanup();
-          vfObserverCleanup = null;
-        }
-      },
-      { once: true }
-    );
-  }
+  // Unified Desktop + Mobile scroll-driven chapter synchronization
+  let rafId = 0;
 
-  // Open Global Body-Level Full-Screen Zoomable Optical Lightbox
+  const syncFrameFromScroll = () => {
+    rafId = 0;
+    if (performance.now() < programmaticLockUntil) return;
+
+    const isMobile = window.innerWidth <= 980;
+    const vh = window.innerHeight || 800;
+
+    // On mobile, focal line sits just below the sticky top optical viewfinder
+    const focalY =
+      isMobile && chassisWrap
+        ? Math.min(vh * 0.72, chassisWrap.getBoundingClientRect().bottom + 56)
+        : vh * 0.42;
+
+    let bestIdx = activeIndex;
+    let bestDist = Number.POSITIVE_INFINITY;
+
+    for (let i = 0; i < chapters.length; i++) {
+      const rect = chapters[i].getBoundingClientRect();
+      if (rect.top <= focalY && rect.bottom >= focalY) {
+        bestIdx = i;
+        break;
+      }
+      const center = rect.top + rect.height * 0.5;
+      const dist = Math.abs(center - focalY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+
+    if (bestIdx !== activeIndex) {
+      setFrame(bestIdx, false);
+    }
+  };
+
+  const onScroll = () => {
+    if (!rafId) rafId = window.requestAnimationFrame(syncFrameFromScroll);
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true, signal });
+  window.addEventListener('resize', onScroll, { passive: true, signal });
+  syncFrameFromScroll();
+
+  signal.addEventListener('abort', () => {
+    if (rafId) window.cancelAnimationFrame(rafId);
+  });
+
+  document.addEventListener(
+    'astro:before-preparation',
+    () => {
+      if (vfAbort === controller) {
+        controller.abort();
+        vfAbort = null;
+      }
+    },
+    { once: true, signal }
+  );
+
+  // Open Global Body-Level Full-Screen Zoomable Optical Lightbox at the EXACT live frame
   const allSlides = slides.map((s) => ({
     src: s.dataset.src ?? '',
     alt: s.dataset.alt ?? '',
@@ -148,20 +248,21 @@ export function bootJourneyViewfinder(): void {
   }));
 
   const openFullScreen = () => {
+    const liveIdx = aperture?.dataset.activeIndex
+      ? Number(aperture.dataset.activeIndex)
+      : activeIndex;
     window.dispatchEvent(
       new CustomEvent('vernier:lightbox-open', {
-        detail: { slides: allSlides, index: activeIndex },
+        detail: {
+          slides: allSlides,
+          index: Number.isFinite(liveIdx) ? liveIdx : activeIndex,
+        },
       })
     );
   };
 
-  const inspectBtn = document.getElementById('vfInspectBtn');
-  if (inspectBtn && inspectBtn.dataset.bound !== 'true') {
-    inspectBtn.dataset.bound = 'true';
-    inspectBtn.addEventListener('click', openFullScreen);
-  }
-  if (aperture && aperture.dataset.bound !== 'true') {
-    aperture.dataset.bound = 'true';
-    aperture.addEventListener('click', openFullScreen);
-  }
+  document
+    .getElementById('vfInspectBtn')
+    ?.addEventListener('click', openFullScreen, { signal });
+  aperture?.addEventListener('click', openFullScreen, { signal });
 }

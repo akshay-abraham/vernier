@@ -39,5 +39,13 @@ describe('Slice 6A: Radical Journey Viewfinder & Verified Awards Ledger', () => 
     expect(page).toContain('akshay-abraham-first-presentation.webp');
     expect(page).toContain('ProfilePage');
     expect(page).toContain('associatedMedia');
+    expect(page).toContain('vf-mob-dots');
+
+    const css = fs.readFileSync(
+      path.join(ROOT, 'src/styles/journey.css'),
+      'utf8'
+    );
+    expect(css).toContain('position: sticky;');
+    expect(css).toContain('vf-mob-dots');
   });
 });

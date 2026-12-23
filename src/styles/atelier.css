@@ -127,3 +127,132 @@
     scroll-behavior: auto;
   }
 }
+
+/* ==========================================================================
+   EXACT 1200x630 OPENGRAPH HERO CAPTURE FRAMING (?og=1 ONLY)
+   Zero visual impact on normal visitors; optically aligns each route hero.
+   ========================================================================== */
+html[data-og-capture='true'] {
+  overflow: hidden !important;
+  scrollbar-width: none !important;
+}
+
+html[data-og-capture='true'] ::-webkit-scrollbar {
+  display: none !important;
+}
+
+html[data-og-capture='true'] .corner-sfx-pill,
+html[data-og-capture='true'] .vernier-ruler,
+html[data-og-capture='true'] .vernier-shutter,
+html[data-og-capture='true'] .vernier-toast,
+html[data-og-capture='true'] .kde-term-backdrop {
+  display: none !important;
+}
+
+html[data-og-capture='true'] .vernier-header {
+  top: 10px;
+}
+
+html[data-og-capture='true'] .cover-section {
+  padding-top: 62px;
+  padding-bottom: 52px;
+}
+
+html[data-og-capture='true'] .cover-telemetry-bar {
+  padding: 4px 0 9px;
+  margin-bottom: 14px;
+}
+
+html[data-og-capture='true'] .role-dial {
+  margin-bottom: 12px;
+}
+
+html[data-og-capture='true'] .cover-title {
+  font-size: 5.1rem;
+  line-height: 0.88;
+}
+
+html[data-og-capture='true'] .cover-lead {
+  margin-top: 12px;
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+html[data-og-capture='true'] .cover-actions {
+  margin-top: 14px;
+}
+
+html[data-og-capture='true'] .proof-rail {
+  margin-top: 16px;
+}
+
+html[data-og-capture='true'] .proof-cell {
+  padding: 9px 12px;
+}
+
+html[data-og-capture='true'] .specimen-stage {
+  padding: 4px 12px;
+}
+
+html[data-og-capture='true'] .astrolabe-svg {
+  width: 410px;
+}
+
+html[data-og-capture='true'] .specimen-card {
+  width: 334px;
+  padding: 10px;
+}
+
+html[data-og-capture='true'] .specimen-aperture {
+  aspect-ratio: 4 / 3.9;
+}
+
+html[data-og-capture='true'] .proj-cover,
+html[data-og-capture='true'] .journey-cover,
+html[data-og-capture='true'] .skills-cover-band,
+html[data-og-capture='true'] .watch-cover-band {
+  padding-top: 72px;
+  padding-bottom: 16px;
+}
+
+html[data-og-capture='true'] .proj-cover .cover-telemetry-bar,
+html[data-og-capture='true'] .journey-cover .cover-telemetry-bar {
+  padding: 4px 0 9px;
+  margin-bottom: 14px;
+}
+
+html[data-og-capture='true'] .proj-title,
+html[data-og-capture='true'] .journey-title,
+html[data-og-capture='true'] .skills-display-title,
+html[data-og-capture='true'] .watch-display-title {
+  font-size: 3.9rem;
+}
+
+html[data-og-capture='true'] .resume-toolbar {
+  display: none !important;
+}
+
+html[data-og-capture='true'] .resume-stage {
+  padding-top: 74px;
+}
+
+html[data-og-capture='true'] .journey-cover {
+  padding-top: 68px;
+  padding-bottom: 14px;
+}
+
+html[data-og-capture='true'] .vf-section {
+  padding-top: 0;
+}
+
+html[data-og-capture='true'] .vf-section .section-header-bar {
+  display: none;
+}
+
+html[data-og-capture='true'] .links-stage {
+  padding-top: 66px;
+}
+
+html[data-og-capture='true'] .links-row {
+  padding-block: 17px;
+}

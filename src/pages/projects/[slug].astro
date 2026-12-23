@@ -74,6 +74,12 @@ const DISCIPLINE_LABEL: Record<string, string> = {
   title={`${project.data.name} | Projects | Akshay Abraham`}
   description={`${project.data.name}: ${project.data.description}`}
   canonicalPath={`/projects/${project.id}`}
+  ogImage={{
+    src: '/og/projects.png',
+    width: 1200,
+    height: 630,
+    alt: `${project.data.name} project dossier by Akshay Abraham`,
+  }}
   extraJsonLd={extraJsonLd}
 >
   <article class="atelier-shell case-shell" data-chapter={`DOSSIER · ${num}`}>

@@ -5,7 +5,7 @@ import { getBrandIconPath } from '@/lib/brand-icons';
 const whatsapp = IDENTITY.contactChannels.find((c) => c.id === 'whatsapp');
 
 // Primary social destinations for humans (clean minimal portal list)
-const primarySocialIds = new Set(['github', 'linkedin', 'x', 'instagram']);
+const primarySocialIds = new Set(['github', 'linkedin', 'instagram', 'x']);
 const primaryProfiles = IDENTITY.officialProfiles.filter((p) =>
   primarySocialIds.has(p.id)
 );

@@ -1,6 +1,7 @@
 ---
 import '@/styles/home.css';
 import '@/styles/home-bottom.css';
+import { getCollection } from 'astro:content';
 import AtelierLayout from '@/layouts/AtelierLayout.astro';
 import HeroCover from '@/components/home/HeroCover.astro';
 import ManifestoBand from '@/components/home/ManifestoBand.astro';
@@ -9,12 +10,47 @@ import GithubOscillograph from '@/components/home/GithubOscillograph.astro';
 import CinemaEconomistRibbon from '@/components/home/CinemaEconomistRibbon.astro';
 import JourneyPreview from '@/components/home/JourneyPreview.astro';
 import ContactPortal from '@/components/home/ContactPortal.astro';
+import { IDENTITY, SITE_URL } from '@/data/identity';
+import { buildImageObject } from '@/lib/seo';
+
+const featuredMilestones = (await getCollection('journey'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
+
+const homeJsonLd = [
+  {
+    '@type': 'ProfilePage',
+    '@id': `${SITE_URL}/#profile-page`,
+    url: SITE_URL,
+    name: `${IDENTITY.name} | ${IDENTITY.role}`,
+    mainEntity: { '@id': `${SITE_URL}/#person` },
+    associatedMedia: [
+      buildImageObject({
+        src: IDENTITY.portrait.src,
+        width: IDENTITY.portrait.width,
+        height: IDENTITY.portrait.height,
+        alt: IDENTITY.portrait.alt,
+        name: `${IDENTITY.name} speaking about Lyra at AIBoomi Kochi`,
+      }),
+      ...featuredMilestones.map((m) =>
+        buildImageObject({
+          src: m.data.photo.src,
+          width: m.data.photo.width,
+          height: m.data.photo.height,
+          alt: m.data.photo.alt,
+          name: `${IDENTITY.name}: ${m.data.title}`,
+        })
+      ),
+    ],
+  },
+];
 ---
 
 <AtelierLayout
   title="Akshay Abraham | Product Builder & Founder of Lyra"
   description="Akshay Abraham (Akshay K Rooben Abraham), product builder from Kottayam leading Lyra and building Mitra, Blab, Rustle, and MNEMO."
   canonicalPath="/"
+  extraJsonLd={homeJsonLd}
 >
   <HeroCover />
   <ManifestoBand />

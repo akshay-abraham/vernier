@@ -414,11 +414,47 @@
   border: 1px solid var(--hairline-strong);
   border-radius: 22px;
   padding: 12px;
+  overflow: hidden;
   box-shadow:
     0 26px 54px -26px rgba(22, 20, 18, 0.34),
-    0 4px 12px -6px rgba(22, 20, 18, 0.12);
+    0 4px 12px -6px rgba(22, 20, 18, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.92) inset;
   transform-style: preserve-3d;
-  transition: transform 0.28s var(--ease-mechanical);
+  transition:
+    transform 0.24s var(--ease-mechanical),
+    box-shadow 0.24s ease,
+    border-color 0.22s ease;
+}
+
+/* Arc-style satin varnish specular sheen across heavyweight playing card stock */
+.specimen-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--card-gx, 50%) var(--card-gy, 35%),
+    rgba(255, 253, 249, 0.36),
+    rgba(230, 177, 67, 0.08) 42%,
+    transparent 74%
+  );
+  transition: opacity 220ms ease;
+}
+
+@media (any-hover: hover) {
+  .specimen-card:hover {
+    border-color: rgba(230, 59, 30, 0.45);
+    box-shadow:
+      0 34px 68px -26px rgba(22, 20, 18, 0.42),
+      0 6px 18px -8px rgba(230, 59, 30, 0.18),
+      0 1px 0 rgba(255, 255, 255, 0.95) inset;
+  }
+  .specimen-card:hover::after {
+    opacity: 1;
+  }
 }
 
 .specimen-top-bar {
@@ -751,7 +787,7 @@
   gap: clamp(22px, 3.4vw, 38px);
 }
 
-/* Sticky folio stacking active on ALL devices (desktop + mobile) with Stage 2 Magnetic Drafting Compass */
+/* Sticky folio stacking active on ALL devices (desktop + mobile) with GPU layer isolation */
 .dossier-card {
   position: sticky;
   top: calc(var(--header-height) + 14px + (var(--stack-i, 0) * 18px));
@@ -765,10 +801,12 @@
     0 22px 48px -22px rgba(22, 20, 18, 0.26),
     0 2px 6px rgba(22, 20, 18, 0.06);
   overflow: hidden;
+  isolation: isolate;
   transform-origin: center top;
-  transform: scale(var(--stack-scale, 1));
+  transform: translate3d(0, 0, 0) scale(var(--stack-scale, 1));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   will-change: transform;
-  transition: transform 0.16s linear;
 }
 
 .dossier-card::before {
@@ -1172,6 +1210,9 @@
   padding: 10px;
   background: var(--bg-deep);
   border: 1px solid rgba(22, 20, 18, 0.18);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .dossier-card.theme-linen .plate-bezel {
@@ -1187,9 +1228,13 @@
 .plate-aperture {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   border-radius: 12px;
   aspect-ratio: 16 / 10;
   background: var(--ink);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   clip-path: polygon(
     14px 0,
     100% 0,
@@ -1247,6 +1292,7 @@
 /* Engineered Software / Hardware Interactive Specimen Panels inside Dossiers */
 .specimen-panel {
   position: relative;
+  isolation: isolate;
   border-radius: 12px;
   aspect-ratio: 16 / 10;
   padding: 14px 16px;
@@ -1255,6 +1301,9 @@
   justify-content: space-between;
   overflow: hidden;
   font-family: var(--font-mono);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   clip-path: polygon(
     14px 0,
     100% 0,

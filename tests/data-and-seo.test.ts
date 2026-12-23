@@ -1,11 +1,17 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { IDENTITY, SAME_AS_URLS, SITE_URL } from '@/data/identity';
 import {
   buildBreadcrumbNode,
+  buildImageObject,
   buildJsonLdGraph,
   buildPersonNode,
   buildProjectNode,
+  buildWebPageNode,
+  buildPageMeta,
 } from '@/lib/seo';
+import { normalizeTelemetryRoute } from '@/lib/vercel-telemetry';
 import {
   ALL_SKILLS,
   getProjectsForSkill,
@@ -40,6 +46,57 @@ describe('Identity & aggressive SEO/AEO entity graph', () => {
     expect(proofUrls).toContain(
       'https://portfolios.anav.dev/akshayabraham.vercel.app'
     );
+  });
+
+  it('orders official profiles coherently as GitHub, LinkedIn, Instagram, X, then registries', () => {
+    expect(IDENTITY.officialProfiles.map((p) => p.id)).toEqual([
+      'github',
+      'linkedin',
+      'instagram',
+      'x',
+      'crates',
+      'copr',
+    ]);
+  });
+
+  it('builds Google Images ready ImageObject & WebPage nodes and normalizes Vercel telemetry routes', () => {
+    const img = buildImageObject({
+      src: '/og/projects.png',
+      width: 1200,
+      height: 630,
+      alt: 'Projects archive',
+    });
+    expect(img['@type']).toBe('ImageObject');
+    expect(img.creditText).toBe('Akshay Abraham');
+    expect(img.encodingFormat).toBe('image/png');
+
+    const webPage = buildWebPageNode(
+      buildPageMeta({
+        title: 'Projects | Akshay Abraham',
+        description: 'Shipped systems.',
+        canonicalPath: '/projects',
+      })
+    );
+    expect(webPage['@type']).toBe('WebPage');
+    expect(webPage.primaryImageOfPage['@type']).toBe('ImageObject');
+
+    expect(normalizeTelemetryRoute('/projects/lyra')).toBe('/projects/[slug]');
+    expect(normalizeTelemetryRoute('/watch')).toBe('/watch');
+    expect(normalizeTelemetryRoute('/')).toBe('/');
+
+    const root = path.resolve(import.meta.dirname, '..');
+    const robots = fs.readFileSync(
+      path.join(root, 'public/robots.txt'),
+      'utf8'
+    );
+    expect(robots).toContain('sitemap-index.xml');
+    expect(robots).toContain('image-sitemap.xml');
+    expect(robots).toContain('Googlebot-Image');
+    expect(robots).toContain('OAI-SearchBot');
+    expect(robots).toContain('ClaudeBot');
+    expect(
+      fs.existsSync(path.join(root, 'src/pages/image-sitemap.xml.ts'))
+    ).toBe(true);
   });
 
   it('records verified AIBoomi Startup Weekend Kochi numbers (81 teams, 194 participants)', () => {

@@ -66,19 +66,27 @@ export function bootHomeCover(): void {
     });
   });
 
-  // 2. Optical Portrait 3D Tilt & Azimuth Readout (desktop hover devices only)
+  // 2. Arc-Style Optical Portrait Playing Card 3D Tilt, Specular Sheen & Tactile Card-Flick
   const card = document.getElementById('specimenCard');
   const azEl = document.getElementById('specimenAzimuth');
   if (card && finePointer && !reduced && card.dataset.bound !== 'true') {
     card.dataset.bound = 'true';
 
+    card.addEventListener('pointerenter', () => {
+      foley.cardFlick(0.92, true);
+    });
+
     card.addEventListener('pointermove', (e) => {
       const rect = card.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      const rotY = nx * 6.5;
-      const rotX = -ny * 6.5;
-      card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const nx = (px - 0.5) * 2;
+      const ny = (py - 0.5) * 2;
+      const rotY = nx * 7.5;
+      const rotX = -ny * 7.5;
+      card.style.setProperty('--card-gx', `${(px * 100).toFixed(1)}%`);
+      card.style.setProperty('--card-gy', `${(py * 100).toFixed(1)}%`);
+      card.style.transform = `perspective(950px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-2px)`;
 
       if (azEl) {
         const az = Math.round((nx + 1) * 0.5 * 360)
@@ -90,8 +98,22 @@ export function bootHomeCover(): void {
     });
 
     card.addEventListener('pointerleave', () => {
-      card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      card.style.transform = '';
       if (azEl) azEl.textContent = 'AZ 095° · EL +12°';
+    });
+
+    card.addEventListener('click', (e) => {
+      foley.cardFlick(1.04, false);
+      const rect = card.getBoundingClientRect();
+      window.dispatchEvent(
+        new CustomEvent('atelier:pulse', {
+          detail: {
+            x: e.clientX || rect.left + rect.width * 0.5,
+            y: e.clientY || rect.top + rect.height * 0.5,
+            strength: 0.9,
+          },
+        })
+      );
     });
   }
 
@@ -129,6 +151,7 @@ export function bootHomeCover(): void {
   );
   if (dossierCards.length > 1 && !reduced) {
     let rafId = 0;
+    const lastScales = dossierCards.map(() => '1');
 
     const updateStackDepth = () => {
       rafId = 0;
@@ -136,19 +159,22 @@ export function bootHomeCover(): void {
       for (let i = 0; i < dossierCards.length; i++) {
         const current = dossierCards[i];
         const next = dossierCards[i + 1];
-        if (!next) {
-          current.style.setProperty('--stack-scale', '1');
-          continue;
+        let nextVal = '1';
+        if (next) {
+          const curRect = current.getBoundingClientRect();
+          const nextRect = next.getBoundingClientRect();
+          // Progress 0 -> 1 as next card rises over current sticky card
+          const overlap = Math.min(
+            1,
+            Math.max(0, (curRect.bottom - nextRect.top) / (vh * 0.58))
+          );
+          const scale = 1 - overlap * 0.042;
+          nextVal = scale.toFixed(3);
         }
-        const curRect = current.getBoundingClientRect();
-        const nextRect = next.getBoundingClientRect();
-        // Progress 0 -> 1 as next card rises over current sticky card
-        const overlap = Math.min(
-          1,
-          Math.max(0, (curRect.bottom - nextRect.top) / (vh * 0.58))
-        );
-        const scale = 1 - overlap * 0.042;
-        current.style.setProperty('--stack-scale', scale.toFixed(4));
+        if (lastScales[i] !== nextVal) {
+          lastScales[i] = nextVal;
+          current.style.setProperty('--stack-scale', nextVal);
+        }
       }
     };
 
@@ -308,7 +334,7 @@ export function bootHomeCover(): void {
     });
   }
 
-  // 6. Journey Contact Sheet -> Global Body-Level Full-Screen Zoomable Lightbox
+  // 6. Journey Contact Sheet -> Arc-Style Playing Cards + Global Full-Screen Zoomable Lightbox
   const lbTriggers = Array.from(
     document.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]')
   );
@@ -323,9 +349,36 @@ export function bootHomeCover(): void {
     }));
 
     lbTriggers.forEach((btn, idx) => {
+      const printCard = btn.closest<HTMLElement>('.print-card');
+      if (
+        printCard &&
+        finePointer &&
+        !reduced &&
+        printCard.dataset.cardBound !== 'true'
+      ) {
+        printCard.dataset.cardBound = 'true';
+        printCard.addEventListener('pointerenter', () => {
+          foley.cardFlick(0.95 + idx * 0.045, true);
+        });
+        printCard.addEventListener('pointermove', (e) => {
+          const rect = printCard.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          const rotY = (px - 0.5) * 11;
+          const rotX = -(py - 0.5) * 11;
+          printCard.style.setProperty('--card-gx', `${(px * 100).toFixed(1)}%`);
+          printCard.style.setProperty('--card-gy', `${(py * 100).toFixed(1)}%`);
+          printCard.style.transform = `perspective(820px) rotate(0deg) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-7px)`;
+        });
+        printCard.addEventListener('pointerleave', () => {
+          printCard.style.transform = '';
+        });
+      }
+
       if (btn.dataset.bound === 'true') return;
       btn.dataset.bound = 'true';
       btn.addEventListener('click', () => {
+        foley.cardFlick(1.06 + idx * 0.03, false);
         window.dispatchEvent(
           new CustomEvent('vernier:lightbox-open', {
             detail: { slides, index: idx },

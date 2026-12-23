@@ -133,17 +133,17 @@ export const IDENTITY = {
       relMe: true,
     },
     {
-      id: 'x',
-      label: 'X (Twitter)',
-      handle: '@Akshay_K_Ab',
-      url: 'https://x.com/Akshay_K_Ab',
-      relMe: true,
-    },
-    {
       id: 'instagram',
       label: 'Instagram',
       handle: '@akshay.abraham',
       url: 'https://www.instagram.com/akshay.abraham/',
+      relMe: true,
+    },
+    {
+      id: 'x',
+      label: 'X (Twitter)',
+      handle: '@Akshay_K_Ab',
+      url: 'https://x.com/Akshay_K_Ab',
       relMe: true,
     },
     {

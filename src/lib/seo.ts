@@ -1,4 +1,4 @@
-import { IDENTITY, SAME_AS_URLS, SITE_URL } from '@/data/identity';
+import { GITHUB_ORGS, IDENTITY, SAME_AS_URLS, SITE_URL } from '@/data/identity';
 import { ALL_SKILL_NAMES } from '@/data/skills';
 
 export interface ProjectSeoInput {
@@ -10,11 +10,25 @@ export interface ProjectSeoInput {
   github?: string;
   license?: string;
   tags: string[];
+  image?: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+  };
 }
 
 export interface BreadcrumbItem {
   name: string;
   path: string;
+}
+
+export interface ImageObjectInput {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  name?: string;
 }
 
 export interface PageMetaInput {
@@ -33,6 +47,32 @@ export interface PageMetaInput {
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//i.test(path)) return path;
   return new URL(path, SITE_URL).toString();
+}
+
+export function inferImageMime(src: string): string {
+  const clean = src.split('?')[0].toLowerCase();
+  if (clean.endsWith('.webp')) return 'image/webp';
+  if (clean.endsWith('.jpg') || clean.endsWith('.jpeg')) return 'image/jpeg';
+  if (clean.endsWith('.svg')) return 'image/svg+xml';
+  return 'image/png';
+}
+
+export function buildImageObject(input: ImageObjectInput) {
+  const url = absoluteUrl(input.src);
+  return {
+    '@type': 'ImageObject',
+    url,
+    contentUrl: url,
+    width: input.width,
+    height: input.height,
+    name: input.name ?? input.alt,
+    caption: input.alt,
+    encodingFormat: inferImageMime(input.src),
+    creditText: IDENTITY.name,
+    copyrightNotice: `© 2026 ${IDENTITY.name}`,
+    creator: { '@id': `${SITE_URL}/#person` },
+    acquireLicensePage: `${SITE_URL}/links`,
+  };
 }
 
 export function buildWebsiteNode() {
@@ -55,17 +95,17 @@ export function buildPersonNode() {
     name: IDENTITY.name,
     alternateName: IDENTITY.alternateName,
     url: SITE_URL,
+    mainEntityOfPage: SITE_URL,
     email: `mailto:${IDENTITY.email}`,
     jobTitle: IDENTITY.role,
     description: IDENTITY.summary,
-    image: {
-      '@type': 'ImageObject',
-      url: absoluteUrl(IDENTITY.portrait.src),
-      contentUrl: absoluteUrl(IDENTITY.portrait.src),
+    image: buildImageObject({
+      src: IDENTITY.portrait.src,
       width: IDENTITY.portrait.width,
       height: IDENTITY.portrait.height,
-      caption: IDENTITY.portrait.alt,
-    },
+      alt: IDENTITY.portrait.alt,
+      name: `${IDENTITY.name} portrait at AIBoomi Startup Weekend Kochi`,
+    }),
     homeLocation: {
       '@type': 'Place',
       name: IDENTITY.location.label,
@@ -74,6 +114,13 @@ export function buildPersonNode() {
       '@type': 'EducationalOrganization',
       name: IDENTITY.education.school,
     },
+    memberOf: GITHUB_ORGS.map((org) => ({
+      '@type': 'Organization',
+      name: org.name,
+      url: org.website,
+      sameAs: org.githubUrl,
+      description: org.bio,
+    })),
     knowsAbout: ALL_SKILL_NAMES,
     award: IDENTITY.awards.map((award) => `${award.title} (${award.date})`),
     sameAs: SAME_AS_URLS,
@@ -90,6 +137,26 @@ export function buildPersonNode() {
   };
 }
 
+export function buildWebPageNode(meta: ReturnType<typeof buildPageMeta>) {
+  return {
+    '@type': 'WebPage',
+    '@id': `${meta.canonicalUrl}#webpage`,
+    url: meta.canonicalUrl,
+    name: meta.title,
+    description: meta.description,
+    inLanguage: 'en',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    about: { '@id': `${SITE_URL}/#person` },
+    author: { '@id': `${SITE_URL}/#person` },
+    primaryImageOfPage: buildImageObject({
+      src: meta.ogImageUrl,
+      width: meta.ogImageWidth,
+      height: meta.ogImageHeight,
+      alt: meta.ogImageAlt,
+    }),
+  };
+}
+
 export function buildProjectNode(project: ProjectSeoInput) {
   return {
     '@type': 'SoftwareApplication',
@@ -101,6 +168,7 @@ export function buildProjectNode(project: ProjectSeoInput) {
     codeRepository: project.github,
     license: project.license,
     keywords: project.tags.join(', '),
+    ...(project.image ? { image: buildImageObject(project.image) } : {}),
     author: { '@id': `${SITE_URL}/#person` },
     creator: { '@id': `${SITE_URL}/#person` },
   };
@@ -139,6 +207,7 @@ export function buildPageMeta(input: PageMetaInput) {
     ogImageWidth: image.width,
     ogImageHeight: image.height,
     ogImageAlt: image.alt,
+    ogImageType: inferImageMime(image.src),
     twitterCreator: IDENTITY.twitterHandle,
   };
 }

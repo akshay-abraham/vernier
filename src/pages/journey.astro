@@ -6,7 +6,7 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import AtelierLayout from '@/layouts/AtelierLayout.astro';
 import { IDENTITY, SITE_URL } from '@/data/identity';
-import { absoluteUrl, buildBreadcrumbNode } from '@/lib/seo';
+import { absoluteUrl, buildBreadcrumbNode, buildImageObject } from '@/lib/seo';
 import type { ImageMetadata } from 'astro';
 
 import aiboomiImg from '@/assets/events/akshay-abraham-aiboomi-kochi.webp';
@@ -47,12 +47,13 @@ const journeyJsonLd = [
     ),
     mainEntity: { '@id': `${SITE_URL}/#person` },
     associatedMedia: milestones.map((m) => ({
-      '@type': 'ImageObject',
-      contentUrl: absoluteUrl(m.data.photo.src),
-      name: m.data.photo.alt,
-      caption: m.data.title,
-      width: m.data.photo.width,
-      height: m.data.photo.height,
+      ...buildImageObject({
+        src: m.data.photo.src,
+        width: m.data.photo.width,
+        height: m.data.photo.height,
+        alt: m.data.photo.alt,
+        name: `${IDENTITY.name}: ${m.data.title}`,
+      }),
       about: { '@id': `${SITE_URL}/#person` },
     })),
   },
@@ -65,10 +66,10 @@ const journeyJsonLd = [
   canonicalPath="/journey"
   ogType="profile"
   ogImage={{
-    src: '/events/akshay-abraham-aiboomi-kochi.webp',
-    width: 1600,
-    height: 1067,
-    alt: 'Akshay Abraham receiving first prize at AIBoomi Startup Weekend Kochi',
+    src: '/og/journey.png',
+    width: 1200,
+    height: 630,
+    alt: 'Akshay Abraham Field Journey and Verified Hackathon Wins',
   }}
   extraJsonLd={journeyJsonLd}
 >
@@ -268,7 +269,8 @@ const journeyJsonLd = [
                       alt={m.data.photo.alt}
                       widths={[560, 960, 1280]}
                       sizes="(max-width: 980px) 100vw, 54vw"
-                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      loading="eager"
+                      decoding="async"
                     />
                   )}
                 </div>
@@ -277,11 +279,10 @@ const journeyJsonLd = [
             <div class="vf-reticle" aria-hidden="true">
               <span class="vf-center-cross"></span>
             </div>
-            <div class="vf-shutter-curtain" aria-hidden="true"></div>
           </div>
 
           <div class="vf-caption-bar">
-            <div>
+            <div class="vf-caption-copy">
               <span id="vfCaptionTag" class="vf-caption-tag">
                 {firstFrame?.data.tag}
               </span>
@@ -296,7 +297,8 @@ const journeyJsonLd = [
                 class="vf-inspect-btn"
                 aria-label="Previous journey frame"
               >
-                ← PREV
+                <span aria-hidden="true">←</span>
+                <span class="vf-btn-label">PREV</span>
               </button>
               <button
                 type="button"
@@ -304,9 +306,29 @@ const journeyJsonLd = [
                 class="vf-inspect-btn"
                 aria-label="Next journey frame"
               >
-                NEXT →
+                <span class="vf-btn-label">NEXT</span>
+                <span aria-hidden="true">→</span>
               </button>
             </div>
+          </div>
+
+          <!-- Slim 7-Segment Mobile Frame Rail (replaces bulky thumbnails on <= 980px) -->
+          <div
+            class="vf-mob-dots"
+            role="tablist"
+            aria-label="Jump to journey frame"
+          >
+            {milestones.map((m, idx) => (
+              <button
+                type="button"
+                class="vf-mob-dot"
+                data-vf-dot={idx}
+                data-active={idx === 0 ? 'true' : 'false'}
+                aria-label={`Jump to frame ${idx + 1}: ${m.data.title}`}
+              >
+                <span aria-hidden="true" />
+              </button>
+            ))}
           </div>
 
           <!-- 7-Frame Contact-Sheet Jump Strip -->

@@ -70,6 +70,8 @@ describe('Slice R2: Screening Room 2.0, 3-Tier Verdicts & Local Movie Studio', (
     expect(svelte).toContain('VernierSelect');
     expect(svelte).toContain('const PAGE_STEP = 60');
     expect(svelte).toContain('letterboxdUrl');
+    expect(svelte).toContain('portalToBody');
+    expect(svelte).toContain('vernierModalOpen');
     expect(watchPage).not.toContain('ZERO RUNTIME API');
     expect(watchPage).not.toContain('pnpm run films:add');
     expect(FEATURED_FILMS.every((f) => f.verdict === 'standout')).toBe(true);

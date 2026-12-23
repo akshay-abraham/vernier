@@ -87,9 +87,7 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
     expect(header).not.toContain('sfxToggleBtn');
     expect(layout).toContain('corner-sfx-pill');
     expect(layout).toContain('<PhotoLightbox />');
-    expect(layout).toContain(
-      'client:media="(min-width: 901px) and (pointer: fine)"'
-    );
+    expect(layout).toContain('client:media="(min-width: 901px)"');
     expect(portal).not.toContain('Verified External References');
   });
 

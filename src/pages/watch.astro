@@ -54,6 +54,12 @@ const watchJsonLd = {
   title="Screening Room | Akshay Abraham"
   description={`A personal cinema and web series archive of ${FILMS.length} watched titles spanning ${earliestYear} to ${latestYear}, kept by Akshay Abraham.`}
   canonicalPath="/watch"
+  ogImage={{
+    src: '/og/watch.png',
+    width: 1200,
+    height: 630,
+    alt: 'Akshay Abraham Screening Room personal cinema and web series archive',
+  }}
   extraJsonLd={[watchJsonLd]}
 >
   <section class="atelier-shell watch-cover-band" data-chapter="01 · SCREENING">

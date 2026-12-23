@@ -790,6 +790,90 @@ class AtelierFoleyEngine {
       setTimeout(() => this.harmonic(step), idx * 74);
     });
   }
+
+  /**
+   * Signature tactile ignition when clicking the opening shutter to enter with sound:
+   * crisp mechanical latch unclip + ascending studio D-Lydian bloom.
+   */
+  public bootOpen(): void {
+    const engine = this.ensureContext();
+    if (!engine) return;
+    const { ac, out } = engine;
+    const now = ac.currentTime;
+
+    // 1. Machined shutter unlatch transient
+    this.detent(1.06);
+
+    // 2. Smooth parting silk breath
+    const src = ac.createBufferSource();
+    src.buffer = this.getPinkNoise(ac);
+    const bp = ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1400, now + 0.02);
+    bp.frequency.exponentialRampToValueAtTime(520, now + 0.26);
+    bp.Q.setValueAtTime(1.1, now + 0.02);
+    const ng = ac.createGain();
+    ng.gain.setValueAtTime(0.001, now + 0.02);
+    ng.gain.linearRampToValueAtTime(0.24, now + 0.06);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    src.connect(bp).connect(ng).connect(out);
+    src.start(now + 0.02);
+    src.stop(now + 0.3);
+
+    // 3. Warm ascending D-Lydian studio calibration triad (D4 -> A4 -> D5)
+    [293.66, 440.0, 587.33].forEach((freq, i) => {
+      const t = now + 0.03 + i * 0.055;
+      const osc = ac.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.13 - i * 0.015, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+      osc.connect(g).connect(out);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
+  }
+
+  /**
+   * Arc-style heavyweight letterpress playing-card flick & tactile snap
+   * for interactive portrait and archival moment photo cards.
+   */
+  public cardFlick(pitchScale = 1, requireRunning = false): void {
+    const engine = this.ensureContext(requireRunning);
+    if (!engine) return;
+    const { ac, out } = engine;
+    const now = ac.currentTime;
+    const p = pitchScale * jitter(0.035);
+
+    // Paper-edge crisp snap
+    const src = ac.createBufferSource();
+    src.buffer = this.getWhiteNoise(ac);
+    const hp = ac.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.setValueAtTime(4200 * p, now);
+    hp.frequency.exponentialRampToValueAtTime(1600 * p, now + 0.018);
+    hp.Q.setValueAtTime(1.8, now);
+    const ng = ac.createGain();
+    ng.gain.setValueAtTime(requireRunning ? 0.14 : 0.26, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+    src.connect(hp).connect(ng).connect(out);
+    src.start(now);
+    src.stop(now + 0.024);
+
+    // Warm cardstock resonance
+    const body = ac.createOscillator();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(340 * p, now + 0.004);
+    body.frequency.exponentialRampToValueAtTime(145 * p, now + 0.032);
+    const bg = ac.createGain();
+    bg.gain.setValueAtTime(requireRunning ? 0.08 : 0.15, now + 0.004);
+    bg.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+    body.connect(bg).connect(out);
+    body.start(now + 0.004);
+    body.stop(now + 0.042);
+  }
 }
 
 declare global {

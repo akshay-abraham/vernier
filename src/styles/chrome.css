@@ -77,14 +77,15 @@ html[data-vernier-boot='armed'] .shutter-blade.bottom {
   position: relative;
   z-index: 2;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   padding: 11px 20px;
-  border-radius: var(--radius-pill);
+  border-radius: 22px;
   background: var(--surface-elevated);
   color: var(--ink);
   border: 1.5px solid var(--vermilion);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.54);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
@@ -94,7 +95,98 @@ html[data-vernier-boot='armed'] .shutter-blade.bottom {
   transform: scale(0.92);
   transition:
     opacity 180ms ease,
-    transform 240ms var(--ease-mechanical);
+    transform 240ms var(--ease-mechanical),
+    border-color 180ms ease;
+}
+
+.shutter-reticle-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.shutter-audio-eq,
+.shutter-boot-hint,
+.shutter-boot-bar {
+  display: none;
+}
+
+/* First-visit interactive audio-unlock entry state */
+html[data-vernier-boot='armed'] .vernier-shutter {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+html[data-vernier-boot='armed'] .shutter-reticle {
+  padding: 15px 24px 13px;
+  border-radius: 18px;
+}
+
+html[data-vernier-boot='armed'] .shutter-audio-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 12px;
+  color: var(--vermilion);
+}
+
+html[data-vernier-boot='armed'] .shutter-audio-eq i {
+  display: block;
+  width: 2.2px;
+  height: 5px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: eqBounce 680ms ease-in-out infinite alternate;
+}
+
+html[data-vernier-boot='armed'] .shutter-audio-eq i:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+html[data-vernier-boot='armed'] .shutter-audio-eq i:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+html[data-vernier-boot='armed'] .shutter-boot-hint {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  color: var(--muted);
+}
+
+html[data-vernier-boot='armed'] .shutter-boot-bar {
+  display: block;
+  width: 100%;
+  height: 2.5px;
+  border-radius: 99px;
+  background: var(--bg-deep);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+html[data-vernier-boot='armed'] .shutter-boot-bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--vermilion);
+  transform-origin: left center;
+  animation: vernierBootCountdown 2600ms linear forwards;
+}
+
+@keyframes vernierBootCountdown {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (any-hover: hover) {
+  html[data-vernier-boot='armed'] .vernier-shutter:hover .shutter-reticle {
+    transform: scale(1.03);
+  }
 }
 
 html[data-vernier-boot='armed'] .shutter-reticle,
@@ -534,16 +626,56 @@ main#main-content.is-entering {
   right: 14px;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 40;
+  z-index: 80;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
   pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    transform 260ms var(--ease-mechanical);
 }
 @media (max-width: 1420px) {
   .vernier-ruler {
-    display: none;
+    right: 6px;
+    gap: 6px;
+    opacity: 0;
+    transform: translateY(-50%) translateX(18px);
+  }
+  .vernier-ruler[data-scrolling='true'] {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+  .vernier-track {
+    width: 18px;
+    height: 122px;
+    border-right-color: rgba(230, 59, 30, 0.45);
+  }
+  .vernier-ticks i {
+    width: 5px;
+    background: rgba(22, 20, 18, 0.26);
+  }
+  .vernier-ticks i:nth-child(5n + 1) {
+    width: 10px;
+    background: var(--vermilion);
+  }
+  .vernier-needle::after {
+    width: 11px;
+  }
+  .vernier-needle span {
+    font-size: 8.5px;
+    padding: 2px 5px;
+    box-shadow: 0 6px 16px rgba(22, 20, 18, 0.18);
+  }
+  .vernier-chapter {
+    font-size: 8px;
+    padding: 5px 3px;
+    border-radius: 5px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--hairline-strong);
+    color: var(--ink);
+    box-shadow: 0 6px 16px rgba(22, 20, 18, 0.16);
   }
 }
 .vernier-track {
@@ -826,15 +958,66 @@ main#main-content.is-entering {
 }
 
 @media (max-width: 900px) {
+  .vernier-footer {
+    padding-top: 30px;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
   .footer-top {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    gap: 20px;
+    padding-bottom: 22px;
   }
-  .footer-nav-block,
-  .footer-site-nav,
+  .footer-identity-block {
+    gap: 14px;
+  }
+  .footer-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .footer-nav-block {
+    align-items: flex-start;
+    gap: 14px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(246, 242, 233, 0.1);
+  }
+  .footer-site-nav {
+    justify-content: flex-start;
+    gap: 8px 18px;
+  }
+  .footer-site-nav a {
+    font-size: 14px;
+    padding-block: 2px;
+  }
   .footer-direct-row {
     align-items: flex-start;
     justify-content: flex-start;
+    gap: 6px 10px;
+    line-height: 1.55;
+  }
+  .footer-watermark-band {
+    padding: 20px 0;
+  }
+  .footer-watermark {
+    font-size: clamp(1.75rem, 8.75vw, 4.6rem);
+  }
+  .footer-bottom {
+    padding-top: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    font-size: 9.5px;
+  }
+}
+
+@media (max-width: 560px) {
+  .footer-direct-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .footer-sep {
+    display: none;
   }
 }
 
@@ -891,7 +1074,7 @@ main#main-content.is-entering {
 }
 
 /* ============================================================================
-   GLOBAL FULL-SCREEN GALLERY LIGHTBOX (MOUNTED ON <body>, CLEAN SWISS FORM)
+   GLOBAL FULL-SCREEN GALLERY LIGHTBOX (MOUNTED ON <body>, SMOOTH TRANSITIONS)
    ============================================================================ */
 .glb-backdrop {
   position: fixed;
@@ -899,14 +1082,25 @@ main#main-content.is-entering {
   width: 100vw;
   height: 100svh;
   z-index: 620;
-  background: #0e0d0c;
+  background: rgba(14, 13, 12, 0.96);
   color: var(--surface-elevated);
   display: grid;
   grid-template-rows: auto 1fr auto;
   overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 240ms;
 }
-.glb-backdrop[hidden] {
-  display: none;
+.glb-backdrop[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 .glb-top-float {
@@ -916,6 +1110,15 @@ main#main-content.is-entering {
   gap: 12px;
   padding: max(14px, env(safe-area-inset-top)) clamp(14px, 3vw, 28px) 10px;
   z-index: 6;
+  transform: translateY(-10px);
+  opacity: 0;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+.glb-backdrop[data-open='true'] .glb-top-float {
+  transform: translateY(0);
+  opacity: 1;
 }
 
 .glb-counter-pill {
@@ -1026,10 +1229,20 @@ main#main-content.is-entering {
   border: 1px solid rgba(246, 242, 233, 0.1);
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
   transform-origin: center center;
-  transition: transform 180ms var(--ease-mechanical);
+  opacity: 0;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
   cursor: zoom-in;
   -webkit-touch-callout: default;
   user-select: auto;
+}
+.glb-backdrop[data-open='true'] .glb-img-wrap img {
+  opacity: 1;
+}
+.glb-img-wrap img.is-swapping {
+  opacity: 0 !important;
+  transition: opacity 110ms ease;
 }
 .glb-img-wrap[data-zoomed='true'] img {
   cursor: grab;
@@ -1081,6 +1294,15 @@ main#main-content.is-entering {
   display: flex;
   justify-content: center;
   z-index: 6;
+  transform: translateY(12px);
+  opacity: 0;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+.glb-backdrop[data-open='true'] .glb-bottom-float {
+  transform: translateY(0);
+  opacity: 1;
 }
 
 .glb-caption-sheet {
@@ -1153,6 +1375,15 @@ main#main-content.is-entering {
     padding: 0 10px;
     font-size: 10px;
   }
+}
+
+/* Hide floating chrome cleanly when a full-screen modal sheet is open */
+html[data-vernier-modal-open='true'] .vernier-header,
+html[data-vernier-modal-open='true'] .corner-sfx-pill,
+html[data-vernier-modal-open='true'] .vernier-ruler {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
 }
 
 @media print {

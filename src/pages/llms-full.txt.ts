@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { IDENTITY, SITE_URL } from '@/data/identity';
+import { GITHUB_ORGS, IDENTITY, SITE_URL } from '@/data/identity';
 import { SKILL_BANKS } from '@/data/skills';
-import { FILMS } from '@/lib/films';
+import { FEATURED_FILMS, FILMS } from '@/lib/films';
 
 export const prerender = true;
 
@@ -23,6 +23,12 @@ export const GET: APIRoute = async () => {
     '',
     '## Verified Same-Entity Links',
     ...IDENTITY.officialProfiles.map((p) => `- ${p.label}: ${p.url}`),
+    '',
+    '## GitHub Organizations',
+    ...GITHUB_ORGS.map(
+      (org) =>
+        `- ${org.name} (${org.handle}): ${org.bio} [Website: ${org.website}, GitHub: ${org.githubUrl}]`
+    ),
     '',
     '## Awards & Recognition',
     ...IDENTITY.awards.map(
@@ -54,8 +60,8 @@ export const GET: APIRoute = async () => {
       (b) => `- ${b.title}: ${b.skills.map((s) => s.name).join(', ')}`
     ),
     '',
-    `## Cinema Log (${FILMS.length} Watched Films & Series)`,
-    `Full release-ordered archive at ${SITE_URL}/watch.`,
+    `## Screening Room (${FILMS.length} Watched Films & Series, ${FEATURED_FILMS.length} Standouts)`,
+    `Full release-ordered archive with personal verdicts and reviews at ${SITE_URL}/watch.`,
   ];
 
   return new Response(`${lines.join('\n')}\n`, {

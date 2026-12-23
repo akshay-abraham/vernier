@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { IDENTITY, SITE_URL } from '@/data/identity';
+import { GITHUB_ORGS, IDENTITY, SITE_URL } from '@/data/identity';
 import { FILMS } from '@/lib/films';
 
 export const prerender = true;
@@ -14,6 +14,10 @@ export const GET: APIRoute = async () => {
     .sort(
       (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
     );
+
+  const standoutCount = FILMS.filter((f) => f.verdict === 'standout').length;
+  const worthCount = FILMS.filter((f) => f.verdict === 'worth').length;
+  const passCount = FILMS.filter((f) => f.verdict === 'pass').length;
 
   const lines: string[] = [
     `# ${IDENTITY.name} (${IDENTITY.alternateName})`,
@@ -29,6 +33,12 @@ export const GET: APIRoute = async () => {
     '## Official Profiles',
     ...IDENTITY.officialProfiles.map(
       (profile) => `- ${profile.label} (${profile.handle}): ${profile.url}`
+    ),
+    '',
+    '## GitHub Organizations',
+    ...GITHUB_ORGS.map(
+      (org) =>
+        `- ${org.name} (${org.handle}): ${org.bio} (${org.website} | ${org.githubUrl})`
     ),
     '',
     '## Flagship & Open Projects',
@@ -47,8 +57,9 @@ export const GET: APIRoute = async () => {
     `- [Projects](${SITE_URL}/projects)`,
     `- [Journey & Story](${SITE_URL}/journey)`,
     `- [Skills Patchbay](${SITE_URL}/skills)`,
-    `- [Watched Cinema Archive (${FILMS.length} titles)](${SITE_URL}/watch)`,
+    `- [Screening Room (${FILMS.length} titles: ${standoutCount} Standout, ${worthCount} Worth Watching, ${passCount} Pass)](${SITE_URL}/watch)`,
     `- [Resume](${SITE_URL}/resume)`,
+    `- [Links](${SITE_URL}/links)`,
     `- [Full Dossier for AI Systems](${SITE_URL}/llms-full.txt)`,
   ];
 
