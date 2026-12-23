@@ -274,9 +274,12 @@ export class CompassSurfaceController {
     const { ctx, width, height, tone, pulses } = s;
     ctx.clearRect(0, 0, width, height);
 
-    const rect = s.el.getBoundingClientRect();
-    const localMx = this.pointerActive ? this.pointerX - rect.left : -9999;
-    const localMy = this.pointerActive ? this.pointerY - rect.top : -9999;
+    const rect =
+      this.pointerActive && !this.reducedMotion
+        ? s.el.getBoundingClientRect()
+        : null;
+    const localMx = rect ? this.pointerX - rect.left : -9999;
+    const localMy = rect ? this.pointerY - rect.top : -9999;
     const alignRadius = Math.max(460, Math.min(width * 0.72, 680));
     const colorRadius = 150;
     const cursorNear =
@@ -367,12 +370,14 @@ export class CompassSurfaceController {
           }
         }
 
-        const diff = Math.atan2(
-          Math.sin(targetAngle - baseAngle),
-          Math.cos(targetAngle - baseAngle)
-        );
-        const angle = baseAngle + diff * alignInf;
-        const halfLen = (5.4 + alignInf * 2.2 + colorInf * 6.0) * 0.5;
+        // Needles are symmetric. Turn along the shortest arc, never a full reversal.
+        const delta = targetAngle - baseAngle;
+        const angle =
+          alignInf === 0
+            ? baseAngle
+            : baseAngle +
+              (delta - Math.round(delta / Math.PI) * Math.PI) * alignInf;
+        const halfLen = (5.0 + alignInf * 2.6 + colorInf * 6.0) * 0.5;
         const nx = Math.cos(angle) * halfLen;
         const ny = Math.sin(angle) * halfLen;
 
