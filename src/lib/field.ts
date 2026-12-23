@@ -666,10 +666,10 @@ function mountFallback2D(canvas: HTMLCanvasElement): () => void {
       ctx.roundRect(-len / 2, -1.6, len, 3.2, 1.6);
       ctx.fillStyle =
         i % 3 === 0
-          ? `rgba(255, 59, 26, ${(strength * 0.85).toFixed(3)})`
+          ? `rgba(230, 59, 30, ${(strength * 0.85).toFixed(3)})`
           : i % 3 === 1
-            ? `rgba(245, 162, 10, ${(strength * 0.8).toFixed(3)})`
-            : `rgba(10, 143, 120, ${(strength * 0.78).toFixed(3)})`;
+            ? `rgba(217, 155, 38, ${(strength * 0.8).toFixed(3)})`
+            : `rgba(22, 94, 81, ${(strength * 0.78).toFixed(3)})`;
       ctx.fill();
       ctx.restore();
     }
@@ -1064,11 +1064,11 @@ export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
     gl.uniform1f(renLoc.uParticleScale, particleScale);
     gl.uniform2f(renLoc.uRingPos, ringPos.x, ringPos.y);
 
-    // Vivid Vernier 3-stop palette: Signal Vermilion -> Solar Brass -> Jewel Pine Teal
-    gl.uniform3f(renLoc.uColor1, 255 / 255, 59 / 255, 26 / 255);
-    gl.uniform3f(renLoc.uColor2, 245 / 255, 162 / 255, 10 / 255);
-    gl.uniform3f(renLoc.uColor3, 10 / 255, 143 / 255, 120 / 255);
-    gl.uniform1f(renLoc.uAlpha, mobile ? 0.78 : 0.94);
+    // Authentic Vernier 3-stop brand pigments: Signal Vermilion (#E63B1E) -> Warm Brass (#D99B26) -> Deep Pine (#165E51)
+    gl.uniform3f(renLoc.uColor1, 230 / 255, 59 / 255, 30 / 255);
+    gl.uniform3f(renLoc.uColor2, 217 / 255, 155 / 255, 38 / 255);
+    gl.uniform3f(renLoc.uColor3, 22 / 255, 94 / 255, 81 / 255);
+    gl.uniform1f(renLoc.uAlpha, mobile ? 0.76 : 0.9);
 
     gl.drawArrays(gl.POINTS, 0, particleCount);
   };

@@ -212,15 +212,24 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
       'utf8'
     );
 
-    // Sticky dossiers must never be broken by a position:relative override on compass surfaces
+    // Sticky dossiers stay crisp solid matte without distracting compass overlay
     expect(atelierCss).not.toMatch(
       /\[data-compass-surface\]\s*\{[^}]*position:\s*relative/
     );
     expect(homeCss).toMatch(/\.dossier-card\s*\{[\s\S]*?position:\s*sticky;/);
-    expect(dossiers).toContain('data-compass-surface=');
+    expect(dossiers).not.toContain('data-compass-surface=');
 
-    // Monumental v3 footer with no crawler feeds cluttering human UI
+    const compassLib = fs.readFileSync(
+      path.join(ROOT, 'src/lib/compass-surfaces.ts'),
+      'utf8'
+    );
+    expect(compassLib).toContain('alignRadius');
+    expect(compassLib).toContain('colorRadius');
+
+    // Compact horizontal monumental footer with centered watermark & social icon row
     expect(footer).toContain('AKSHAY ABRAHAM');
+    expect(footer).toContain('footer-watermark-band');
+    expect(footer).toContain('footer-social-row');
     expect(footer).toContain('data-compass-surface="dark"');
     expect(footer).not.toContain('llms.txt');
     expect(footer).not.toContain('RSS Feed');

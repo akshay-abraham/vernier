@@ -270,12 +270,14 @@ export class CompassSurfaceController {
     const rect = s.el.getBoundingClientRect();
     const localMx = this.pointerActive ? this.pointerX - rect.left : -9999;
     const localMy = this.pointerActive ? this.pointerY - rect.top : -9999;
+    const alignRadius = Math.max(460, Math.min(width * 0.72, 680));
+    const colorRadius = 150;
     const cursorNear =
       this.pointerActive &&
-      localMx > -190 &&
-      localMx < width + 190 &&
-      localMy > -190 &&
-      localMy < height + 190;
+      localMx > -alignRadius &&
+      localMx < width + alignRadius &&
+      localMy > -alignRadius &&
+      localMy < height + alignRadius;
 
     // Update & render subtle expanding Vermilion pulse rings
     for (let i = pulses.length - 1; i >= 0; i--) {
@@ -284,32 +286,31 @@ export class CompassSurfaceController {
       p.alpha *= 0.935;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(240, 62, 32, ${(p.alpha * 0.65).toFixed(3)})`;
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = `rgba(230, 59, 30, ${(p.alpha * 0.58).toFixed(3)})`;
+      ctx.lineWidth = 1.35;
       ctx.stroke();
       if (p.alpha < 0.025) pulses.splice(i, 1);
     }
 
     const spacing = width < 520 ? 32 : 28;
     const t = this.time;
-    const influenceRadius = 175;
     const hasPulses = pulses.length > 0;
 
     ctx.lineCap = 'round';
 
-    // Batch resting needles in a single crisp stroke call for 5x better CPU efficiency
+    // Calm, restrained resting needles batched in a single stroke pass
     const restingStroke =
       tone === 'dark'
-        ? 'rgba(246, 242, 233, 0.22)'
+        ? 'rgba(246, 242, 233, 0.085)'
         : tone === 'pine'
-          ? 'rgba(230, 177, 67, 0.28)'
+          ? 'rgba(230, 177, 67, 0.11)'
           : tone === 'linen'
-            ? 'rgba(22, 74, 65, 0.26)'
-            : 'rgba(22, 74, 65, 0.22)';
+            ? 'rgba(22, 74, 65, 0.1)'
+            : 'rgba(22, 74, 65, 0.085)';
 
     ctx.beginPath();
     ctx.strokeStyle = restingStroke;
-    ctx.lineWidth = 1.15;
+    ctx.lineWidth = 1.05;
 
     const activeNeedles: Array<{
       x: number;
@@ -322,18 +323,23 @@ export class CompassSurfaceController {
     for (let x = spacing / 2; x < width; x += spacing) {
       for (let y = spacing / 2; y < height; y += spacing) {
         const baseAngle =
-          Math.sin(x * 0.012 + t) * 0.45 + Math.cos(y * 0.014 - t * 0.8) * 0.45;
+          Math.sin(x * 0.012 + t) * 0.42 + Math.cos(y * 0.014 - t * 0.8) * 0.42;
 
-        let inf = 0;
+        // Decouple wide magnetic field alignment from tight Signal Vermilion color highlight
+        let alignInf = 0;
+        let colorInf = 0;
         let targetAngle = baseAngle;
 
         if (cursorNear) {
           const dx = localMx - x;
           const dy = localMy - y;
           const dist = Math.hypot(dx, dy);
-          if (dist < influenceRadius) {
-            inf = 1 - dist / influenceRadius;
+          if (dist < alignRadius) {
+            alignInf = Math.pow(1 - dist / alignRadius, 1.35);
             targetAngle = Math.atan2(dy, dx);
+            if (dist < colorRadius) {
+              colorInf = Math.pow(1 - dist / colorRadius, 1.15);
+            }
           }
         }
 
@@ -344,9 +350,12 @@ export class CompassSurfaceController {
             const pdy = y - p.y;
             const pDist = Math.hypot(pdx, pdy);
             const band = Math.max(0, 1 - Math.abs(pDist - p.r) / 42) * p.alpha;
-            if (band > inf) {
-              inf = Math.min(1, band * 1.1);
+            if (band > alignInf) {
+              alignInf = Math.min(1, band * 1.05);
               targetAngle = Math.atan2(pdy, pdx);
+            }
+            if (band > colorInf) {
+              colorInf = Math.min(1, band * 1.1);
             }
           }
         }
@@ -355,13 +364,13 @@ export class CompassSurfaceController {
           Math.sin(targetAngle - baseAngle),
           Math.cos(targetAngle - baseAngle)
         );
-        const angle = baseAngle + diff * inf;
-        const halfLen = (6.0 + inf * 7.5) * 0.5;
+        const angle = baseAngle + diff * alignInf;
+        const halfLen = (5.4 + alignInf * 2.2 + colorInf * 6.0) * 0.5;
         const nx = Math.cos(angle) * halfLen;
         const ny = Math.sin(angle) * halfLen;
 
-        if (inf > 0.2) {
-          activeNeedles.push({ x, y, dx: nx, dy: ny, inf });
+        if (colorInf > 0.14) {
+          activeNeedles.push({ x, y, dx: nx, dy: ny, inf: colorInf });
         } else {
           ctx.moveTo(x - nx, y - ny);
           ctx.lineTo(x + nx, y + ny);
@@ -370,21 +379,21 @@ export class CompassSurfaceController {
     }
     ctx.stroke();
 
-    // Draw flared Signal Vermilion interactive needles individually for crisp intensity gradation
+    // Localized Signal Vermilion / Brass color highlight strictly near the cursor or pulse crest
     for (let i = 0; i < activeNeedles.length; i++) {
       const n = activeNeedles[i];
       ctx.beginPath();
       ctx.moveTo(n.x - n.dx, n.y - n.dy);
       ctx.lineTo(n.x + n.dx, n.y + n.dy);
-      ctx.lineWidth = 1.2 + n.inf * 1.15;
+      ctx.lineWidth = 1.15 + n.inf * 1.1;
       const alpha =
         tone === 'dark' || tone === 'pine'
-          ? 0.36 + n.inf * 0.62
-          : 0.32 + n.inf * 0.62;
+          ? 0.28 + n.inf * 0.68
+          : 0.24 + n.inf * 0.66;
       ctx.strokeStyle =
         tone === 'pine'
-          ? `rgba(246, 177, 67, ${alpha.toFixed(3)})`
-          : `rgba(242, 62, 32, ${alpha.toFixed(3)})`;
+          ? `rgba(230, 177, 67, ${alpha.toFixed(3)})`
+          : `rgba(230, 59, 30, ${alpha.toFixed(3)})`;
       ctx.stroke();
     }
   }

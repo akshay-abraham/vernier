@@ -2,84 +2,117 @@
 import BrandMark from '@/components/icons/BrandMark.astro';
 import { IDENTITY } from '@/data/identity';
 import { NAV_LINKS } from '@/data/navigation';
+import { getBrandIcon } from '@/lib/brand-icons';
 
-const socialLinks = IDENTITY.officialProfiles.filter((p) =>
-  ['github', 'linkedin', 'x', 'instagram'].includes(p.id)
-);
+const socialLinks = IDENTITY.officialProfiles
+  .filter((p) => ['github', 'linkedin', 'x', 'instagram'].includes(p.id))
+  .map((p) => ({
+    ...p,
+    icon: getBrandIcon(p.id),
+  }));
 ---
 
 <footer class="vernier-footer" data-compass-surface="dark">
   <div class="atelier-shell footer-inner">
     <div class="footer-top">
-      <div class="footer-brand-col">
+      <div class="footer-identity-block">
         <a href="/" class="footer-brand-lockup" data-foley="detent">
-          <BrandMark size={26} variant="accent-dot" />
+          <BrandMark size={24} variant="accent-dot" />
           <div>
             <strong>Akshay Abraham</strong>
             <span>PRODUCT BUILDER · LYRA</span>
           </div>
         </a>
-        <p class="footer-note">Built with Astro, Svelte 5, and TypeScript.</p>
+
+        <div class="footer-social-row" aria-label="Social profiles">
+          {socialLinks.map((profile) => (
+            <a
+              href={profile.url}
+              target="_blank"
+              rel={
+                profile.relMe ? 'me noopener noreferrer' : 'noopener noreferrer'
+              }
+              class="footer-icon-btn"
+              aria-label={`${profile.label} (${profile.handle})`}
+              title={`${profile.label} · ${profile.handle}`}
+              data-foley="tick"
+            >
+              {profile.icon && (
+                <svg
+                  viewBox={profile.icon.viewBox}
+                  width="15"
+                  height="15"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d={profile.icon.path} />
+                </svg>
+              )}
+            </a>
+          ))}
+          <a
+            href={`mailto:${IDENTITY.email}`}
+            class="footer-icon-btn"
+            aria-label={`Email ${IDENTITY.email}`}
+            title={IDENTITY.email}
+            data-foley="tick"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+              <path d="m3.5 6.5 8.5 6.2 8.5-6.2" />
+            </svg>
+          </a>
+        </div>
       </div>
 
-      <div class="footer-cols">
-        <div class="footer-col">
-          <span class="footer-col-head">SITE</span>
-          <ul>
-            {NAV_LINKS.map((link) => (
-              <li>
-                <a href={link.href} data-foley="tick">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href="/links" data-foley="tick">
-                Links
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <span class="footer-col-head">ELSEWHERE</span>
-          <ul>
-            {socialLinks.map((profile) => (
-              <li>
-                <a
-                  href={profile.url}
-                  target="_blank"
-                  rel={
-                    profile.relMe
-                      ? 'me noopener noreferrer'
-                      : 'noopener noreferrer'
-                  }
-                  data-foley="tick"
-                >
-                  {profile.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <span class="footer-col-head">DIRECT</span>
-          <p class="footer-coords">
-            <a href={`mailto:${IDENTITY.email}`} data-foley="tick">
-              {IDENTITY.email}
+      <div class="footer-nav-block">
+        <nav class="footer-site-nav" aria-label="Footer navigation">
+          {NAV_LINKS.map((link) => (
+            <a href={link.href} data-foley="tick">
+              {link.label}
             </a>
-            <br />
-            <span>
-              {IDENTITY.location.city}, {IDENTITY.location.region}
-            </span>
-          </p>
+          ))}
+          <a href="/links" data-foley="tick">
+            Links
+          </a>
+        </nav>
+
+        <div class="footer-direct-row">
+          <a
+            href={`mailto:${IDENTITY.email}`}
+            class="footer-direct-email"
+            data-foley="tick"
+          >
+            {IDENTITY.email}
+          </a>
+          <span class="footer-sep" aria-hidden="true">
+            ·
+          </span>
+          <span>
+            {IDENTITY.location.city}, {IDENTITY.location.region}
+          </span>
+          <span class="footer-sep" aria-hidden="true">
+            ·
+          </span>
+          <span>Built with Astro, Svelte 5, and TypeScript.</span>
         </div>
       </div>
     </div>
 
-    <div class="footer-watermark" aria-hidden="true">
-      AKSHAY ABRAHAM<span class="footer-watermark-dot">.</span>
+    <div class="footer-watermark-band" aria-hidden="true">
+      <span class="footer-watermark">
+        AKSHAY ABRAHAM<span class="footer-watermark-dot">.</span>
+      </span>
     </div>
 
     <div class="footer-bottom">
