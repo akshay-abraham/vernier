@@ -362,12 +362,21 @@ void main() {
   float noise3 = snoise(vec3(curentPos * 20.0 + vec2(18.4924, 72.9744), time * 0.5));
   float noise4 = snoise(vec3(curentPos * 20.0 + vec2(50.904, 120.947), time * 0.5));
 
-  vec2 disp = vec2(noise1, noise2) * 0.03;
+  // Stable depth lanes use the existing noise samples and no additional texture reads.
+  float depth = floor(fract(dot(refPos, vec2(41.7, 73.1))) * 3.0) - 1.0;
+  float phase = time * 0.72 + depth * 2.094;
+  vec2 current = vec2(sin(refPos.y * 13.0 + phase), cos(refPos.x * 11.0 - phase));
+  vec2 disp = vec2(noise1, noise2) * (0.03 + depth * 0.004);
+  disp += current * (0.0035 + depth * 0.001);
+  t *= 1.0 + depth * 0.075 + 0.045 * sin(phase + refPos.x * 7.0);
   disp += vec2(noise3, noise4) * 0.005;
 
   // Living sinusoidal cross-wave
   disp.x += sin((refPos.x * 20.0) + (time * 4.0)) * 0.02 * clamp(dist * 3.2, 0.0, 1.0);
   disp.y += cos((refPos.y * 20.0) + (time * 3.0)) * 0.02 * clamp(dist * 3.2, 0.0, 1.0);
+
+  // A travelling wave nudges the capsules locally without shifting the whole orbit.
+  disp += (refPos - uRipplePos) * (0.006 * rBand / max(0.025, rDist));
 
   // Viscous elastic radial surge along the sharp ring crest
   pos -= (uRingPos - (curentPos + disp)) * pow(max(0.0, t2), 0.75) * uRingDisplacement;
@@ -453,7 +462,13 @@ void main() {
 
   float noise1 = snoise(vec3(refPos * 4.0 + vec2(88.494, 32.4397), time * 0.35));
   float noise2 = snoise(vec3(refPos * 4.0 + vec2(50.904, 120.947), time * 0.35));
-  vec2 disp = vec2(noise1, noise2) * 0.03;
+  // Stable depth lanes use the existing noise samples and no additional texture reads.
+  float depth = floor(fract(dot(refPos, vec2(41.7, 73.1))) * 3.0) - 1.0;
+  float phase = time * 0.72 + depth * 2.094;
+  vec2 current = vec2(sin(refPos.y * 13.0 + phase), cos(refPos.x * 11.0 - phase));
+  vec2 disp = vec2(noise1, noise2) * (0.03 + depth * 0.004);
+  disp += current * (0.0035 + depth * 0.001);
+  t *= 1.0 + depth * 0.075 + 0.045 * sin(phase + refPos.x * 7.0);
   disp.x += sin((refPos.x * 20.0) + (time * 4.0)) * 0.02 * clamp(dist * 3.2, 0.0, 1.0);
   disp.y += cos((refPos.y * 20.0) + (time * 3.0)) * 0.02 * clamp(dist * 3.2, 0.0, 1.0);
   disp -= (uRingPos - (refPos + disp)) * pow(max(0.0, t2), 0.75) * uRingDisplacement * 0.35;
