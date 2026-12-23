@@ -432,6 +432,21 @@
   );
 }
 
+/* Text plates need room for wrapped rows at phone widths. Photos keep
+   their crop. A grid lets the artwork set the minimum block size. */
+.pspec-aperture:has(> .pspec-panel) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  aspect-ratio: auto;
+}
+.pspec-aperture:has(> .pspec-panel)::before {
+  content: '';
+  grid-area: 1 / 1;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  align-self: start;
+}
+
 .pspec-img {
   width: 100%;
   height: 100%;
@@ -441,9 +456,11 @@
 }
 
 .pspec-panel {
+  grid-area: 1 / 1;
   position: relative;
-  width: 100%;
-  height: 100%;
+  min-width: 0;
+  gap: 8px;
+  overflow-wrap: anywhere;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -892,6 +909,27 @@
 }
 
 @media (max-width: 600px) {
+  .case-title-row {
+    gap: 9px;
+  }
+  .case-title {
+    font-size: clamp(1.85rem, 9vw, 2.4rem);
+    text-wrap: balance;
+  }
+  .pspec-caption {
+    letter-spacing: 0.04em;
+    align-items: flex-start;
+  }
+  .pspec-caption > :last-child {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .pspec-panel {
+    padding: 10px;
+  }
+  .pspec-omp-seg {
+    padding-inline: 8px 6px;
+  }
   .dossier-pager {
     grid-template-columns: 1fr;
   }
