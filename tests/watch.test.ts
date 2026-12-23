@@ -65,6 +65,8 @@ describe('Slice R2: Screening Room 2.0, 3-Tier Verdicts & Local Movie Studio', (
     expect(svelte).not.toContain('TMDB SCORE');
     expect(svelte).not.toContain('RUNTIME');
     expect(svelte).not.toContain('<select');
+    expect(svelte).not.toContain("@/lib/films'");
+    expect(svelte).toContain('@/lib/film-utils');
     expect(svelte).toContain('VernierSelect');
     expect(svelte).toContain('const PAGE_STEP = 60');
     expect(svelte).toContain('letterboxdUrl');

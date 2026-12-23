@@ -126,6 +126,16 @@ export function bootJourneyViewfinder(): void {
     );
     chapters.forEach((ch) => observer.observe(ch));
     vfObserverCleanup = () => observer.disconnect();
+    document.addEventListener(
+      'astro:before-preparation',
+      () => {
+        if (vfObserverCleanup) {
+          vfObserverCleanup();
+          vfObserverCleanup = null;
+        }
+      },
+      { once: true }
+    );
   }
 
   // Open Global Body-Level Full-Screen Zoomable Optical Lightbox

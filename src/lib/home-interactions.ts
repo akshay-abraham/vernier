@@ -20,6 +20,7 @@ const ROLE_NOTES: Record<string, { tag: string; copy: string }> = {
 };
 
 let stackScrollCleanup: (() => void) | null = null;
+let orgPopoverCleanup: (() => void) | null = null;
 
 export function bootHomeCover(): void {
   if (typeof window === 'undefined') return;
@@ -164,9 +165,112 @@ export function bootHomeCover(): void {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
+    document.addEventListener(
+      'astro:before-preparation',
+      () => {
+        if (stackScrollCleanup) {
+          stackScrollCleanup();
+          stackScrollCleanup = null;
+        }
+      },
+      { once: true }
+    );
   }
 
-  // 5. GitHub Oscillograph Crosshair Inspector
+  // 5. GitHub Oscillograph Crosshair Inspector, Mobile Matrix Scroll-to-Latest & Mobile Org Tap Popups
+  const matrixScroll = document.querySelector<HTMLElement>('.gh-matrix-scroll');
+  if (
+    matrixScroll &&
+    matrixScroll.dataset.aligned !== 'true' &&
+    window.innerWidth <= 980
+  ) {
+    matrixScroll.dataset.aligned = 'true';
+    matrixScroll.scrollLeft = matrixScroll.scrollWidth;
+  }
+
+  if (orgPopoverCleanup) {
+    orgPopoverCleanup();
+    orgPopoverCleanup = null;
+  }
+
+  const orgItems = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-gh-org]')
+  );
+  if (orgItems.length > 0) {
+    const closeAllOrgs = (silent = false) => {
+      let hadOpen = false;
+      for (const item of orgItems) {
+        if (item.getAttribute('data-open') === 'true') {
+          hadOpen = true;
+          item.setAttribute('data-open', 'false');
+          item
+            .querySelector('[data-gh-org-trigger]')
+            ?.setAttribute('aria-expanded', 'false');
+        }
+      }
+      if (hadOpen && !silent) foley.drawer(false);
+    };
+
+    orgItems.forEach((item) => {
+      const trigger = item.querySelector<HTMLAnchorElement>(
+        '[data-gh-org-trigger]'
+      );
+      const closeBtn = item.querySelector<HTMLButtonElement>(
+        '[data-gh-org-close]'
+      );
+
+      if (trigger && trigger.dataset.boundOrg !== 'true') {
+        trigger.dataset.boundOrg = 'true';
+        trigger.addEventListener('click', (e) => {
+          const isMobileOrTouch = !finePointer || window.innerWidth <= 980;
+          if (!isMobileOrTouch) {
+            foley.tick();
+            return;
+          }
+          e.preventDefault();
+          const wasOpen = item.getAttribute('data-open') === 'true';
+          closeAllOrgs(true);
+          if (!wasOpen) {
+            item.setAttribute('data-open', 'true');
+            trigger.setAttribute('aria-expanded', 'true');
+            foley.drawer(true);
+          } else {
+            foley.drawer(false);
+          }
+        });
+      }
+
+      if (closeBtn && closeBtn.dataset.boundOrg !== 'true') {
+        closeBtn.dataset.boundOrg = 'true';
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeAllOrgs(false);
+        });
+      }
+    });
+
+    const onDocPointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-gh-org]')) return;
+      closeAllOrgs(false);
+    };
+
+    document.addEventListener('pointerdown', onDocPointerDown);
+    orgPopoverCleanup = () => {
+      document.removeEventListener('pointerdown', onDocPointerDown);
+    };
+    document.addEventListener(
+      'astro:before-preparation',
+      () => {
+        if (orgPopoverCleanup) {
+          orgPopoverCleanup();
+          orgPopoverCleanup = null;
+        }
+      },
+      { once: true }
+    );
+  }
+
   const ghCells = document.querySelectorAll<HTMLButtonElement>('[data-gh-day]');
   const ghDateEl = document.getElementById('ghInspectDate');
   const ghLevelEl = document.getElementById('ghInspectLevel');

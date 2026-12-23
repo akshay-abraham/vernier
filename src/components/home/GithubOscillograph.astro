@@ -270,16 +270,17 @@ const orgItems = GITHUB_ORGS.map((org) => ({
           <span class="gh-orgs-count">{orgItems.length} ORGS</span>
         </div>
 
-        <div class="gh-orgs-list">
+        <div class="gh-orgs-list" data-gh-orgs>
           {orgItems.map((org) => (
-            <div class="gh-org-item">
+            <div class="gh-org-item" data-gh-org data-open="false">
               <a
                 href={org.website}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="gh-org-trigger"
-                data-foley="tick"
-                aria-label={`${org.name} (${org.handle}) website`}
+                data-gh-org-trigger
+                aria-expanded="false"
+                aria-label={`${org.name} (${org.handle}) overview and links`}
               >
                 <span class="gh-org-avatar" aria-hidden="true">
                   {org.brandIcon && (
@@ -296,7 +297,7 @@ const orgItems = GITHUB_ORGS.map((org) => ({
                 <span class="gh-org-label">{org.name}</span>
               </a>
 
-              {/* GitHub-Inspired Solid Matte Hover / Focus Card */}
+              {/* GitHub-Inspired Solid Matte Hover (Desktop) / Tap (Mobile) Popup Card */}
               <div
                 class="gh-org-popover"
                 role="region"
@@ -322,6 +323,25 @@ const orgItems = GITHUB_ORGS.map((org) => ({
                       </div>
                       <span class="gh-org-card-handle">{org.handle}</span>
                     </div>
+                    <button
+                      type="button"
+                      class="gh-org-card-close"
+                      data-gh-org-close
+                      aria-label={`Close ${org.name} details`}
+                    >
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M18 6 6 18M6 6l12 12" />
+                      </svg>
+                    </button>
                   </div>
 
                   <p class="gh-org-card-bio">{org.bio}</p>

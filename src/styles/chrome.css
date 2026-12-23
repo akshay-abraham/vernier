@@ -799,7 +799,7 @@ main#main-content.is-entering {
   text-align: center;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.15rem, 9.6vw, 8.6rem);
+  font-size: clamp(1.65rem, 8.6vw, 8.6rem);
   line-height: 0.88;
   letter-spacing: -0.052em;
   color: rgba(246, 242, 233, 0.088);

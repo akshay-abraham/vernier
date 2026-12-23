@@ -11,7 +11,7 @@
     type FilmRecord,
     type FilmSortMode,
     type FilmVerdict,
-  } from '@/lib/films';
+  } from '@/lib/film-utils';
   import { getFoley } from '@/lib/foley';
 
   interface Props {
