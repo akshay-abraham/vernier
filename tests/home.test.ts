@@ -21,7 +21,7 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
       'src/styles/chrome.css',
       'src/styles/home.css',
       'src/styles/home-bottom.css',
-      'src/components/islands/CommandPortal.svelte',
+      'src/components/islands/TerminalConsole.svelte',
       'src/components/chrome/Header.astro',
       'src/components/chrome/PhotoLightbox.astro',
       'src/components/chrome/SiteFooter.astro',

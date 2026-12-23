@@ -383,12 +383,7 @@ export function bootVernierChrome(): void {
     else if (kind === 'tick') foley.tick();
   });
 
-  // 4. Command portal, Terminal, & Global Full-Screen Photo Lightbox
-  document
-    .getElementById('vernierCmdTrigger')
-    ?.addEventListener('click', () => {
-      window.dispatchEvent(new CustomEvent('vernier:command-open'));
-    });
+  // 4. Desktop KDE Foot Terminal & Global Full-Screen Photo Lightbox
   document
     .getElementById('vernierTerminalTrigger')
     ?.addEventListener('click', () => {

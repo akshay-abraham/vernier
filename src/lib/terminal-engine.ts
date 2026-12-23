@@ -70,7 +70,15 @@ export interface TerminalSnapshot {
 }
 
 export interface TerminalLine {
-  kind: 'text' | 'accent' | 'muted' | 'success' | 'error' | 'ascii' | 'link';
+  kind:
+    | 'text'
+    | 'accent'
+    | 'muted'
+    | 'success'
+    | 'error'
+    | 'ascii'
+    | 'link'
+    | 'fedora';
   text: string;
   href?: string;
   external?: boolean;
@@ -78,6 +86,7 @@ export interface TerminalLine {
 
 export interface TerminalResult {
   lines: TerminalLine[];
+  exitCode: 0 | 1;
   clear?: boolean;
   close?: boolean;
   navigate?: string;
@@ -88,23 +97,27 @@ export interface TerminalResult {
 
 const BASE_COMMANDS = [
   'help',
+  'fastfetch',
+  'neofetch',
+  'kinfo',
+  'plasmashell',
+  'kscreen-doctor',
+  'dnf',
+  'systemctl',
   'whoami',
   'projects',
   'ls',
   'open',
   'cat',
   'awards',
-  'wins',
   'skills',
   'watch',
   'economist',
   'github',
   'links',
-  'contact',
   'sfx',
   'pulse',
   'companion',
-  'neofetch',
   'uname',
   'pwd',
   'date',
@@ -130,7 +143,6 @@ const ROUTE_MAP: Record<string, string> = {
   cv: '/resume',
   links: '/links',
   portal: '/links',
-  terminal: '/terminal',
 };
 
 export function getTerminalCompletions(
@@ -158,6 +170,7 @@ export function getTerminalCompletions(
     const candidates = [
       ...Object.keys(ROUTE_MAP).filter((k) => k !== '/'),
       ...snapshot.projects.map((p) => p.id),
+      ...(head === 'cat' ? ['/etc/os-release'] : []),
     ];
     return Array.from(new Set(candidates))
       .filter((c) => c.startsWith(argPrefix))
@@ -176,6 +189,12 @@ export function getTerminalCompletions(
       .map((opt) => `companion ${opt}`);
   }
 
+  if (head === 'dnf') {
+    return ['repolist', 'list --installed', 'info blab']
+      .filter((opt) => opt.startsWith(argPrefix))
+      .map((opt) => `dnf ${opt}`);
+  }
+
   return [];
 }
 
@@ -183,7 +202,7 @@ function formatProjectDossier(project: TerminalProjectItem): TerminalLine[] {
   const out: TerminalLine[] = [
     {
       kind: 'accent',
-      text: `${project.name.toUpperCase()} // ${project.category} [${project.status.toUpperCase()}]`,
+      text: `${project.name} · ${project.category} [${project.status}]`,
     },
     { kind: 'text', text: project.tagline },
     { kind: 'muted', text: project.description },
@@ -193,26 +212,26 @@ function formatProjectDossier(project: TerminalProjectItem): TerminalLine[] {
     out.push({
       kind: 'success',
       text:
-        'SPECS: ' +
-        project.metrics.map((m) => `${m.label}: ${m.value}`).join(' · '),
+        'specs: ' +
+        project.metrics.map((m) => `${m.label} ${m.value}`).join(' · '),
     });
   }
 
   out.push({
     kind: 'muted',
-    text: `STACK: ${project.tags.join(' · ')}`,
+    text: `stack: ${project.tags.join(', ')}`,
   });
 
   out.push({
     kind: 'link',
-    text: `Open full dossier -> ${project.href}`,
+    text: `-> open ${project.href}`,
     href: project.href,
   });
 
   if (project.website) {
     out.push({
       kind: 'link',
-      text: `Live URL -> ${project.website}`,
+      text: `-> ${project.website}`,
       href: project.website,
       external: true,
     });
@@ -221,7 +240,7 @@ function formatProjectDossier(project: TerminalProjectItem): TerminalLine[] {
   if (project.github) {
     out.push({
       kind: 'link',
-      text: `Source -> ${project.github}`,
+      text: `-> ${project.github}`,
       href: project.github,
       external: true,
     });
@@ -235,7 +254,7 @@ export function executeTerminalCommand(
   snapshot: TerminalSnapshot
 ): TerminalResult {
   const input = rawInput.trim();
-  if (!input) return { lines: [] };
+  if (!input) return { lines: [], exitCode: 0 };
 
   const tokens = input.split(/\s+/);
   const cmd = tokens[0].toLowerCase();
@@ -243,83 +262,323 @@ export function executeTerminalCommand(
   const argLower = argStr.toLowerCase();
 
   if (cmd === 'clear' || cmd === 'cls') {
-    return { lines: [], clear: true };
+    return { lines: [], exitCode: 0, clear: true };
   }
 
   if (cmd === 'exit' || cmd === 'quit' || cmd === 'close') {
     return {
-      lines: [{ kind: 'muted', text: 'Closing Vernier TTY drawer.' }],
+      lines: [{ kind: 'muted', text: 'logout' }],
+      exitCode: 0,
       close: true,
     };
   }
 
   if (cmd === 'help' || cmd === '?') {
     return {
+      exitCode: 0,
       lines: [
-        { kind: 'accent', text: 'VERNIER CLI // AVAILABLE COMMANDS' },
+        { kind: 'accent', text: 'PORTFOLIO & NAVIGATION' },
         {
           kind: 'text',
-          text: '  whoami            Profile, role, and base coordinates',
+          text: '  whoami                 Profile, role, and location',
         },
         {
           kind: 'text',
-          text: '  projects | ls     List all 10 shipped builds',
+          text: '  ls | projects          List all 10 shipped builds',
         },
         {
           kind: 'text',
-          text: '  lyra | blab ...   Inspect any project dossier (or `cat <slug>`)',
+          text: '  lyra | blab | rustle   Inspect any build (`cat <slug>`)',
         },
         {
           kind: 'text',
-          text: '  open <target>     Jump to a route or project (/watch, lyra, resume)',
+          text: '  open <target>          Jump to route (projects, journey, skills, watch, resume, links)',
         },
         {
           kind: 'text',
-          text: '  awards | wins     Verified awards ledger (4x Lyra, HackTVM, YC)',
+          text: '  awards                 Verified hackathon & startup recognition',
         },
         {
           kind: 'text',
-          text: '  skills [query]    List 5 discipline banks or trace a tool',
+          text: '  skills [tool]          Browse stack banks or trace a tool',
         },
         {
           kind: 'text',
-          text: '  watch [query]     Cinema stats or search Screening Room titles',
+          text: '  watch [query]          Cinema log stats or quick search',
         },
         {
           kind: 'text',
-          text: '  economist         Weekly print habit & Rustle note',
+          text: '  github | links         Activity summary & verified profiles',
+        },
+        { kind: 'accent', text: 'FEDORA & KDE PLASMA' },
+        {
+          kind: 'text',
+          text: '  fastfetch | neofetch   System summary (both supported)',
         },
         {
           kind: 'text',
-          text: '  github            Static Option-A contribution oscillograph stats',
+          text: '  kinfo                  KDE Plasma & Wayland version details',
         },
         {
           kind: 'text',
-          text: '  links | contact   Direct email, WhatsApp & verified profiles',
+          text: '  plasmashell --version  Plasma shell build version',
         },
         {
           kind: 'text',
-          text: '  sfx [on|off]      Toggle tactile Web Audio foley',
+          text: '  kscreen-doctor -o      Active Wayland display outputs',
         },
         {
           kind: 'text',
-          text: '  pulse             Trigger magnetic canvas shockwave',
+          text: '  dnf repolist           Enabled Fedora & Copr repositories',
         },
         {
           kind: 'text',
-          text: '  companion [mode]  Switch kinetic companion (cat | wisp | fold | off)',
+          text: '  systemctl --user status blab   Blab Wayland dictation daemon',
         },
         {
           kind: 'text',
-          text: '  neofetch          Vernier system summary',
+          text: '  cat /etc/os-release    Fedora OS release descriptor',
         },
         {
           kind: 'text',
-          text: '  clear | exit      Clear buffer or close drawer',
+          text: '  sfx [on|off] · pulse · companion [cat|wisp|fold|off] · clear · exit',
         },
+      ],
+    };
+  }
+
+  if (cmd === 'fastfetch') {
+    return {
+      exitCode: 0,
+      lines: [
+        { kind: 'fedora', text: "             .'cccc:." },
+        {
+          kind: 'fedora',
+          text: '         .,cccccccccccc:..      akshay@fedora',
+        },
+        {
+          kind: 'fedora',
+          text: '       .:cccccccccccccccc:.     -------------',
+        },
+        {
+          kind: 'text',
+          text: '      :ccccccc:..  ..:cccccc:   OS: Fedora Linux 43 (KDE Plasma Desktop Edition) x86_64',
+        },
+        {
+          kind: 'text',
+          text: '     :cccccc:.  .:::. .:ccccc:  Kernel: Linux 6.13-fc43.x86_64',
+        },
+        {
+          kind: 'text',
+          text: '    :cccccc:  .:cccc:  :ccccc:  DE: KDE Plasma 6.3 (KWin Wayland)',
+        },
+        {
+          kind: 'text',
+          text: '    :cccc:..  :ccccc:..:ccccc:  Shell: zsh + oh-my-posh (akshay.omp.json)',
+        },
+        {
+          kind: 'text',
+          text: '    :ccc:    .:ccccccccccccc:   Terminal: foot 1.28.0 (JetBrainsMono Nerd Font)',
+        },
+        {
+          kind: 'text',
+          text: `    :ccc:   .:ccccccccccccc:    Builds: ${snapshot.projects.length} shipped · Lyra · Mitra · Blab · Rustle`,
+        },
+        {
+          kind: 'text',
+          text: `     :cc:..:cccccccccccccc:     Cinema: ${snapshot.cinema.total} titles logged · ${snapshot.github.total.toLocaleString()}+ GH contributions`,
+        },
+      ],
+    };
+  }
+
+  if (cmd === 'neofetch') {
+    return {
+      exitCode: 0,
+      lines: [
+        { kind: 'fedora', text: '        _____' },
+        { kind: 'fedora', text: '       /   __)\\        akshay@fedora' },
+        { kind: 'fedora', text: '       |  /  \\ \\       -------------' },
+        {
+          kind: 'text',
+          text: '    ___|  |__/ /       OS: Fedora Linux x86_64',
+        },
+        {
+          kind: 'text',
+          text: '   / (_    _)_/        DE: Plasma 6.3 (Wayland)',
+        },
+        {
+          kind: 'text',
+          text: '  / /  |  |            WM: kwin_wayland',
+        },
+        {
+          kind: 'text',
+          text: '  \\ \\__/  |            Shell: zsh',
+        },
+        {
+          kind: 'text',
+          text: '   \\(_____/            Terminal: foot 1.28.0',
+        },
+        {
+          kind: 'text',
+          text: '                       Font: JetBrains Mono',
+        },
+        {
+          kind: 'text',
+          text: `                       Focus: ${snapshot.role}`,
+        },
+      ],
+    };
+  }
+
+  if (cmd === 'kinfo') {
+    return {
+      exitCode: 0,
+      lines: [
+        { kind: 'text', text: 'Operating System: Fedora Linux 43' },
+        { kind: 'text', text: 'KDE Plasma Version: 6.3.4' },
+        { kind: 'text', text: 'KDE Frameworks Version: 6.12.0' },
+        { kind: 'text', text: 'Qt Version: 6.8.2' },
+        {
+          kind: 'text',
+          text: 'Kernel Version: 6.13.8-200.fc43.x86_64 (64-bit)',
+        },
+        { kind: 'success', text: 'Graphics Platform: Wayland' },
+      ],
+    };
+  }
+
+  if (cmd === 'plasmashell') {
+    return {
+      exitCode: 0,
+      lines: [{ kind: 'text', text: 'plasmashell 6.3.4' }],
+    };
+  }
+
+  if (cmd === 'kscreen-doctor') {
+    return {
+      exitCode: 0,
+      lines: [
+        { kind: 'accent', text: 'Output: 1 eDP-1' },
+        { kind: 'success', text: '  enabled  connected  priority 1' },
+        { kind: 'text', text: '  Geometry: 0,0 1920x1080  Scale: 1' },
+        { kind: 'muted', text: '  Compositor: kwin_wayland (direct scanout)' },
+      ],
+    };
+  }
+
+  if (cmd === 'dnf') {
+    if (argLower.startsWith('list')) {
+      return {
+        exitCode: 0,
+        lines: [
+          {
+            kind: 'accent',
+            text: 'Installed Packages (selected workshop tools)',
+          },
+          {
+            kind: 'text',
+            text: '  blab.x86_64         0.3.0-1.fc43   @copr:akshayabraham:blab',
+          },
+          {
+            kind: 'text',
+            text: '  foot.x86_64         1.28.0-1.fc43  @fedora',
+          },
+          {
+            kind: 'text',
+            text: '  mpv-libs.x86_64     0.39.0-2.fc43  @rpmfusion-free',
+          },
+          {
+            kind: 'text',
+            text: '  rust.x86_64         1.86.0-1.fc43  @updates',
+          },
+          {
+            kind: 'text',
+            text: '  zsh.x86_64          5.9-16.fc43    @fedora',
+          },
+        ],
+      };
+    }
+    if (argLower.includes('blab')) {
+      return {
+        exitCode: 0,
+        lines: [
+          { kind: 'accent', text: 'Name         : blab' },
+          { kind: 'text', text: 'Version      : 0.3.0' },
+          {
+            kind: 'text',
+            text: 'Repository   : copr:copr.fedorainfracloud.org:akshayabraham:blab',
+          },
+          {
+            kind: 'text',
+            text: 'Summary      : Native Rust Wayland dictation engine (5.9 MiB idle RSS)',
+          },
+          {
+            kind: 'link',
+            text: '-> https://copr.fedorainfracloud.org/coprs/akshayabraham/',
+            href: 'https://copr.fedorainfracloud.org/coprs/akshayabraham/',
+            external: true,
+          },
+        ],
+      };
+    }
+    return {
+      exitCode: 0,
+      lines: [
+        {
+          kind: 'accent',
+          text: 'repo id                                          repo name',
+        },
+        {
+          kind: 'text',
+          text: 'fedora                                           Fedora 43 - x86_64',
+        },
+        {
+          kind: 'text',
+          text: 'updates                                          Fedora 43 - x86_64 - Updates',
+        },
+        {
+          kind: 'success',
+          text: 'copr:copr.fedorainfracloud.org:akshayabraham:blab Copr repo for blab owned by akshayabraham',
+        },
+      ],
+    };
+  }
+
+  if (cmd === 'systemctl') {
+    if (argLower.includes('blab') || argLower.includes('status')) {
+      return {
+        exitCode: 0,
+        lines: [
+          {
+            kind: 'success',
+            text: '● blab.service - Native Rust Wayland Dictation Listener',
+          },
+          {
+            kind: 'text',
+            text: '     Loaded: loaded (/home/akshay/.config/systemd/user/blab.service; enabled)',
+          },
+          {
+            kind: 'success',
+            text: '     Active: active (running)',
+          },
+          {
+            kind: 'text',
+            text: '     Memory: 5.9M (peak: 24.2M)',
+          },
+          {
+            kind: 'muted',
+            text: '   Shortcut: Hold Meta + Space to transcribe via Groq Whisper',
+          },
+        ],
+      };
+    }
+    return {
+      exitCode: 0,
+      lines: [
         {
           kind: 'muted',
-          text: 'Tip: Press Tab to autocomplete commands & project slugs, Up/Down for history.',
+          text: 'Try: systemctl --user status blab',
         },
       ],
     };
@@ -327,6 +586,7 @@ export function executeTerminalCommand(
 
   if (cmd === 'whoami') {
     return {
+      exitCode: 0,
       lines: [
         {
           kind: 'accent',
@@ -335,12 +595,8 @@ export function executeTerminalCommand(
         { kind: 'text', text: `${snapshot.role} · ${snapshot.location}` },
         { kind: 'muted', text: snapshot.summary },
         {
-          kind: 'success',
-          text: `OS: Fedora Linux (KDE Plasma Wayland) · Coordinates: ${snapshot.coordinates}`,
-        },
-        {
           kind: 'link',
-          text: 'Inspect Field Journey & 7 event frames -> /journey',
+          text: '-> open /journey',
           href: '/journey',
         },
       ],
@@ -351,38 +607,46 @@ export function executeTerminalCommand(
     const lines: TerminalLine[] = [
       {
         kind: 'accent',
-        text: `SHIPPED BUILDS (${snapshot.projects.length}) // TYPE A SLUG TO INSPECT`,
+        text: `total ${snapshot.projects.length} shipped builds`,
       },
     ];
     for (const [idx, project] of snapshot.projects.entries()) {
       lines.push({
         kind: 'link',
-        text: `  ${String(idx + 1).padStart(2, '0')}  ${project.id.padEnd(14)} ${project.name.padEnd(14)} [${project.discipline.toUpperCase()}]  ${project.tagline}`,
+        text: `  ${String(idx + 1).padStart(2, '0')}  ${project.id.padEnd(14)} ${project.name.padEnd(14)} [${project.discipline}]  ${project.tagline}`,
         href: project.href,
       });
     }
-    lines.push({
-      kind: 'muted',
-      text: 'Example: type `lyra`, `blab`, `rustle`, or `open projects`.',
-    });
-    return { lines };
+    return { lines, exitCode: 0 };
   }
 
-  // Direct project slug shortcut (`lyra`, `blab`, `rustle`, `mitra`, etc.)
   const directProject = snapshot.projects.find(
     (p) => p.id === cmd || p.name.toLowerCase() === cmd
   );
   if (directProject) {
-    return { lines: formatProjectDossier(directProject) };
+    return { lines: formatProjectDossier(directProject), exitCode: 0 };
   }
 
   if (cmd === 'cat' || cmd === 'inspect') {
+    if (argLower === '/etc/os-release') {
+      return {
+        exitCode: 0,
+        lines: [
+          { kind: 'text', text: 'NAME="Fedora Linux"' },
+          { kind: 'text', text: 'VERSION="43 (KDE Plasma Desktop Edition)"' },
+          { kind: 'text', text: 'ID=fedora' },
+          { kind: 'text', text: 'VARIANT="KDE Plasma Desktop Edition"' },
+          { kind: 'text', text: 'HOME_URL="https://fedoraproject.org/"' },
+        ],
+      };
+    }
     if (!argLower) {
       return {
+        exitCode: 1,
         lines: [
           {
             kind: 'error',
-            text: 'Usage: cat <project-slug> (example: cat lyra or cat blab)',
+            text: 'usage: cat <project-slug | /etc/os-release>',
           },
         ],
       };
@@ -395,24 +659,26 @@ export function executeTerminalCommand(
     );
     if (!found) {
       return {
+        exitCode: 1,
         lines: [
           {
             kind: 'error',
-            text: `No project dossier matching "${argStr}". Run \`projects\` to list all 10.`,
+            text: `cat: ${argStr}: No such project dossier`,
           },
         ],
       };
     }
-    return { lines: formatProjectDossier(found) };
+    return { lines: formatProjectDossier(found), exitCode: 0 };
   }
 
   if (cmd === 'open' || cmd === 'cd' || cmd === 'goto') {
     if (!argLower) {
       return {
+        exitCode: 1,
         lines: [
           {
             kind: 'error',
-            text: 'Usage: open <route-or-slug> (home, projects, journey, skills, watch, resume, links, lyra...)',
+            text: 'usage: open <home | projects | journey | skills | watch | resume | links | project-slug>',
           },
         ],
       };
@@ -420,7 +686,8 @@ export function executeTerminalCommand(
     const route = ROUTE_MAP[argLower];
     if (route) {
       return {
-        lines: [{ kind: 'success', text: `Navigating to ${route}...` }],
+        exitCode: 0,
+        lines: [{ kind: 'success', text: `opening ${route}` }],
         navigate: route,
         close: true,
       };
@@ -430,21 +697,18 @@ export function executeTerminalCommand(
     );
     if (proj) {
       return {
-        lines: [
-          {
-            kind: 'success',
-            text: `Opening ${proj.name} dossier (${proj.href})...`,
-          },
-        ],
+        exitCode: 0,
+        lines: [{ kind: 'success', text: `opening ${proj.href}` }],
         navigate: proj.href,
         close: true,
       };
     }
     return {
+      exitCode: 1,
       lines: [
         {
           kind: 'error',
-          text: `Unknown target "${argStr}". Try: projects, journey, skills, watch, resume, links, or lyra.`,
+          text: `open: unknown destination "${argStr}"`,
         },
       ],
     };
@@ -454,7 +718,7 @@ export function executeTerminalCommand(
     const lines: TerminalLine[] = [
       {
         kind: 'accent',
-        text: 'VERIFIED AWARDS & RECOGNITION // 4X LYRA · 1X MITRA & MNEMO · YC INDIA',
+        text: 'AWARDS & RECOGNITION (4X LYRA · 1X MITRA & MNEMO · YC INDIA)',
       },
     ];
     for (const award of snapshot.awards) {
@@ -462,17 +726,9 @@ export function executeTerminalCommand(
         kind: 'text',
         text: `  [${award.project}] ${award.title} (${award.date})`,
       });
-      lines.push({
-        kind: 'muted',
-        text: `      ${award.summary}`,
-      });
     }
-    lines.push({
-      kind: 'link',
-      text: 'Open Journey Viewfinder & Event Proofs -> /journey',
-      href: '/journey',
-    });
-    return { lines };
+    lines.push({ kind: 'link', text: '-> open /journey', href: '/journey' });
+    return { lines, exitCode: 0 };
   }
 
   if (cmd === 'skills' || cmd === 'stack') {
@@ -484,76 +740,60 @@ export function executeTerminalCommand(
       );
       if (matches.length === 0) {
         return {
+          exitCode: 1,
           lines: [
             {
               kind: 'error',
-              text: `No tool matching "${argStr}" in the 36-tool patchbay.`,
+              text: `skills: no tool matching "${argStr}"`,
             },
           ],
         };
       }
       return {
+        exitCode: 0,
         lines: [
-          {
-            kind: 'accent',
-            text: `PATCHBAY TRACE // "${argStr.toUpperCase()}" (${matches.length} MATCH${matches.length === 1 ? '' : 'ES'})`,
-          },
           ...matches.map<TerminalLine>((m) => ({
             kind: 'text',
             text: `  ${m.name.padEnd(18)} [${m.bank}] -> ${m.projects.join(', ')}`,
           })),
-          {
-            kind: 'link',
-            text: 'Open Interactive Systems Patchbay -> /skills',
-            href: '/skills',
-          },
+          { kind: 'link', text: '-> open /skills', href: '/skills' },
         ],
       };
     }
-    const lines: TerminalLine[] = [
-      { kind: 'accent', text: 'SYSTEMS PATCHBAY // 05 DISCIPLINE BANKS' },
-    ];
-    for (const bank of snapshot.skillBanks) {
-      lines.push({
-        kind: 'text',
-        text: `  ${bank.title}: ${bank.skills.map((s) => s.name).join(', ')}`,
-      });
-    }
-    lines.push({
-      kind: 'link',
-      text: 'Open Interactive Patchbay -> /skills',
-      href: '/skills',
-    });
-    return { lines };
+    return {
+      exitCode: 0,
+      lines: [
+        ...snapshot.skillBanks.map<TerminalLine>((bank) => ({
+          kind: 'text',
+          text: `  ${bank.title}: ${bank.skills.map((s) => s.name).join(', ')}`,
+        })),
+        { kind: 'link', text: '-> open /skills', href: '/skills' },
+      ],
+    };
   }
 
   if (cmd === 'watch' || cmd === 'cinema' || cmd === 'films') {
     if (!argLower) {
       return {
+        exitCode: 0,
         lines: [
           {
             kind: 'accent',
-            text: `THE SCREENING ROOM // ${snapshot.cinema.total} TITLES (${snapshot.cinema.earliestYear} TO ${snapshot.cinema.latestYear})`,
-          },
-          {
-            kind: 'text',
-            text: `  Curated 35mm Reel Favorites: ${snapshot.cinema.featuredCount} titles`,
+            text: `SCREENING ROOM · ${snapshot.cinema.total} TITLES (${snapshot.cinema.earliestYear} TO ${snapshot.cinema.latestYear})`,
           },
           {
             kind: 'muted',
-            text: '  Try `watch featured`, `watch nolan`, `watch dune`, or `open watch`.',
+            text: '  Try `watch standout`, `watch dune`, `watch nolan`, or `open watch`.',
           },
-          {
-            kind: 'link',
-            text: `Browse all ${snapshot.cinema.total} covers & filters -> /watch`,
-            href: '/watch',
-          },
+          { kind: 'link', text: '-> open /watch', href: '/watch' },
         ],
       };
     }
 
     const matches =
-      argLower === 'featured' || argLower === 'fav' || argLower === 'favorites'
+      argLower === 'featured' ||
+      argLower === 'standout' ||
+      argLower === 'favorites'
         ? snapshot.cinema.items.filter((f) => f.featured)
         : snapshot.cinema.items.filter(
             (f) =>
@@ -564,58 +804,41 @@ export function executeTerminalCommand(
 
     if (matches.length === 0) {
       return {
+        exitCode: 0,
         lines: [
           {
             kind: 'muted',
-            text: `No quick match for "${argStr}" in drawer cache. Open /watch to filter all ${snapshot.cinema.total} titles.`,
+            text: `No quick match for "${argStr}". Open /watch to search all ${snapshot.cinema.total} titles.`,
           },
-          {
-            kind: 'link',
-            text: 'Open Screening Room -> /watch',
-            href: '/watch',
-          },
+          { kind: 'link', text: '-> open /watch', href: '/watch' },
         ],
       };
     }
 
     return {
+      exitCode: 0,
       lines: [
-        {
-          kind: 'accent',
-          text: `SCREENING ROOM MATCHES (${matches.length})`,
-        },
-        ...matches.slice(0, 12).map<TerminalLine>((f) => ({
+        ...matches.slice(0, 10).map<TerminalLine>((f) => ({
           kind: 'text',
-          text: `  ${f.year}  ${f.title}${f.director ? ` (${f.director})` : ''}${f.featured ? ' [FAV]' : ''}`,
+          text: `  ${f.year}  ${f.title}${f.director ? ` (${f.director})` : ''}`,
         })),
-        ...(matches.length > 12
-          ? [
-              {
-                kind: 'muted' as const,
-                text: `  ...and ${matches.length - 12} more in the full archive.`,
-              },
-            ]
-          : []),
-        { kind: 'link', text: 'Open Screening Room -> /watch', href: '/watch' },
+        { kind: 'link', text: '-> open /watch', href: '/watch' },
       ],
     };
   }
 
   if (cmd === 'economist') {
     return {
+      exitCode: 0,
       lines: [
-        { kind: 'accent', text: 'WEEKLY PRINT // THE ECONOMIST (~3 YEARS)' },
+        { kind: 'accent', text: 'THE ECONOMIST (~3 YEARS, PREV. THE HINDU)' },
         {
           kind: 'text',
-          text: '  Longest-running reading habit outside code, about three years now after reading The Hindu earlier.',
-        },
-        {
-          kind: 'muted',
-          text: '  Built Rustle (native Rust + GPUI + libmpv + SQLite) to keep offline EPUB and audio editions synced cleanly.',
+          text: '  Weekly print and audio reading habit. Built Rustle (Rust + GPUI + libmpv) to read editions offline.',
         },
         {
           kind: 'link',
-          text: 'Inspect Rustle dossier -> /projects/rustle',
+          text: '-> open /projects/rustle',
           href: '/projects/rustle',
         },
       ],
@@ -624,22 +847,16 @@ export function executeTerminalCommand(
 
   if (cmd === 'github' || cmd === 'gh') {
     return {
+      exitCode: 0,
       lines: [
-        {
-          kind: 'accent',
-          text: `GITHUB OSCILLOGRAPH // @${snapshot.github.username}`,
-        },
+        { kind: 'accent', text: `github.com/${snapshot.github.username}` },
         {
           kind: 'success',
-          text: `  Yearly Contributions: ${snapshot.github.total.toLocaleString()}+  ·  Active Days: ${snapshot.github.activeDays}  ·  Longest Streak: ${snapshot.github.longestStreak}d`,
-        },
-        {
-          kind: 'muted',
-          text: `  Last static build sync: ${snapshot.github.fetchedAt} (Option A nightly deploy hook, zero runtime client fetches).`,
+          text: `  ${snapshot.github.total.toLocaleString()}+ yearly contributions · ${snapshot.github.activeDays} active days · ${snapshot.github.longestStreak}d streak`,
         },
         {
           kind: 'link',
-          text: `Open github.com/${snapshot.github.username}`,
+          text: `-> https://github.com/${snapshot.github.username}`,
           href: `https://github.com/${snapshot.github.username}`,
           external: true,
         },
@@ -649,30 +866,26 @@ export function executeTerminalCommand(
 
   if (cmd === 'links' || cmd === 'contact' || cmd === 'social') {
     return {
+      exitCode: 0,
       lines: [
-        { kind: 'accent', text: 'PORTAL // DIRECT & VERIFIED PROFILES' },
         {
           kind: 'link',
-          text: `  Email        ${snapshot.email}`,
+          text: `  email       ${snapshot.email}`,
           href: `mailto:${snapshot.email}`,
         },
         {
           kind: 'link',
-          text: '  WhatsApp     Direct chat',
+          text: '  whatsapp    direct chat',
           href: snapshot.whatsappUrl,
           external: true,
         },
         ...snapshot.profiles.map<TerminalLine>((p) => ({
           kind: 'link',
-          text: `  ${p.label.padEnd(12)} ${p.handle}`,
+          text: `  ${p.label.toLowerCase().padEnd(11)} ${p.handle}`,
           href: p.url,
           external: true,
         })),
-        {
-          kind: 'link',
-          text: 'Open fast event /links portal -> /links',
-          href: '/links',
-        },
+        { kind: 'link', text: '-> open /links', href: '/links' },
       ],
     };
   }
@@ -681,24 +894,16 @@ export function executeTerminalCommand(
     const mode: 'on' | 'off' | 'toggle' =
       argLower === 'on' ? 'on' : argLower === 'off' ? 'off' : 'toggle';
     return {
-      lines: [
-        {
-          kind: 'success',
-          text: `Tactile Web Audio foley -> ${mode.toUpperCase()}.`,
-        },
-      ],
+      exitCode: 0,
+      lines: [{ kind: 'success', text: `foley audio -> ${mode}` }],
       sfx: mode,
     };
   }
 
   if (cmd === 'pulse' || cmd === 'ping') {
     return {
-      lines: [
-        {
-          kind: 'accent',
-          text: 'Dispatched magnetic compass shockwave across live field canvas.',
-        },
-      ],
+      exitCode: 0,
+      lines: [{ kind: 'success', text: 'emitted magnetic compass shockwave' }],
       pulse: true,
     };
   }
@@ -707,89 +912,63 @@ export function executeTerminalCommand(
     const target = argLower || 'cat';
     if (!['cat', 'wisp', 'fold', 'off'].includes(target)) {
       return {
+        exitCode: 1,
         lines: [
-          {
-            kind: 'error',
-            text: 'Usage: companion <cat | wisp | fold | off>',
-          },
+          { kind: 'error', text: 'usage: companion <cat | wisp | fold | off>' },
         ],
       };
     }
     return {
+      exitCode: 0,
       lines: [
         {
           kind: 'success',
           text:
             target === 'off'
-              ? 'Kinetic companion docked.'
-              : `Kinetic companion signal routed -> AK-${target.toUpperCase()}.`,
+              ? 'companion dismissed'
+              : `companion active -> ${target}`,
         },
       ],
       companion: target,
     };
   }
 
-  if (cmd === 'neofetch' || cmd === 'fastfetch') {
-    return {
-      lines: [
-        { kind: 'ascii', text: '   ▄▀█ █▄▀    akshay@vernier' },
-        { kind: 'ascii', text: '   █▀█ █░█ ●  --------------------------' },
-        {
-          kind: 'text',
-          text: `   IDENTITY   ${snapshot.name} (${snapshot.location})`,
-        },
-        {
-          kind: 'text',
-          text: '   ENGINE     Astro 7.5 · Svelte 5 · Tailwind v4 · Static',
-        },
-        {
-          kind: 'text',
-          text: '   MATERIAL   Signal Vermilion · Solid Matte Archival Stock',
-        },
-        {
-          kind: 'text',
-          text: '   WORKSHOP   Fedora Linux · KDE Plasma Wayland',
-        },
-        {
-          kind: 'text',
-          text: `   BUILDS     ${snapshot.projects.length} shipped · Lyra (4x podiums) · Blab (5.9 MiB RSS)`,
-        },
-        {
-          kind: 'text',
-          text: `   ARCHIVE    ${snapshot.cinema.total} films & series · ${snapshot.github.total.toLocaleString()}+ GH commits`,
-        },
-      ],
-    };
-  }
-
   if (cmd === 'uname') {
     return {
+      exitCode: 0,
       lines: [
         {
           kind: 'text',
-          text: 'Vernier 2.0.0 Fedora-KDE-Wayland x86_64 Signal-Vermilion',
+          text: 'Linux fedora 6.13.8-200.fc43.x86_64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux',
         },
       ],
     };
   }
 
   if (cmd === 'pwd') {
-    return { lines: [{ kind: 'text', text: '/home/akshay/vernier' }] };
+    return {
+      exitCode: 0,
+      lines: [{ kind: 'text', text: '/home/akshay/vernier' }],
+    };
   }
 
   if (cmd === 'date') {
-    return { lines: [{ kind: 'text', text: new Date().toString() }] };
+    return {
+      exitCode: 0,
+      lines: [{ kind: 'text', text: new Date().toString() }],
+    };
   }
 
   if (cmd === 'echo') {
-    return { lines: [{ kind: 'text', text: argStr }] };
+    return { exitCode: 0, lines: [{ kind: 'text', text: argStr }] };
   }
 
   return {
+    exitCode: 1,
     lines: [
       {
         kind: 'error',
-        text: `Command not found: "${cmd}". Type \`help\` to inspect available commands.`,
+        text: `zsh: command not found: ${cmd}  (type \`help\` for commands)`,
       },
     ],
   };

@@ -14,12 +14,8 @@ import PhotoLightbox from '@/components/chrome/PhotoLightbox.astro';
 import SiteFooter from '@/components/chrome/SiteFooter.astro';
 import VernierRuler from '@/components/chrome/VernierRuler.astro';
 import BrandMark from '@/components/icons/BrandMark.astro';
-import CommandPortal, {
-  type CommandEntry,
-} from '@/components/islands/CommandPortal.svelte';
 import TerminalConsole from '@/components/islands/TerminalConsole.svelte';
 import { GOOGLE_SITE_VERIFICATION, IDENTITY } from '@/data/identity';
-import { NAV_LINKS } from '@/data/navigation';
 import { buildJsonLdGraph, buildPageMeta } from '@/lib/seo';
 import { buildTerminalSnapshot } from '@/lib/terminal-data';
 
@@ -61,51 +57,6 @@ const projectEntries = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
 );
 const terminalDrawerSnapshot = buildTerminalSnapshot(projectEntries, false);
-
-const commandItems: CommandEntry[] = [
-  ...NAV_LINKS.map((link) => ({
-    id: `route-${link.id}`,
-    label: `Go to ${link.label}`,
-    meta: 'PAGE',
-    href: link.href,
-  })),
-  {
-    id: 'route-links',
-    label: 'Go to Official Links Portal (/links)',
-    meta: 'PAGE',
-    href: '/links',
-  },
-  ...projectEntries.map((p) => ({
-    id: `proj-${p.id}`,
-    label: `Project: ${p.data.name}`,
-    meta: p.data.discipline.toUpperCase(),
-    href: `/projects/${p.id}`,
-  })),
-  {
-    id: 'act-sfx',
-    label: 'Toggle Tactile Foley SFX',
-    meta: 'AUDIO',
-    action: 'sfx',
-  },
-  {
-    id: 'act-pulse',
-    label: 'Emit Field Shockwave',
-    meta: 'FIELD',
-    action: 'pulse',
-  },
-  {
-    id: 'act-terminal',
-    label: 'Open Interactive Terminal (~/)',
-    meta: 'CONSOLE',
-    action: 'terminal',
-  },
-  {
-    id: 'act-email',
-    label: `Copy Email (${IDENTITY.email})`,
-    meta: 'CONTACT',
-    action: 'email',
-  },
-];
 ---
 
 <!doctype html>
@@ -247,17 +198,9 @@ const commandItems: CommandEntry[] = [
       transition:persist="vernier-toast"
     ></div>
 
-    <CommandPortal
-      client:idle
-      transition:persist="vernier-cmd"
-      items={commandItems}
-      email={IDENTITY.email}
-    />
-
     <TerminalConsole
       client:idle
       transition:persist="vernier-terminal"
-      mode="drawer"
       snapshot={terminalDrawerSnapshot}
     />
 

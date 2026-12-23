@@ -91,14 +91,22 @@ function makeSnapshot(): TerminalSnapshot {
   };
 }
 
-describe('Slice 7B: Vernier Interactive Terminal Engine & Drawer', () => {
-  it('enforces Solid Matte Law (zero glass blur, zero purple, zero em dashes)', () => {
+describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt', () => {
+  it('enforces Solid Matte Law, removes CommandPortal, and omits compass background on terminal', () => {
+    expect(
+      fs.existsSync(
+        path.join(ROOT, 'src/components/islands/CommandPortal.svelte')
+      )
+    ).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, 'src/pages/terminal.astro'))).toBe(
+      false
+    );
+
     const files = [
       'src/lib/terminal-engine.ts',
       'src/lib/terminal-data.ts',
       'src/components/islands/TerminalConsole.svelte',
       'src/styles/terminal.css',
-      'src/pages/terminal.astro',
     ];
     for (const rel of files) {
       const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -112,49 +120,48 @@ describe('Slice 7B: Vernier Interactive Terminal Engine & Drawer', () => {
         `Frosted blur in ${rel}`
       ).toBe(false);
     }
+
+    const css = fs.readFileSync(
+      path.join(ROOT, 'src/styles/terminal.css'),
+      'utf8'
+    );
+    expect(css).not.toContain('pattern-compass');
+    expect(css).toContain('#0d1117');
   });
 
-  it('executes core CLI commands and returns structured actions', () => {
+  it('supports both fastfetch and neofetch plus credible Fedora and KDE Plasma commands', () => {
     const snap = makeSnapshot();
 
-    const who = executeTerminalCommand('whoami', snap);
-    expect(who.lines.some((l) => l.text.includes('Akshay Abraham'))).toBe(true);
+    const ff = executeTerminalCommand('fastfetch', snap);
+    expect(ff.exitCode).toBe(0);
+    expect(ff.lines.some((l) => l.text.includes('Fedora Linux'))).toBe(true);
+    expect(ff.lines.some((l) => l.text.includes('foot 1.28.0'))).toBe(true);
 
-    const lyra = executeTerminalCommand('lyra', snap);
-    expect(lyra.lines.some((l) => l.text.includes('1st / 81 teams'))).toBe(
+    const nf = executeTerminalCommand('neofetch', snap);
+    expect(nf.exitCode).toBe(0);
+    expect(nf.lines.some((l) => l.text.includes('Plasma 6.3'))).toBe(true);
+
+    const kinfo = executeTerminalCommand('kinfo', snap);
+    expect(kinfo.lines.some((l) => l.text.includes('Wayland'))).toBe(true);
+
+    const dnf = executeTerminalCommand('dnf repolist', snap);
+    expect(dnf.lines.some((l) => l.text.includes('akshayabraham:blab'))).toBe(
       true
     );
 
-    const nav = executeTerminalCommand('open watch', snap);
-    expect(nav.navigate).toBe('/watch');
-
-    const watch = executeTerminalCommand('watch dune', snap);
-    expect(watch.lines.some((l) => l.text.includes('Dune: Part Three'))).toBe(
-      true
+    const blabSvc = executeTerminalCommand(
+      'systemctl --user status blab',
+      snap
     );
+    expect(blabSvc.lines.some((l) => l.text.includes('5.9M'))).toBe(true);
 
-    const skills = executeTerminalCommand('skills rust', snap);
-    expect(skills.lines.some((l) => l.text.includes('blab, rustle'))).toBe(
-      true
-    );
+    const osRel = executeTerminalCommand('cat /etc/os-release', snap);
+    expect(osRel.lines.some((l) => l.text.includes('ID=fedora'))).toBe(true);
 
-    const sfx = executeTerminalCommand('sfx off', snap);
-    expect(sfx.sfx).toBe('off');
+    const missing = executeTerminalCommand('doesnotexist', snap);
+    expect(missing.exitCode).toBe(1);
 
-    const pulse = executeTerminalCommand('pulse', snap);
-    expect(pulse.pulse).toBe(true);
-
-    const clear = executeTerminalCommand('clear', snap);
-    expect(clear.clear).toBe(true);
-  });
-
-  it('supports Tab completion for commands, project slugs, and open routes', () => {
-    const snap = makeSnapshot();
-    expect(getTerminalCompletions('neo', snap)).toEqual(['neofetch']);
-    expect(getTerminalCompletions('open ly', snap)).toEqual(['open lyra']);
-    expect(getTerminalCompletions('sfx o', snap)).toEqual([
-      'sfx on',
-      'sfx off',
-    ]);
+    expect(getTerminalCompletions('fast', snap)).toEqual(['fastfetch']);
+    expect(getTerminalCompletions('ki', snap)).toEqual(['kinfo']);
   });
 });
