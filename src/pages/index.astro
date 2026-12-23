@@ -9,6 +9,7 @@ import FlagshipDossiers from '@/components/home/FlagshipDossiers.astro';
 import GithubOscillograph from '@/components/home/GithubOscillograph.astro';
 import CinemaEconomistRibbon from '@/components/home/CinemaEconomistRibbon.astro';
 import JourneyPreview from '@/components/home/JourneyPreview.astro';
+import Resonance from '@/components/islands/Resonance.svelte';
 import ContactPortal from '@/components/home/ContactPortal.astro';
 import { IDENTITY, SITE_URL } from '@/data/identity';
 import { buildImageObject } from '@/lib/seo';
@@ -58,6 +59,7 @@ const homeJsonLd = [
   <GithubOscillograph />
   <CinemaEconomistRibbon />
   <JourneyPreview />
+  <Resonance client:visible />
   <ContactPortal />
 
   <script>
