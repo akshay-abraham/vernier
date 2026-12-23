@@ -65,11 +65,13 @@ const previewItems = milestones
           data-lb-tag={item.tag}
           data-lb-detail={item.detail}
           data-lb-alt={item.alt}
-          aria-label={`Inspect photo full screen: ${item.title}`}
+          aria-labelledby={`moment-frame-${idx} moment-action-${idx} moment-caption-${idx}`}
         >
           <div class="print-top-meta">
-            <span>FRAME {item.index}</span>
-            <span class="print-zoom-hint">FULL SCREEN ↗</span>
+            <span id={`moment-frame-${idx}`}>FRAME {item.index}</span>
+            <span id={`moment-action-${idx}`} class="print-zoom-hint">
+              FULL SCREEN <span aria-hidden="true">↗</span>
+            </span>
           </div>
           <div class="print-aperture">
             <Image
@@ -81,10 +83,10 @@ const previewItems = milestones
               class="print-img"
             />
           </div>
-          <figcaption class="print-caption">
+          <span id={`moment-caption-${idx}`} class="print-caption">
             <span class="print-tag">{item.tag}</span>
             <strong class="print-title">{item.title}</strong>
-          </figcaption>
+          </span>
         </button>
       </figure>
     ))}

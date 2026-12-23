@@ -936,6 +936,19 @@ function createField(canvas: HTMLCanvasElement): () => void {
 
   const ripple = { x: 0, y: 0, radius: 0, alpha: 0 };
 
+  // Program uniforms persist across draws until the context is recreated.
+  if (fboReady && simProgram && simLoc) {
+    gl.useProgram(simProgram);
+    gl.uniform1i(simLoc.uPrevState, 0);
+    gl.uniform1i(simLoc.uRefPos, 1);
+  }
+  gl.useProgram(renProg);
+  if (fboReady) gl.uniform1i(renLoc.uState, 0);
+  // Authentic Vernier 3-stop brand pigments: Signal Vermilion (#E63B1E) -> Warm Brass (#D99B26) -> Deep Pine (#165E51)
+  gl.uniform3f(renLoc.uColor1, 230 / 255, 59 / 255, 30 / 255);
+  gl.uniform3f(renLoc.uColor2, 217 / 255, 155 / 255, 38 / 255);
+  gl.uniform3f(renLoc.uColor3, 22 / 255, 94 / 255, 81 / 255);
+
   const rebuildGeometry = () => {
     const mobile = width <= 768;
     const aspect = width / Math.max(1, height);
@@ -1033,11 +1046,9 @@ function createField(canvas: HTMLCanvasElement): () => void {
 
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, readTex);
-      gl.uniform1i(simLoc.uPrevState, 0);
 
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, refTex);
-      gl.uniform1i(simLoc.uRefPos, 1);
 
       gl.uniform2f(simLoc.uRingPos, ringPos.x, ringPos.y);
       gl.uniform1f(simLoc.uTime, time);
@@ -1071,7 +1082,6 @@ function createField(canvas: HTMLCanvasElement): () => void {
       gl.bindVertexArray(emptyVao);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, latestTex);
-      gl.uniform1i(renLoc.uState, 0);
     } else {
       gl.bindVertexArray(directVao);
       gl.uniform1f(renLoc.uRingRadius, ringRadius);
@@ -1091,10 +1101,6 @@ function createField(canvas: HTMLCanvasElement): () => void {
     gl.uniform1f(renLoc.uParticleScale, particleScale);
     gl.uniform2f(renLoc.uRingPos, ringPos.x, ringPos.y);
 
-    // Authentic Vernier 3-stop brand pigments: Signal Vermilion (#E63B1E) -> Warm Brass (#D99B26) -> Deep Pine (#165E51)
-    gl.uniform3f(renLoc.uColor1, 230 / 255, 59 / 255, 30 / 255);
-    gl.uniform3f(renLoc.uColor2, 217 / 255, 155 / 255, 38 / 255);
-    gl.uniform3f(renLoc.uColor3, 22 / 255, 94 / 255, 81 / 255);
     gl.uniform1f(renLoc.uAlpha, mobile ? 0.76 : 0.9);
 
     gl.drawArrays(gl.POINTS, 0, particleCount);

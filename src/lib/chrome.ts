@@ -89,36 +89,39 @@ function updateVernierRuler(fromScroll = false): void {
   const chapterEl = document.getElementById('vernierChapter');
   if (!needle || !pctEl || !chapterEl) return;
 
-  if (fromScroll && ruler) {
-    ruler.setAttribute('data-scrolling', 'true');
-    if (rulerIdleTimer) clearTimeout(rulerIdleTimer);
-    rulerIdleTimer = setTimeout(() => {
-      ruler.removeAttribute('data-scrolling');
-    }, 850);
-  }
-
   const maxScroll = Math.max(
     1,
     document.documentElement.scrollHeight - window.innerHeight
   );
   const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-  needle.style.top = `${ratio * 100}%`;
-  pctEl.textContent = `${String(Math.round(ratio * 100)).padStart(2, '0')}%`;
-
+  const top = `${ratio * 100}%`;
+  const percent = `${String(Math.round(ratio * 100)).padStart(2, '0')}%`;
   const chapters = document.querySelectorAll<HTMLElement>('[data-chapter]');
-  if (chapters.length > 0) {
-    let active = chapters[0].dataset.chapter ?? '01 · FOLIO';
-    for (const sec of chapters) {
-      if (sec.getBoundingClientRect().top <= window.innerHeight * 0.42) {
-        active = sec.dataset.chapter ?? active;
+  let chapter = chapters[0]?.dataset.chapter;
+  if (chapter) {
+    const threshold = window.innerHeight * 0.42;
+    for (const section of chapters) {
+      if (section.getBoundingClientRect().top <= threshold) {
+        chapter = section.dataset.chapter ?? chapter;
       }
     }
-    chapterEl.textContent = active;
   } else {
-    const clean =
-      window.location.pathname.replace(/^\/+|\/+$/g, '').toUpperCase() ||
-      'HOME';
-    chapterEl.textContent = `SHEET · ${clean}`;
+    const clean = window.location.pathname
+      .replace(/^\/+|\/+$/g, '')
+      .toUpperCase();
+    chapter = `SHEET · ${clean || 'HOME'}`;
+  }
+
+  // Finish layout reads before writing to the ruler.
+  if (needle.style.top !== top) needle.style.top = top;
+  if (pctEl.textContent !== percent) pctEl.textContent = percent;
+  if (chapterEl.textContent !== chapter) chapterEl.textContent = chapter;
+  if (fromScroll && ruler) {
+    if (ruler.dataset.scrolling !== 'true') ruler.dataset.scrolling = 'true';
+    if (rulerIdleTimer) clearTimeout(rulerIdleTimer);
+    rulerIdleTimer = setTimeout(() => {
+      ruler.removeAttribute('data-scrolling');
+    }, 850);
   }
 }
 

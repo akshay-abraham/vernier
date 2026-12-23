@@ -4,6 +4,8 @@ import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/jetbrains-mono';
+import heroDisplayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import heroItalicFont from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
 import '@/styles/atelier.css';
 import '@/styles/chrome.css';
 import '@/styles/terminal.css';
@@ -77,6 +79,24 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
       name="googlebot"
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
+    {canonicalPath === '/' && (
+      <>
+        <link
+          rel="preload"
+          href={heroDisplayFont}
+          as="font"
+          type="font/woff2"
+          crossorigin
+        />
+        <link
+          rel="preload"
+          href={heroItalicFont}
+          as="font"
+          type="font/woff2"
+          crossorigin
+        />
+      </>
+    )}
     <link rel="canonical" href={meta.canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" />
@@ -209,7 +229,7 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
       class="corner-sfx-pill"
       id="vernierSfxToggle"
       aria-pressed="true"
-      aria-label="Toggle tactile foley sound effects"
+      aria-labelledby="vernierSfxLabel"
       title="Toggle tactile foley sound"
       transition:persist="vernier-sfx-corner"
     >

@@ -147,6 +147,8 @@ html[data-vernier-boot='armed'] .shutter-audio-eq i {
   height: 5px;
   border-radius: 2px;
   background: currentColor;
+  height: 11px;
+  transform-origin: center bottom;
   animation: eqBounce 680ms ease-in-out infinite alternate;
 }
 
@@ -430,6 +432,8 @@ main#main-content.is-entering {
   background: currentColor;
 }
 .instrument-btn[aria-pressed='true'] .sfx-eq i {
+  height: 11px;
+  transform-origin: center bottom;
   animation: eqBounce 720ms ease-in-out infinite alternate;
 }
 .instrument-btn[aria-pressed='true'] .sfx-eq i:nth-child(2) {
@@ -440,10 +444,10 @@ main#main-content.is-entering {
 }
 @keyframes eqBounce {
   from {
-    height: 3px;
+    transform: scaleY(0.272727);
   }
   to {
-    height: 11px;
+    transform: scaleY(1);
   }
 }
 
@@ -1060,6 +1064,8 @@ main#main-content.is-entering {
   color: var(--vermilion);
 }
 .corner-sfx-pill[aria-pressed='true'] .sfx-eq i {
+  height: 11px;
+  transform-origin: center bottom;
   animation: eqBounce 760ms ease-in-out infinite alternate;
 }
 .corner-sfx-pill[aria-pressed='true'] .sfx-eq i:nth-child(2) {

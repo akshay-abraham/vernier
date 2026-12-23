@@ -224,7 +224,7 @@
             style:--pad={pad.color}
             class:lit={lit === i}
             class:hint={phase === 'miss' && i === pattern[count]}
-            aria-label={pad.label + ' · ' + pad.key}
+            aria-label={`${pad.key} ${pad.label}`}
             aria-keyshortcuts={pad.key}
             aria-disabled={phase === 'demo' ||
               phase === 'paused' ||
