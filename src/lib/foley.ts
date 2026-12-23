@@ -904,7 +904,8 @@ class AtelierFoleyEngine {
    * Multi-partial resonant glass harmonic chime.
    * Accepts either a Lydian scale index (0..7) OR a direct frequency in Hz (>= 60).
    */
-  public harmonic(stepOrFreq = 0): void {
+  public harmonic(stepOrFreq = 0, level = 1): void {
+    if (level <= 0) return;
     const engine = this.ensureContext();
     if (!engine) return;
     const { ac, out } = engine;
@@ -927,7 +928,7 @@ class AtelierFoleyEngine {
       osc.frequency.setValueAtTime(freq * ratio, now);
       const g = ac.createGain();
       g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(peak, now + 0.007);
+      g.gain.linearRampToValueAtTime(peak * Math.min(1, level), now + 0.007);
       g.gain.exponentialRampToValueAtTime(0.001, now + dur);
       osc.connect(g).connect(out);
       osc.start(now);

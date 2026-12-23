@@ -24,6 +24,7 @@
   let pattern = $state<number[]>([]);
   let count = $state(0);
   let lit = $state(-1);
+  let level = $state(80);
   let slow = $state(false);
   let winner = $state<Name | null>(null);
   let timer: number | undefined;
@@ -51,7 +52,7 @@
   }
   function sound(i: number) {
     lit = i;
-    getFoley().harmonic(keys[i].hz);
+    getFoley().harmonic(keys[i].hz, level / 100);
   }
   function play() {
     if (phase === 'demo') return;
@@ -172,6 +173,15 @@
             </strong>
           </button>
         {/each}
+        <div class="levels" aria-hidden="true">
+          {#each keys as pad, i (pad.key)}
+            <div style:--led={pad.color}>
+              {#each Array(8) as _, n}
+                <i class:on={lit === i && n < Math.ceil(level * 0.08)}></i>
+              {/each}
+            </div>
+          {/each}
+        </div>
       </div>
     </div>
     <div class="instrument">
@@ -224,6 +234,18 @@
         {/each}
       </div>
       <div class="controls">
+        <label class="volume" style:--turn={`${level * 2.7 - 135}deg`}>
+          <input
+            type="range"
+            aria-label="Synth volume"
+            min="0"
+            max="100"
+            step="5"
+            bind:value={level}
+          />
+          <span aria-hidden="true"></span>
+          <small>VOL</small>
+        </label>
         <button class="start" aria-disabled={phase === 'demo'} onclick={start}>
           {phase === 'demo'
             ? 'Playing…'
@@ -410,6 +432,34 @@
   .friend[aria-pressed='true'] small {
     color: var(--pine);
   }
+  .levels {
+    display: flex;
+    gap: 3px;
+    margin-left: auto;
+    padding: 7px 9px;
+    background: #383632;
+    border-radius: 5px;
+    box-shadow:
+      inset 0 2px 3px #171513,
+      0 1px #fff;
+  }
+  .levels div {
+    display: flex;
+    gap: 2px;
+    flex-direction: column-reverse;
+  }
+  .levels i {
+    width: 8px;
+    height: 3px;
+    background: #54544c;
+    border-radius: 1px;
+    transition: background 0.3s;
+  }
+  .levels i.on {
+    background: var(--led);
+    box-shadow: 0 0 4px var(--led);
+    transition: none;
+  }
   .instrument {
     min-width: 0;
   }
@@ -448,21 +498,71 @@
   }
   .speaker {
     width: 30%;
-    height: 76px;
+    height: 72px;
+    border-radius: 4px;
     background:
       radial-gradient(
-          ellipse at 50% 46%,
-          #181715 0 23%,
-          #4e4c45 28%,
-          #8a877e 34%,
-          transparent 41%
+          circle at 50% 46%,
+          #161513 0 26%,
+          #423f38 29%,
+          #858177 36%,
+          transparent 42%
         )
-        0 0/9px 9px,
-      radial-gradient(ellipse at 50% 59%, #fffdf3 0 32%, transparent 44%) 0
-        0/9px 9px;
-    mask-image: linear-gradient(90deg, transparent, #000 5% 95%, transparent);
+        center / 9px 9px round,
+      radial-gradient(circle at 50% 61%, #fffdf3 0 36%, transparent 48%)
+        center / 9px 9px round,
+      linear-gradient(125deg, #d8d6cc, #cfcdc3);
+    box-shadow:
+      inset 0 1px 2px #736e6255,
+      0 1px #fff;
+  }
+  .volume {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 11px var(--font-mono);
+    letter-spacing: 0.08em;
+  }
+  .volume input {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: ew-resize;
+    z-index: 1;
+  }
+  .volume span {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: repeating-conic-gradient(
+      #59554f 0 2deg,
+      transparent 2deg 18deg
+    );
+    box-shadow: inset 0 0 0 1px #76726966;
+  }
+  .volume span::before {
+    content: '';
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background:
+      linear-gradient(#ff7032, #ff7032) center 2px / 3px 12px no-repeat,
+      radial-gradient(circle, #413f3b 53%, #1c1b1a 63%, #55524c 70%);
+    transform: rotate(var(--turn));
+    filter: drop-shadow(0 2px 2px #1116);
+  }
+  .volume:focus-within span {
+    outline: 3px solid var(--pine);
+    outline-offset: 3px;
   }
   .pads {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 6px 6px 11px;
     gap: 6px;
     background: #302f2a;
@@ -499,11 +599,7 @@
     height: calc(100% - 28px);
     margin: 4px auto 0;
     object-fit: contain;
-    mask-image: radial-gradient(
-      ellipse closest-side,
-      black 85%,
-      transparent 100%
-    );
+    mask-image: radial-gradient(closest-side, #000 84%, transparent 100%);
   }
   .pads button span {
     font-size: 10px;
@@ -541,6 +637,9 @@
   .pads button[aria-disabled='false']:active img,
   .pads .hint img {
     mix-blend-mode: multiply;
+  }
+  .controls {
+    gap: clamp(8px, 1.2vw, 16px);
   }
   .controls button {
     border-radius: 6px;
@@ -610,6 +709,9 @@
     .tip span + span {
       display: inline;
     }
+    .volume small {
+      display: none;
+    }
     .speaker {
       width: 20%;
       height: 60px;
@@ -630,7 +732,77 @@
       padding: 12px;
     }
     .controls button {
-      padding: 0 10px;
+      padding: 0 7px;
+      letter-spacing: 0.02em;
+    }
+  }
+  @media (max-width: 980px) {
+    .levels {
+      padding: 6px;
+    }
+    .levels i {
+      width: 5px;
+    }
+    .shelf {
+      gap: 10px;
+    }
+  }
+  @media (max-width: 830px) {
+    .machine {
+      gap: 17px;
+    }
+    .info {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+    .info p,
+    .info .shelf {
+      grid-column: 1/-1;
+    }
+    .info h2 {
+      grid-area: 1/1;
+    }
+    .info .badge {
+      grid-area: 1/2;
+    }
+    .shelf {
+      justify-content: flex-start;
+    }
+  }
+  @media (max-width: 540px) {
+    .badge {
+      flex-direction: column-reverse;
+      gap: 4px;
+    }
+    .badge i {
+      display: none;
+    }
+    .friend {
+      gap: 3px;
+    }
+    .friend span {
+      width: 44px;
+    }
+    .levels {
+      margin-left: auto;
+    }
+    .controls {
+      gap: 9px;
+    }
+    .info h2 {
+      font-size: clamp(29px, 9vw, 42px);
+    }
+    .shelf {
+      margin-top: 11px;
+    }
+  }
+  @media (max-width: 360px) {
+    .levels {
+      display: none;
+    }
+    .shelf {
+      justify-content: space-around;
     }
   }
   @media (max-width: 540px) {
