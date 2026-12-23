@@ -1,0 +1,723 @@
+/* ==========================================================================
+   VERNIER JOURNEY (/journey) · SLICE 6A
+   Radical Sticky Optical Viewfinder Documentary Stage + Verified Awards Ledger.
+   Material Law: Solid Matte Stock & Anodized Carbon (ZERO glass blur, ZERO purple).
+   ========================================================================== */
+
+.journey-cover {
+  padding-top: calc(var(--header-height) + clamp(24px, 4vw, 48px));
+  padding-bottom: clamp(28px, 4vw, 44px);
+}
+
+.journey-cover-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: end;
+}
+
+.journey-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.8rem, 6.8vw, 5.4rem);
+  line-height: 0.9;
+  letter-spacing: -0.042em;
+  color: var(--ink);
+}
+
+.journey-title em {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.07em;
+}
+
+.journey-title .dot {
+  color: var(--vermilion);
+  font-style: normal;
+}
+
+.journey-lead {
+  margin: 14px 0 0;
+  max-width: 56ch;
+  font-size: clamp(0.96rem, 1.25vw, 1.1rem);
+  line-height: 1.62;
+  color: var(--ink-soft);
+}
+
+/* ---------- 02 · STICKY OPTICAL VIEWFINDER DOCUMENTARY STAGE ---------- */
+.vf-section {
+  padding-block: clamp(24px, 3.6vw, 44px) clamp(52px, 6.5vw, 88px);
+}
+
+.vf-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+
+/* Left Rail: Concise Scroll-Synced Field Dispatches */
+.vf-chapters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vf-chapter {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-elevated);
+  padding: 18px 20px 18px 22px;
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    transform 220ms var(--ease-mechanical);
+}
+
+.vf-chapter::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+  background: var(--hairline-strong);
+  transition: background 200ms ease;
+}
+
+.vf-chapter[data-active='true'] {
+  border-color: var(--ink);
+  background: #fffdf9;
+  box-shadow: 0 18px 38px -24px rgba(22, 20, 18, 0.28);
+}
+
+.vf-chapter[data-active='true']::before {
+  background: var(--vermilion);
+}
+
+@media (any-hover: hover) {
+  .vf-chapter:hover {
+    border-color: var(--vermilion);
+  }
+}
+
+.vf-ch-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.vf-ch-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 21px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 10px;
+}
+
+.vf-chapter[data-active='true'] .vf-ch-num {
+  background: var(--vermilion);
+  color: var(--surface-elevated);
+}
+
+.vf-ch-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.18rem, 1.7vw, 1.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+}
+
+.vf-ch-detail {
+  margin: 8px 0 0;
+  font-size: 13.8px;
+  line-height: 1.58;
+  color: var(--muted);
+}
+
+.vf-ch-links {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vf-ch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+@media (any-hover: hover) {
+  .vf-ch-link:hover {
+    border-color: var(--vermilion);
+    color: var(--vermilion);
+  }
+}
+
+/* Right Stage: Sticky Anodized Carbon Optical Viewfinder */
+.vf-chassis-wrap {
+  position: sticky;
+  top: calc(var(--header-height) + 18px);
+}
+
+.vf-chassis {
+  border-radius: 26px;
+  border: 1px solid rgba(246, 242, 233, 0.2);
+  background-color: #161412;
+  background-image: radial-gradient(
+    rgba(246, 242, 233, 0.07) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  color: var(--surface-elevated);
+  padding: 14px;
+  box-shadow: 0 28px 64px -28px rgba(22, 20, 18, 0.45);
+}
+
+.vf-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 4px 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.vf-hud-left,
+.vf-hud-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vf-inspect-btn {
+  appearance: none;
+  border: 1px solid rgba(246, 242, 233, 0.26);
+  background: #221f1c;
+  color: var(--surface-elevated);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+@media (any-hover: hover) {
+  .vf-inspect-btn:hover {
+    background: var(--vermilion);
+    border-color: var(--vermilion);
+  }
+}
+
+/* Chamfered Optical Aperture with Mechanical Shutter Blink */
+.vf-aperture {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  aspect-ratio: 16 / 11;
+  background: #0d0c0b;
+  clip-path: polygon(
+    14px 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0 100%,
+    0 14px
+  );
+  cursor: zoom-in;
+}
+
+.vf-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.vf-slide[data-active='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vf-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  display: block;
+}
+
+.vf-shutter-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #0d0c0b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 85ms linear;
+}
+
+.vf-aperture[data-shutter='blink'] .vf-shutter-curtain {
+  opacity: 0.92;
+}
+
+/* Engraved Rangefinder Reticle */
+.vf-reticle {
+  position: absolute;
+  inset: 12px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.vf-reticle::before,
+.vf-reticle::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-style: solid;
+  border-color: rgba(253, 251, 246, 0.78);
+}
+
+.vf-reticle::before {
+  top: 0;
+  left: 0;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.vf-reticle::after {
+  bottom: 0;
+  right: 0;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.vf-center-cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  opacity: 0.55;
+}
+
+.vf-center-cross::before,
+.vf-center-cross::after {
+  content: '';
+  position: absolute;
+  background: rgba(253, 251, 246, 0.85);
+}
+
+.vf-center-cross::before {
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 24px;
+}
+
+.vf-center-cross::after {
+  top: 50%;
+  left: 0;
+  height: 1px;
+  width: 24px;
+}
+
+/* Active Caption & Prev/Next Controls inside Viewfinder */
+.vf-caption-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 13px 4px 12px;
+  border-bottom: 1px solid rgba(246, 242, 233, 0.14);
+}
+
+.vf-caption-tag {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.vf-caption-title {
+  margin: 3px 0 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.18rem;
+  line-height: 1.2;
+}
+
+.vf-nav-btns {
+  display: inline-flex;
+  gap: 6px;
+}
+
+/* 7-Frame Contact-Sheet Jump Strip */
+.vf-thumb-strip {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.vf-thumb {
+  appearance: none;
+  border: 1.5px solid rgba(246, 242, 233, 0.18);
+  background: #0d0c0b;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  position: relative;
+  cursor: pointer;
+  opacity: 0.56;
+  transition:
+    opacity 160ms ease,
+    border-color 160ms ease,
+    transform 180ms var(--ease-mechanical);
+}
+
+.vf-thumb[data-active='true'] {
+  opacity: 1;
+  border-color: var(--vermilion);
+  transform: translateY(-2px);
+}
+
+.vf-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vf-thumb span {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #161412;
+  color: var(--surface-elevated);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+/* ---------- 03 · PERSONAL PILLARS TRIO ---------- */
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pillar-card {
+  border-radius: 22px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-elevated);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 14px 32px -24px rgba(22, 20, 18, 0.22);
+}
+
+.pillar-card.is-economist {
+  background: #f5efe2;
+  border-top: 3px solid var(--vermilion);
+}
+
+.pillar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pillar-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--hairline-strong);
+  display: grid;
+  place-items: center;
+  color: var(--vermilion);
+}
+
+.pillar-idx {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.pillar-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.32rem;
+  letter-spacing: -0.028em;
+}
+
+.pillar-sub {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vermilion-deep);
+  font-weight: 700;
+}
+
+.pillar-detail {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--muted);
+}
+
+/* ---------- 04 · VERIFIED AWARDS & RECOGNITION LEDGER ---------- */
+.awards-ledger {
+  border-radius: 24px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-elevated);
+  overflow: hidden;
+  box-shadow: 0 18px 40px -26px rgba(22, 20, 18, 0.22);
+}
+
+.awards-ledger-head {
+  display: grid;
+  grid-template-columns: 110px 140px minmax(0, 1fr) 120px;
+  gap: 16px;
+  padding: 13px 20px;
+  background: var(--ink);
+  color: var(--surface-elevated);
+  border-bottom: 2px solid var(--vermilion);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.award-row {
+  display: grid;
+  grid-template-columns: 110px 140px minmax(0, 1fr) 120px;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.award-row:last-child {
+  border-bottom: 0;
+}
+
+.award-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.award-proj-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.award-proj-pill.is-lyra {
+  background: var(--vermilion-tint);
+  color: var(--vermilion-deep);
+  border: 1px solid var(--vermilion-soft);
+}
+
+.award-proj-pill.is-mitra {
+  background: var(--pine-tint);
+  color: var(--pine);
+  border: 1px solid rgba(22, 74, 65, 0.25);
+}
+
+.award-proj-pill.is-yc {
+  background: rgba(230, 177, 67, 0.18);
+  color: #7c5607;
+  border: 1px solid rgba(230, 177, 67, 0.45);
+}
+
+.award-main-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.award-main-desc {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.award-ref-cell {
+  text-align: right;
+}
+
+/* ---------- 05 · FEDORA KDE WORKSHOP COLOPHON ---------- */
+.workshop-band {
+  background: var(--ink);
+  color: var(--surface-elevated);
+  border-top: 2px solid var(--vermilion);
+  padding-block: clamp(44px, 6vw, 76px);
+  position: relative;
+}
+
+.workshop-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgba(246, 242, 233, 0.07) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+  pointer-events: none;
+}
+
+.workshop-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 4vw, 52px);
+  align-items: center;
+}
+
+.workshop-meta-card {
+  border-radius: 20px;
+  border: 1px solid rgba(246, 242, 233, 0.16);
+  background: #1d1a17;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.workshop-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(246, 242, 233, 0.12);
+}
+
+.workshop-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.workshop-row span {
+  color: rgba(246, 242, 233, 0.56);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.workshop-row strong {
+  color: var(--surface-elevated);
+  text-align: right;
+}
+
+/* ---------- RESPONSIVE REFINEMENTS (SLICE 6A) ---------- */
+@media (max-width: 980px) {
+  .journey-cover-grid,
+  .vf-stage-grid,
+  .pillars-grid,
+  .workshop-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* On mobile, place the interactive Viewfinder FIRST, then chapters below */
+  .vf-chassis-wrap {
+    order: -1;
+    position: relative;
+    top: auto;
+  }
+
+  .vf-thumb-strip {
+    grid-template-columns: repeat(7, minmax(46px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .awards-ledger-head {
+    display: none;
+  }
+
+  .award-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .award-ref-cell {
+    text-align: left;
+  }
+}
