@@ -1,27 +1,349 @@
 ---
+import { getCollection } from 'astro:content';
 import AtelierLayout from '@/layouts/AtelierLayout.astro';
+import BrandMark from '@/components/icons/BrandMark.astro';
+import { IDENTITY, SITE_URL } from '@/data/identity';
+import { ALL_SKILLS, SKILL_BANKS } from '@/data/skills';
+import { getBrandIconPath } from '@/lib/brand-icons';
+import '@/styles/resume.css';
+
+const projectEntries = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const resumeSlugs = ['lyra', 'mitra', 'blab', 'rustle', 'mnemo', 'm57'];
+const selectedProjects = resumeSlugs
+  .map((id) => projectEntries.find((entry) => entry.id === id))
+  .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
+
+const resumeJsonLd = {
+  '@type': 'ProfilePage',
+  '@id': `${SITE_URL}/resume#page`,
+  url: `${SITE_URL}/resume`,
+  name: `${IDENTITY.name} Resume`,
+  mainEntity: { '@id': `${SITE_URL}/#person` },
+};
 ---
 
 <AtelierLayout
   title="Resume | Akshay Abraham"
-  description="Resume of Akshay Abraham, product builder and founder of Lyra."
+  description="One-page Swiss editorial resume of Akshay Abraham, product builder and founder of Lyra. Print-ready and downloadable as Portfolio.pdf."
   canonicalPath="/resume"
   ogType="profile"
+  extraJsonLd={[resumeJsonLd]}
 >
-  <section
-    class="atelier-shell flex min-h-svh flex-col justify-center pt-28 pb-20"
-    data-chapter="01 · RESUME"
-  >
-    <p class="eyebrow">Slice 06 Target · Print Monograph</p>
-    <h1
-      class="m-0 text-5xl font-extrabold tracking-tight sm:text-7xl"
-      style="font-family: var(--font-display); line-height: 0.94;"
+  <section class="atelier-shell resume-stage" data-chapter="01 · RESUME">
+    <!-- Screen-Only Utility Bar (Hidden on Print) -->
+    <div class="resume-toolbar">
+      <div class="resume-toolbar-meta">
+        <span class="resume-toolbar-code">
+          <span class="resume-toolbar-led" aria-hidden="true"></span>
+          <span>VERNIER MONOGRAPH // A4 PRINT EDITION</span>
+        </span>
+        <span class="resume-toolbar-sub">
+          Generated from the same single-source data as Portfolio.pdf.
+        </span>
+      </div>
+
+      <div class="resume-toolbar-actions">
+        <button
+          type="button"
+          id="resumePrintBtn"
+          class="resume-action-btn is-primary"
+          data-foley="detent"
+        >
+          <span>Print / Save PDF</span>
+        </button>
+        <a
+          href={IDENTITY.resumePdf}
+          download="Akshay-Abraham-Resume.pdf"
+          class="resume-action-btn"
+          data-foley="tick"
+        >
+          <span>Download Portfolio.pdf ↓</span>
+        </a>
+        <button
+          type="button"
+          id="resumeCopyEmailBtn"
+          class="resume-action-btn"
+          data-copy-email={IDENTITY.email}
+          data-foley="tick"
+        >
+          <span>Copy Email</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Swiss Editorial A4 Monograph Sheet -->
+    <article
+      class="resume-sheet"
+      aria-label="Curriculum Vitae of Akshay Abraham"
     >
-      Resume<span style="color: var(--vermilion);">.</span>
-    </h1>
-    <p class="mt-5 max-w-lg text-base" style="color: var(--muted);">
-      Shell route active. The print-grade Swiss editorial resume arrives in
-      Slice 6.
-    </p>
+      <div class="resume-top-rule" aria-hidden="true"></div>
+      <div class="resume-sheet-inner">
+        <header class="resume-header">
+          <div class="resume-id-block">
+            <span class="resume-mark-line">
+              <BrandMark size={14} variant="glyph" />
+              <span>CURRICULUM VITAE // {IDENTITY.location.label}</span>
+            </span>
+            <h1 class="resume-name">{IDENTITY.name}</h1>
+            <p class="resume-alt-name">{IDENTITY.alternateName}</p>
+            <p class="resume-role">{IDENTITY.role}</p>
+          </div>
+
+          <div class="resume-coords-block">
+            <a href={`mailto:${IDENTITY.email}`}>{IDENTITY.email}</a>
+            <a href={SITE_URL}>{SITE_URL.replace(/^https?:\/\//, '')}</a>
+            <a
+              href="https://github.com/akshay-abraham"
+              target="_blank"
+              rel="me noopener noreferrer"
+            >
+              github.com/akshay-abraham
+            </a>
+            <a
+              href="https://www.linkedin.com/in/akshayabraham37/"
+              target="_blank"
+              rel="me noopener noreferrer"
+            >
+              linkedin.com/in/akshayabraham37
+            </a>
+          </div>
+        </header>
+
+        <div class="resume-grid">
+          <!-- Left Main Column: Summary, Selected Builds, Awards Ledger -->
+          <div class="resume-col-main">
+            <section class="resume-section">
+              <h2 class="resume-sec-head">
+                <span>01 // Profile</span>
+                <span>PRODUCT &amp; SYSTEMS</span>
+              </h2>
+              <p class="resume-summary">{IDENTITY.summary}</p>
+            </section>
+
+            <section class="resume-section">
+              <h2 class="resume-sec-head">
+                <span>02 // Selected Builds</span>
+                <span>06 OF 10 SHIPPED</span>
+              </h2>
+              <div class="resume-projects-list">
+                {selectedProjects.map((entry) => (
+                  <div class="resume-project-item">
+                    <div class="resume-proj-top">
+                      <a
+                        href={`/projects/${entry.id}`}
+                        class="resume-proj-name"
+                      >
+                        {entry.data.name}
+                        <span>{entry.data.category}</span>
+                      </a>
+                      <span class="resume-proj-year">
+                        {entry.data.status.toUpperCase()}
+                      </span>
+                    </div>
+                    <p class="resume-proj-desc">{entry.data.description}</p>
+                    <div class="resume-proj-foot">
+                      <span>
+                        {entry.data.tags.slice(0, 5).join(' · ')}
+                        {entry.data.collaborators.length > 0
+                          ? ` · With ${entry.data.collaborators.join(', ')}`
+                          : ''}
+                      </span>
+                      <span class="resume-proj-links">
+                        {entry.data.website && (
+                          <a
+                            href={entry.data.website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Live ↗
+                          </a>
+                        )}
+                        {entry.data.github && (
+                          <a
+                            href={entry.data.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            GitHub ↗
+                          </a>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section class="resume-section">
+              <h2 class="resume-sec-head">
+                <span>03 // Awards &amp; Recognition</span>
+                <span>4X LYRA · 1X MITRA/MNEMO</span>
+              </h2>
+              <div class="resume-awards-list">
+                {IDENTITY.awards.map((award) => {
+                  const projClass =
+                    award.project === 'Mitra & MNEMO'
+                      ? 'is-mitra'
+                      : award.project === 'Founder Program'
+                        ? 'is-yc'
+                        : '';
+                  return (
+                    <div class="resume-award-item">
+                      <span class="resume-award-date">{award.date}</span>
+                      <div>
+                        <h3 class="resume-award-title">
+                          {award.title}
+                          <span class={`resume-award-proj ${projClass}`}>
+                            {award.project}
+                          </span>
+                        </h3>
+                        <p class="resume-award-summary">{award.summary}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Spec Rail: Stack, Verified Profiles, Education, Languages -->
+          <aside class="resume-col-side">
+            <section class="resume-section">
+              <h2 class="resume-sec-head">
+                <span>04 // Technical Stack</span>
+                <span>{ALL_SKILLS.length} TOOLS</span>
+              </h2>
+              {SKILL_BANKS.map((bank) => (
+                <div class="resume-stack-group">
+                  <span class="resume-stack-label">{bank.title}</span>
+                  <p class="resume-stack-values">
+                    {bank.skills.map((s) => s.name).join(', ')}
+                  </p>
+                </div>
+              ))}
+            </section>
+
+            <section class="resume-section">
+              <h2 class="resume-sec-head">
+                <span>05 // Verified Profiles</span>
+                <span>IDENTITY</span>
+              </h2>
+              <ul class="resume-profiles-list">
+                {IDENTITY.officialProfiles.map((profile) => {
+                  const iconPath = getBrandIconPath(profile.id);
+                  return (
+                    <li>
+                      <a
+                        href={profile.url}
+                        target="_blank"
+                        rel={
+                          profile.relMe
+                            ? 'me noopener noreferrer'
+                            : 'noopener noreferrer'
+                        }
+                      >
+                        <span>
+                          {iconPath && (
+                            <svg
+                              width="13"
+                              height="13"
+                              viewBox="0 0 24 24"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path d={iconPath} />
+                            </svg>
+                          )}
+                          {profile.label}
+                        </span>
+                        <span>{profile.handle}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+
+            <section class="resume-section">
+              <h2 class="resume-sec-head">
+                <span>06 // Education &amp; Study</span>
+                <span>FOUNDATIONS</span>
+              </h2>
+              <p class="resume-edu-school">{IDENTITY.education.school}</p>
+              <p class="resume-edu-meta">
+                {IDENTITY.education.qualification} ·{' '}
+                {IDENTITY.education.activities}
+              </p>
+              <p class="resume-edu-meta">
+                <strong>Independent Coursework:</strong>{' '}
+                {IDENTITY.education.coursework.join(' · ')}
+              </p>
+            </section>
+
+            <section class="resume-section">
+              <h2 class="resume-sec-head">
+                <span>07 // Languages</span>
+                <span>04</span>
+              </h2>
+              <ul class="resume-lang-list">
+                {IDENTITY.languages.map((lang) => (
+                  <li>{lang}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section class="resume-section">
+              <h2 class="resume-sec-head">
+                <span>08 // Outside Code</span>
+                <span>NOTES</span>
+              </h2>
+              <p class="resume-edu-meta">
+                Weekly reader of <strong>The Economist</strong> (~3 years,
+                previously <em>The Hindu</em>), part-time film critic (215
+                titles logged), and daily Linux user on Fedora KDE Wayland.
+              </p>
+            </section>
+          </aside>
+        </div>
+
+        <footer class="resume-sheet-footer">
+          <span>
+            {IDENTITY.name} · {IDENTITY.location.label}
+          </span>
+          <span>
+            VERNIER EDITION · {SITE_URL.replace(/^https?:\/\//, '')}/resume
+          </span>
+        </footer>
+      </div>
+    </article>
   </section>
+
+  <script>
+    function bootResumeActions() {
+      const printBtn = document.getElementById('resumePrintBtn');
+      if (printBtn && printBtn.dataset.bound !== 'true') {
+        printBtn.dataset.bound = 'true';
+        printBtn.addEventListener('click', () => window.print());
+      }
+
+      const copyBtn = document.getElementById('resumeCopyEmailBtn');
+      if (copyBtn && copyBtn.dataset.bound !== 'true') {
+        copyBtn.dataset.bound = 'true';
+        copyBtn.addEventListener('click', async () => {
+          const email = copyBtn.getAttribute('data-copy-email') ?? '';
+          try {
+            await navigator.clipboard.writeText(email);
+            window.__vernierToast?.(`Copied ${email}`);
+          } catch {
+            window.__vernierToast?.(email);
+          }
+        });
+      }
+    }
+    document.addEventListener('astro:page-load', bootResumeActions);
+    bootResumeActions();
+  </script>
 </AtelierLayout>

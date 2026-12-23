@@ -65,6 +65,12 @@ const commandItems: CommandEntry[] = [
     meta: 'PAGE',
     href: link.href,
   })),
+  {
+    id: 'route-links',
+    label: 'Go to Official Links Portal (/links)',
+    meta: 'PAGE',
+    href: '/links',
+  },
   ...projectEntries.map((p) => ({
     id: `proj-${p.id}`,
     label: `Project: ${p.data.name}`,

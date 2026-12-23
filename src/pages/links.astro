@@ -1,0 +1,238 @@
+---
+import { Image } from 'astro:assets';
+import portraitImg from '@/assets/photos/akshay-abraham-aiboomi-portrait.webp';
+import AtelierLayout from '@/layouts/AtelierLayout.astro';
+import { IDENTITY, SITE_URL } from '@/data/identity';
+import { ALL_SKILLS } from '@/data/skills';
+import { getBrandIconPath } from '@/lib/brand-icons';
+import '@/styles/links.css';
+
+const whatsapp = IDENTITY.contactChannels.find((c) => c.id === 'whatsapp');
+const whatsappPath = getBrandIconPath('whatsapp');
+
+const quickDestinations = [
+  {
+    code: '01',
+    title: 'Portfolio Home',
+    sub: 'akshayabraham.vercel.app',
+    href: '/',
+  },
+  {
+    code: '02',
+    title: 'Lyra Dossier',
+    sub: 'Primary build · 4 hackathon podiums · AIBoomi 1st / 81',
+    href: '/projects/lyra',
+  },
+  {
+    code: '03',
+    title: 'All 10 Shipped Builds',
+    sub: 'Mitra, Blab, Rustle, MNEMO, M57 & more',
+    href: '/projects',
+  },
+  {
+    code: '04',
+    title: 'Field Journey & Wins',
+    sub: '7 documented event frames & verified awards ledger',
+    href: '/journey',
+  },
+  {
+    code: '05',
+    title: `Systems Patchbay (${ALL_SKILLS.length} Tools)`,
+    sub: 'Interactive bidirectional tool-to-build matrix',
+    href: '/skills',
+  },
+  {
+    code: '06',
+    title: 'Screening Room (215 Titles)',
+    sub: 'Cinema notes & watched archive (1925 to 2026)',
+    href: '/watch',
+  },
+  {
+    code: '07',
+    title: 'Print Resume & PDF',
+    sub: 'Swiss A4 edition + Portfolio.pdf',
+    href: '/resume',
+  },
+];
+
+const linksJsonLd = {
+  '@type': 'CollectionPage',
+  '@id': `${SITE_URL}/links#page`,
+  url: `${SITE_URL}/links`,
+  name: `${IDENTITY.name} Official Links & Contact Portal`,
+  mainEntity: { '@id': `${SITE_URL}/#person` },
+};
+---
+
+<AtelierLayout
+  title="Links | Akshay Abraham"
+  description="Direct contact, official profiles, flagship projects, and resume for Akshay Abraham, product builder and founder of Lyra."
+  canonicalPath="/links"
+  ogType="profile"
+  extraJsonLd={[linksJsonLd]}
+>
+  <section class="links-stage" data-chapter="01 · LINKS">
+    <div class="links-dossier">
+      <header class="links-banner">
+        <div class="links-identity-row">
+          <div class="links-avatar-frame">
+            <Image
+              src={portraitImg}
+              alt={IDENTITY.portrait.alt}
+              width={160}
+              height={160}
+              widths={[96, 160]}
+              sizes="78px"
+              loading="eager"
+            />
+          </div>
+          <div>
+            <span class="links-kicker">
+              <span class="links-led" aria-hidden="true"></span>
+              <span>PORTAL // {IDENTITY.location.city}, INDIA</span>
+            </span>
+            <h1 class="links-name">{IDENTITY.name}</h1>
+            <p class="links-role">
+              {IDENTITY.role} · 4x Lyra Podiums · AIBoomi 1st / 81
+            </p>
+          </div>
+        </div>
+
+        <div class="links-direct-strip">
+          <a
+            href={`mailto:${IDENTITY.email}`}
+            class="links-cta-primary"
+            data-foley="detent"
+          >
+            <span>{IDENTITY.email}</span>
+          </a>
+          <button
+            type="button"
+            id="linksCopyEmailBtn"
+            class="links-cta-secondary"
+            data-copy-email={IDENTITY.email}
+            data-foley="tick"
+          >
+            <span>Copy Email</span>
+          </button>
+          {whatsapp && (
+            <a
+              href={whatsapp.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="links-cta-secondary"
+              data-foley="detent"
+            >
+              {whatsappPath && (
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d={whatsappPath} />
+                </svg>
+              )}
+              <span>WhatsApp</span>
+            </a>
+          )}
+        </div>
+      </header>
+
+      <div class="links-body">
+        <div>
+          <h2 class="links-group-head">
+            <span>01 // Official Profiles</span>
+            <span>VERIFIED IDENTITY</span>
+          </h2>
+          <nav class="links-rail" aria-label="Official external profiles">
+            {IDENTITY.officialProfiles.map((profile) => {
+              const iconPath = getBrandIconPath(profile.id);
+              return (
+                <a
+                  href={profile.url}
+                  target="_blank"
+                  rel={
+                    profile.relMe
+                      ? 'me noopener noreferrer'
+                      : 'noopener noreferrer'
+                  }
+                  class="links-row"
+                  data-foley="tick"
+                >
+                  <span class="links-row-left">
+                    <span class="links-icon-box" aria-hidden="true">
+                      {iconPath && (
+                        <svg
+                          width="17"
+                          height="17"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                        >
+                          <path d={iconPath} />
+                        </svg>
+                      )}
+                    </span>
+                    <span>
+                      <span class="links-row-title">{profile.label}</span>
+                      <span class="links-row-sub">{profile.handle}</span>
+                    </span>
+                  </span>
+                  <span class="links-row-arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div>
+          <h2 class="links-group-head">
+            <span>02 // Inside Vernier</span>
+            <span>DIRECT ROUTES</span>
+          </h2>
+          <nav class="links-rail" aria-label="Site destinations">
+            {quickDestinations.map((dest) => (
+              <a href={dest.href} class="links-row" data-foley="tick">
+                <span class="links-row-left">
+                  <span class="links-icon-box" aria-hidden="true">
+                    {dest.code}
+                  </span>
+                  <span>
+                    <span class="links-row-title">{dest.title}</span>
+                    <span class="links-row-sub">{dest.sub}</span>
+                  </span>
+                </span>
+                <span class="links-row-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function bootLinksPage() {
+      const btn = document.getElementById('linksCopyEmailBtn');
+      if (btn && btn.dataset.bound !== 'true') {
+        btn.dataset.bound = 'true';
+        btn.addEventListener('click', async () => {
+          const email = btn.getAttribute('data-copy-email') ?? '';
+          try {
+            await navigator.clipboard.writeText(email);
+            window.__vernierToast?.(`Copied ${email}`);
+          } catch {
+            window.__vernierToast?.(email);
+          }
+        });
+      }
+    }
+    document.addEventListener('astro:page-load', bootLinksPage);
+    bootLinksPage();
+  </script>
+</AtelierLayout>

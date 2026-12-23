@@ -68,10 +68,10 @@ export const SKILL_BANKS: SkillBank[] = [
     title: 'Native & Linux Systems',
     subtitle: 'Desktop interfaces, audio engines, and Wayland integration.',
     skills: [
-      { name: 'GPUI', projects: ['rustle'] },
-      { name: 'Ratatui', projects: ['blab'] },
-      { name: 'Tokio', projects: ['blab'] },
-      { name: 'libmpv', projects: ['rustle'] },
+      { name: 'GPUI', iconSlug: 'gpui', projects: ['rustle'] },
+      { name: 'Ratatui', iconSlug: 'ratatui', projects: ['blab'] },
+      { name: 'Tokio', iconSlug: 'tokio', projects: ['blab'] },
+      { name: 'libmpv', iconSlug: 'libmpv', projects: ['rustle'] },
       { name: 'Wayland', iconSlug: 'wayland', projects: ['blab'] },
       {
         name: 'Fedora Linux',

@@ -22,7 +22,9 @@
     "check": "pnpm run check:copy && pnpm run astro:check && pnpm run lint && pnpm run format:check && pnpm run test",
     "films:sync": "node scripts/sync-films.mjs",
     "films:add": "node scripts/add-film.mjs",
-    "github:sync": "node scripts/fetch-github.mjs"
+    "github:sync": "node scripts/fetch-github.mjs",
+    "resume:generate": "node scripts/generate-resume.mjs",
+    "resume:check": "node scripts/generate-resume.mjs --check"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
