@@ -102,17 +102,17 @@ export function bootHomeCover(): void {
   });
 
   // Click confirms release. Cancelled gestures never trigger the snap.
-  function bindCardSound(element: HTMLElement, pitch: number, index = 0) {
+  function bindCardSound(element: HTMLElement, pitch: number) {
     if (element.dataset.soundBound) return;
     element.dataset.soundBound = 'true';
     element.addEventListener('pointerenter', (event) => {
       if (finePointer && event.pointerType !== 'touch' && !event.buttons)
-        foley.seat('edge', index);
+        foley.brush(pitch);
     });
     element.addEventListener('pointerdown', (event) => {
       if (event.isPrimary && event.button === 0) foley.cardLift(pitch);
     });
-    element.addEventListener('click', () => foley.cardSnap(pitch));
+    element.addEventListener('click', () => foley.cardSettle(pitch));
   }
 
   const card = document.getElementById('specimenCard');
@@ -209,7 +209,7 @@ export function bootHomeCover(): void {
         nextSeat !== seated &&
         bounds[nextSeat].bottom > 0
       )
-        foley.seat('paper', nextSeat);
+        foley.folderSeat(nextSeat);
       seated = nextSeat;
       playSeat = false;
       for (let i = 0; i < dossierCards.length; i++) {
@@ -407,7 +407,7 @@ export function bootHomeCover(): void {
     }));
 
     lbTriggers.forEach((btn, idx) => {
-      bindCardSound(btn, 1 + (idx % 6) * 0.03, idx + 1);
+      bindCardSound(btn, 1 + (idx % 6) * 0.03);
       const printCard = btn.closest<HTMLElement>('.print-card');
       if (
         printCard &&

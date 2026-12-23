@@ -541,66 +541,134 @@ class AtelierFoleyEngine {
     osc.stop(now + 0.082);
   }
 
-  /**
-   * Authentic Leica rangefinder cloth shutter snap for Journey Viewfinder frames.
-   */
-  public shutterTick(index: number, passive: boolean): void {
-    this.seat('frame', index, passive);
-  }
-
-  // A short friction transient followed by the lower, resonant stop.
-  // Scroll and hover must never create or resume an AudioContext.
-  public seat(
-    material: 'frame' | 'paper' | 'edge',
-    index: number,
-    passive = true
+  // Each gesture has one envelope per physical contact. Pink noise gives the
+  // paper a grain; a low-pass after the resonator removes the brittle top end.
+  private material(
+    kind:
+      | 'brush'
+      | 'lift'
+      | 'settle'
+      | 'folder'
+      | 'frame'
+      | 'film'
+      | 'sheet'
+      | 'tab',
+    pitch: number,
+    passive: boolean
   ): void {
-    const nowMs = performance.now();
-    if (passive && nowMs - this.lastSeatAt < 105) return;
+    const stamp = performance.now();
+    if (passive && stamp - this.lastSeatAt < 120) return;
     const engine = this.ensureContext(passive);
     if (!engine) return;
-    this.lastSeatAt = nowMs;
+    this.lastSeatAt = stamp;
     const { ac, out } = engine;
-    const now = ac.currentTime;
-    const metal = material === 'frame';
-    const edge = material === 'edge';
-    const pitch = (1 + (index % 7) * 0.022) * jitter(0.008);
-    const noise = ac.createBufferSource();
-    noise.buffer = this.getWhiteNoise(ac);
-    const filter = ac.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = (metal ? 2450 : 1350) * pitch;
-    filter.Q.value = metal ? 1.6 : 0.85;
-    const envelope = ac.createGain();
-    envelope.gain.setValueAtTime(0, now);
-    envelope.gain.linearRampToValueAtTime(
-      edge ? 0.055 : metal ? 0.16 : 0.105,
-      now + 0.002
-    );
-    envelope.gain.exponentialRampToValueAtTime(
-      0.0001,
-      now + (metal ? 0.016 : 0.036)
-    );
-    noise.connect(filter).connect(envelope).connect(out);
-    noise.start(now);
-    noise.stop(now + 0.04);
-    if (edge) return;
+    const start = ac.currentTime;
+    const p = pitch * jitter(0.018);
+    const grain = this.getPinkNoise(ac);
+    const rub = (
+      delay: number,
+      from: number,
+      to: number,
+      attack: number,
+      length: number,
+      level: number
+    ) => {
+      const t = start + delay;
+      const noise = ac.createBufferSource();
+      noise.buffer = grain;
+      const band = ac.createBiquadFilter();
+      band.type = 'bandpass';
+      band.Q.value = 0.85;
+      band.frequency.setValueAtTime(from * p, t);
+      band.frequency.exponentialRampToValueAtTime(to * p, t + length);
+      const soft = ac.createBiquadFilter();
+      soft.type = 'lowpass';
+      soft.frequency.value = Math.max(from, to) * 1.25;
+      const env = ac.createGain();
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(level, t + attack);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      noise.connect(band).connect(soft).connect(env).connect(out);
+      noise.start(t, Math.random() * (grain.duration - length - 0.01));
+      noise.stop(t + length);
+    };
+    const contact = (
+      delay: number,
+      frequency: number,
+      length: number,
+      level: number
+    ) => {
+      const t = start + delay;
+      const body = ac.createOscillator();
+      body.frequency.setValueAtTime(frequency * p, t);
+      body.frequency.exponentialRampToValueAtTime(
+        frequency * p * 0.63,
+        t + length * 0.7
+      );
+      const env = ac.createGain();
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(level, t + 0.005);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      body.connect(env).connect(out);
+      body.start(t);
+      body.stop(t + length);
+    };
+    switch (kind) {
+      case 'brush':
+        rub(0, 720, 1100, 0.014, 0.089, 0.085);
+        break;
+      case 'lift':
+        rub(0, 460, 1380, 0.023, 0.126, 0.18);
+        rub(0.026, 850, 620, 0.012, 0.076, 0.085);
+        break;
+      case 'settle':
+        rub(0, 1340, 540, 0.009, 0.098, 0.21);
+        rub(0.022, 880, 420, 0.013, 0.085, 0.13);
+        break;
+      case 'folder':
+        rub(0, 620, 320, 0.026, 0.17, 0.24);
+        contact(0.031, 174, 0.103, 0.047);
+        rub(0.055, 760, 380, 0.012, 0.094, 0.12);
+        break;
+      case 'sheet':
+        rub(0, 540, 1320, 0.038, 0.19, 0.18);
+        rub(0.057, 1150, 430, 0.026, 0.154, 0.17);
+        break;
+      case 'film':
+        rub(0, 1400, 800, 0.004, 0.047, 0.15);
+        contact(0.004, 350, 0.038, 0.021);
+        rub(0.036, 920, 640, 0.004, 0.043, 0.1);
+        break;
+      case 'frame':
+        rub(0, 1850, 960, 0.004, 0.042, 0.23);
+        contact(0.021, 590, 0.048, 0.056);
+        break;
+      case 'tab':
+        rub(0, 950, 610, 0.008, 0.067, 0.16);
+        contact(0.009, 315, 0.049, 0.029);
+        break;
+    }
+  }
 
-    const stop = ac.createOscillator();
-    const body = ac.createGain();
-    const contact = now + (metal ? 0.021 : 0.012);
-    stop.type = 'triangle';
-    stop.frequency.setValueAtTime((metal ? 740 : 290) * pitch, contact);
-    stop.frequency.exponentialRampToValueAtTime(
-      (metal ? 410 : 145) * pitch,
-      contact + 0.024
-    );
-    body.gain.setValueAtTime(0, contact);
-    body.gain.linearRampToValueAtTime(metal ? 0.085 : 0.06, contact + 0.0015);
-    body.gain.exponentialRampToValueAtTime(0.0001, contact + 0.036);
-    stop.connect(body).connect(out);
-    stop.start(contact);
-    stop.stop(contact + 0.04);
+  public shutterTick(index: number, passive: boolean): void {
+    this.material('frame', 1 + (index % 7) * 0.018, passive);
+  }
+
+  public folderSeat(index: number): void {
+    this.material('folder', 1 - (index % 5) * 0.035, true);
+  }
+
+  public brush(pitch = 1): void {
+    this.material('brush', pitch, true);
+  }
+  public filmAdvance(passive = true): void {
+    this.material('film', passive ? 0.94 : 1.08, passive);
+  }
+  public sheetTurn(): void {
+    this.material('sheet', 1, false);
+  }
+  public tabPress(): void {
+    this.material('tab', 1, false);
   }
 
   /**
@@ -889,59 +957,10 @@ class AtelierFoleyEngine {
   }
 
   public cardLift(pitch: number): void {
-    const engine = this.ensureContext();
-    if (!engine) return;
-    const { ac, out } = engine;
-    const now = ac.currentTime;
-    const paper = ac.createBufferSource();
-    paper.buffer = this.getWhiteNoise(ac);
-    const fiber = ac.createBiquadFilter();
-    fiber.type = 'bandpass';
-    fiber.frequency.setValueAtTime(620 * pitch, now);
-    fiber.frequency.exponentialRampToValueAtTime(1700 * pitch, now + 0.05);
-    const gain = ac.createGain();
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.085, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
-    paper.connect(fiber).connect(gain).connect(out);
-    paper.start(now);
-    paper.stop(now + 0.07);
+    this.material('lift', pitch, false);
   }
-
-  public cardSnap(pitch: number): void {
-    const engine = this.ensureContext();
-    if (!engine) return;
-    const { ac, out } = engine;
-    const now = ac.currentTime;
-    const p = pitch * jitter(0.012);
-
-    // Paper-edge crisp snap
-    const src = ac.createBufferSource();
-    src.buffer = this.getWhiteNoise(ac);
-    const hp = ac.createBiquadFilter();
-    hp.type = 'bandpass';
-    hp.frequency.setValueAtTime(3300 * p, now);
-    hp.frequency.exponentialRampToValueAtTime(1250 * p, now + 0.018);
-    hp.Q.setValueAtTime(1.8, now);
-    const ng = ac.createGain();
-    ng.gain.setValueAtTime(0, now);
-    ng.gain.linearRampToValueAtTime(0.18, now + 0.001);
-    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
-    src.connect(hp).connect(ng).connect(out);
-    src.start(now);
-    src.stop(now + 0.024);
-
-    // Warm cardstock resonance
-    const body = ac.createOscillator();
-    body.type = 'triangle';
-    body.frequency.setValueAtTime(340 * p, now + 0.004);
-    body.frequency.exponentialRampToValueAtTime(145 * p, now + 0.032);
-    const bg = ac.createGain();
-    bg.gain.setValueAtTime(0.085, now + 0.004);
-    bg.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
-    body.connect(bg).connect(out);
-    body.start(now + 0.004);
-    body.stop(now + 0.042);
+  public cardSettle(pitch: number): void {
+    this.material('settle', pitch, false);
   }
 }
 
