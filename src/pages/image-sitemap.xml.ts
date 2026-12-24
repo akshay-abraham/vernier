@@ -30,6 +30,9 @@ export const GET: APIRoute = async () => {
   const milestones = (await getCollection('journey')).sort(
     (a, b) => a.data.order - b.data.order
   );
+  const projects = (await getCollection('projects')).sort(
+    (a, b) => a.data.order - b.data.order
+  );
 
   const pages: PageImages[] = [
     {
@@ -129,6 +132,17 @@ export const GET: APIRoute = async () => {
         },
       ],
     },
+    ...projects.map((p) => ({
+      pageUrl: `${SITE_URL}/projects/${p.id}`,
+      images: [
+        {
+          loc: absoluteUrl(`/og/projects/${p.id}.png`),
+          title: `${p.data.name}: ${p.data.tagline}`,
+          caption: p.data.description,
+          geoLocation: IDENTITY.location.label,
+        },
+      ],
+    })),
   ];
 
   const body = pages

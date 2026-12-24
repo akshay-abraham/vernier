@@ -76,10 +76,10 @@ const DISCIPLINE_LABEL: Record<string, string> = {
   description={`${project.data.name}: ${project.data.description}`}
   canonicalPath={`/projects/${project.id}`}
   ogImage={{
-    src: '/og/projects.png',
+    src: `/og/projects/${project.id}.png`,
     width: 1200,
     height: 630,
-    alt: `${project.data.name} project dossier by Akshay Abraham`,
+    alt: `${project.data.name}: ${project.data.tagline} (${IDENTITY.name})`,
   }}
   extraJsonLd={extraJsonLd}
 >

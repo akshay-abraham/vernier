@@ -133,7 +133,8 @@ html[data-og-capture='true'] .corner-sfx-pill,
 html[data-og-capture='true'] .vernier-ruler,
 html[data-og-capture='true'] .vernier-shutter,
 html[data-og-capture='true'] .vernier-toast,
-html[data-og-capture='true'] .kde-term-backdrop {
+html[data-og-capture='true'] .kde-term-backdrop,
+html[data-og-capture='true'] #vernier-companion-layer {
   display: none !important;
 }
 
@@ -142,6 +143,7 @@ html[data-og-capture='true'] .vernier-header {
 }
 
 html[data-og-capture='true'] .cover-section {
+  min-height: 100vh;
   padding-top: 62px;
   padding-bottom: 52px;
 }
@@ -239,4 +241,45 @@ html[data-og-capture='true'] .links-stage {
 
 html[data-og-capture='true'] .links-row {
   padding-block: 17px;
+}
+
+html[data-og-capture='true'] .case-shell {
+  padding-top: 76px;
+}
+
+html[data-og-capture='true'] .case-breadcrumb {
+  margin-bottom: 22px;
+  padding-bottom: 10px;
+}
+
+html[data-og-capture='true'] .case-hero {
+  margin-bottom: 0;
+  min-height: 455px;
+  align-items: center;
+}
+
+html[data-og-capture='true'] .case-title {
+  font-size: 3.6rem;
+}
+
+html[data-og-capture='true'] .case-tagline {
+  font-size: 1.45rem;
+}
+
+html[data-og-capture='true'] .case-summary {
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.56;
+}
+
+html[data-og-capture='true'] .case-cta-row {
+  margin-top: 18px;
+}
+
+html[data-og-capture='true'] .proof-sub a {
+  text-decoration: none;
+}
+
+html[data-og-capture='true'] .case-hero ~ * {
+  visibility: hidden;
 }

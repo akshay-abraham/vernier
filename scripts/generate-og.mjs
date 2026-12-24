@@ -20,6 +20,21 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
 const ogDir = path.join(root, 'public/og');
 
+const ogProjectsDir = path.join(ogDir, 'projects');
+
+const PROJECT_SLUGS = [
+  'lyra',
+  'mitra',
+  'blab',
+  'rustle',
+  'mnemo',
+  'm57',
+  'nephra',
+  'driver-guard',
+  'quantalink',
+  'tachyon-dots',
+];
+
 const ROUTES = [
   {
     route: '/',
@@ -31,6 +46,10 @@ const ROUTES = [
   { route: '/watch', output: path.join(ogDir, 'watch.png') },
   { route: '/resume', output: path.join(ogDir, 'resume.png') },
   { route: '/links', output: path.join(ogDir, 'links.png') },
+  ...PROJECT_SLUGS.map((slug) => ({
+    route: `/projects/${slug}`,
+    output: path.join(ogProjectsDir, `${slug}.png`),
+  })),
 ];
 
 const MIME = {
@@ -120,6 +139,7 @@ async function launchChromeCdp(browserBin) {
       '--use-angle=swiftshader',
       '--enable-unsafe-swiftshader',
       '--hide-scrollbars',
+      `--user-data-dir=/tmp/vernier-og-${port}`,
       `--remote-debugging-port=${port}`,
       '--window-size=1200,630',
       'about:blank',
@@ -183,6 +203,7 @@ async function main() {
     throw new Error('dist/index.html not found. Run `pnpm run build` first.');
   }
   fs.mkdirSync(ogDir, { recursive: true });
+  fs.mkdirSync(ogProjectsDir, { recursive: true });
 
   const onlyFlag = process.argv.find((a) => a.startsWith('--only='));
   const selectedRoutes = onlyFlag
@@ -209,13 +230,14 @@ async function main() {
       const url = `http://127.0.0.1:${port}${item.route}?og=1`;
       await cdp.send('Page.navigate', { url });
 
-      // Wait for load, fonts, images, and WebGL field settle
-      await new Promise((r) => setTimeout(r, 900));
+      // Wait for load, fonts, images, and idle-mounted WebGL2 field settle
+      await new Promise((r) => setTimeout(r, 1200));
       await cdp.send('Runtime.evaluate', {
         awaitPromise: true,
         expression: `(async () => {
           await document.fonts.ready;
           const imgs = Array.from(document.querySelectorAll('img'));
+          for (const img of imgs) img.loading = 'eager';
           await Promise.all(imgs.map((img) => {
             if (img.complete) return Promise.resolve();
             return new Promise((res) => {
@@ -228,7 +250,7 @@ async function main() {
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         })()`,
       });
-      await new Promise((r) => setTimeout(r, 350));
+      await new Promise((r) => setTimeout(r, 450));
 
       const shot = await cdp.send('Page.captureScreenshot', {
         format: 'png',
