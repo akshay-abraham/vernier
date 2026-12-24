@@ -764,10 +764,8 @@ export function bootVernierChrome(): void {
       }
 
       if (shutter) {
-        shutter.setAttribute('data-state', 'closing');
-        void shutter.offsetWidth;
+        shutter.setAttribute('data-state', 'release');
         delete document.documentElement.dataset.vernierBoot;
-        shutter.setAttribute('data-state', 'opening');
         shutterResetTimer = setTimeout(
           () => shutter.removeAttribute('data-state'),
           360

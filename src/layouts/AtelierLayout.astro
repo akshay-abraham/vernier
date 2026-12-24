@@ -224,15 +224,17 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
       <div class="shutter-reticle" id="vernierShutterReticle">
         <button type="button" disabled class="shutter-reticle-row">
           <BrandMark size={18} variant="glyph" />
-          <span id="vernierShutterLabel">
-            Click or tap anywhere to enter with sound
-          </span>
+          <span id="vernierShutterLabel">Enter with sound</span>
           <span class="shutter-audio-eq" aria-hidden="true">
             <i></i>
             <i></i>
             <i></i>
           </span>
         </button>
+        <span class="shutter-instruction">
+          Click or tap anywhere<span aria-hidden="true"> · </span>Opens
+          automatically
+        </span>
         <span class="shutter-boot-bar" aria-hidden="true">
           <i></i>
         </span>

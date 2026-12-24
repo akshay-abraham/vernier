@@ -30,7 +30,8 @@
 /* Zero-flash pre-paint armed state for first visit in session */
 html[data-vernier-boot='armed'] .vernier-shutter,
 .vernier-shutter[data-state='closing'],
-.vernier-shutter[data-state='opening'] {
+.vernier-shutter[data-state='opening'],
+.vernier-shutter[data-state='release'] {
   visibility: visible;
 }
 
@@ -38,7 +39,7 @@ html[data-vernier-boot='armed'] .vernier-shutter,
   position: absolute;
   left: 0;
   right: 0;
-  height: 50.5%;
+  height: calc(50% + 0.5px);
   background-color: var(--ink);
   background-image: var(--pattern-needle-dark);
   background-size: 32px 32px;
@@ -64,6 +65,7 @@ html[data-vernier-boot='armed'] .shutter-blade.bottom {
 
 .vernier-shutter[data-state='closing'] .shutter-blade.top,
 .vernier-shutter[data-state='closing'] .shutter-blade.bottom {
+  transition-duration: 180ms;
   transform: translateY(0%);
 }
 .vernier-shutter[data-state='opening'] .shutter-blade.top {
@@ -112,6 +114,7 @@ html[data-vernier-boot='armed'] .shutter-blade.bottom {
   gap: 11px;
 }
 
+.shutter-instruction,
 .shutter-audio-eq,
 .shutter-boot-bar {
   display: none;
@@ -123,26 +126,64 @@ html[data-vernier-boot='armed'] .vernier-shutter {
   cursor: pointer;
 }
 
-html[data-vernier-boot='armed'] .shutter-reticle {
-  padding: 0 22px 10px;
+:is(html[data-vernier-boot='armed'], .vernier-shutter[data-state='release'])
+  .shutter-reticle {
+  width: min(302px, calc(100vw - 40px));
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
   gap: 0;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
-}
-html[data-vernier-boot='armed'] .shutter-reticle-row {
-  min-height: 46px;
-  letter-spacing: 0.06em;
-  line-height: 1.45;
-  outline: none;
-}
-html[data-vernier-boot='armed'] .shutter-reticle {
-  max-width: calc(100vw - 32px);
-}
-html[data-vernier-boot='armed'] .shutter-reticle:has(:focus-visible) {
-  border-color: var(--ink);
+  background: transparent;
+  box-shadow: none;
 }
 
-html[data-vernier-boot='armed'] .shutter-audio-eq {
+.shutter-instruction {
+  position: absolute;
+  top: calc(100% + 19px);
+  color: #d6d0c5;
+  font: 500 12px/1.5 var(--font-body);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  text-align: center;
+}
+
+:is(html[data-vernier-boot='armed'], .vernier-shutter[data-state='release'])
+  .shutter-instruction {
+  display: block;
+}
+
+:is(html[data-vernier-boot='armed'], .vernier-shutter[data-state='release'])
+  .shutter-reticle-row {
+  width: 100%;
+  min-height: 64px;
+  padding: 0 22px;
+  justify-content: space-between;
+  border-radius: inherit;
+  background: var(--surface-elevated);
+  box-shadow:
+    inset 0 1px #fff,
+    0 3px #c3bbab,
+    0 9px 22px #0006;
+  font: 700 17px/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  outline: none;
+}
+
+.shutter-reticle-row:focus-visible #vernierShutterLabel {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.vernier-shutter[data-state='release'] .shutter-reticle {
+  transition:
+    opacity 110ms ease,
+    transform 140ms ease;
+  transform: scale(0.96);
+}
+
+:is(html[data-vernier-boot='armed'], .vernier-shutter[data-state='release'])
+  .shutter-audio-eq {
   display: inline-flex;
   align-items: flex-end;
   gap: 2.5px;
@@ -150,36 +191,46 @@ html[data-vernier-boot='armed'] .shutter-audio-eq {
   color: var(--vermilion);
 }
 
-html[data-vernier-boot='armed'] .shutter-audio-eq i {
+:is(html[data-vernier-boot='armed'], .vernier-shutter[data-state='release'])
+  .shutter-audio-eq
+  i {
   display: block;
   width: 2.2px;
-  height: 5px;
   border-radius: 2px;
   background: currentColor;
-  height: 11px;
+  height: 16px;
   transform-origin: center bottom;
   animation: eqBounce 680ms ease-in-out infinite alternate;
 }
 
-html[data-vernier-boot='armed'] .shutter-audio-eq i:nth-child(2) {
+:is(html[data-vernier-boot='armed'], .vernier-shutter[data-state='release'])
+  .shutter-audio-eq
+  i:nth-child(2) {
   animation-delay: 140ms;
 }
 
-html[data-vernier-boot='armed'] .shutter-audio-eq i:nth-child(3) {
+:is(html[data-vernier-boot='armed'], .vernier-shutter[data-state='release'])
+  .shutter-audio-eq
+  i:nth-child(3) {
   animation-delay: 280ms;
 }
 
-html[data-vernier-boot='armed'] .shutter-boot-bar {
+:is(html[data-vernier-boot='armed'], .vernier-shutter[data-state='release'])
+  .shutter-boot-bar {
   display: block;
-  width: 100%;
-  height: 2.5px;
+  position: absolute;
+  bottom: 0;
+  width: calc(100% - 42px);
+  height: 3px;
   border-radius: 99px;
   background: var(--bg-deep);
   overflow: hidden;
   margin-top: 2px;
 }
 
-html[data-vernier-boot='armed'] .shutter-boot-bar i {
+:is(html[data-vernier-boot='armed'], .vernier-shutter[data-state='release'])
+  .shutter-boot-bar
+  i {
   display: block;
   height: 100%;
   width: 100%;
@@ -198,8 +249,8 @@ html[data-vernier-boot='armed'] .shutter-boot-bar i {
 }
 
 @media (any-hover: hover) {
-  html[data-vernier-boot='armed'] .vernier-shutter:hover .shutter-reticle {
-    transform: scale(1.03);
+  html[data-vernier-boot='armed'] .vernier-shutter .shutter-reticle:hover {
+    transform: translateY(-2px);
   }
 }
 
