@@ -25,7 +25,8 @@ tags:
   - React
   - Supabase
   - Docker
-  - AWS Lightsail
+  - AWS
+  - Cloudflare
 website: https://lyraedu.app
 icon: /projects/lyra.svg
 ---
@@ -38,7 +39,7 @@ When students paste a difficult question into a generic chat box, relief arrives
 
 Lyra has separate experiences for students, parents and teachers. A Cloudflare Worker routes requests to a Node.js API, which checks access and masks personal information before a question reaches a model. Supabase handles authentication and PostgreSQL storage.
 
-The project uses Docker for the API and privacy services. Its deployment history includes Google Cloud Run and an AWS Lightsail pilot.
+Cloudflare serves the public site and connects the Worker to the API on AWS Lightsail through Cloudflare Tunnel. The API and privacy services run in Docker.
 
 ## Recognition (All 4 Lyra Hackathon & Buildathon Podiums)
 
