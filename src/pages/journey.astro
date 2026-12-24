@@ -587,6 +587,6 @@ const journeyJsonLd = [
   <script>
     import { bootJourneyViewfinder } from '@/lib/journey-interactions';
     document.addEventListener('astro:page-load', bootJourneyViewfinder);
-    bootJourneyViewfinder();
+    if (document.readyState === 'complete') bootJourneyViewfinder();
   </script>
 </AtelierLayout>

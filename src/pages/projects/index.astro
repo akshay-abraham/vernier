@@ -372,6 +372,6 @@ const catalogJsonLd = [
   <script>
     import { bootProjectsCatalog } from '@/lib/projects-interactions';
     document.addEventListener('astro:page-load', bootProjectsCatalog);
-    bootProjectsCatalog();
+    if (document.readyState === 'complete') bootProjectsCatalog();
   </script>
 </AtelierLayout>

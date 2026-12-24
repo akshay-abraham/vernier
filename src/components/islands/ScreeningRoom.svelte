@@ -234,7 +234,11 @@
     getFoley().tick(delta > 0 ? 1.08 : 0.92);
     const nextIdx =
       (activeIndex + delta + filteredFilms.length) % filteredFilms.length;
-    activeSlug = filteredFilms[nextIdx].slug;
+    const nextSlug = filteredFilms[nextIdx].slug;
+    origin = document.querySelector<HTMLElement>(
+      `[data-film-card="${CSS.escape(nextSlug)}"]`
+    );
+    activeSlug = nextSlug;
   }
 
   function handleWindowKeydown(e: KeyboardEvent) {
@@ -549,14 +553,13 @@
           type="button"
           class="sr-list-row"
           class:is-standout-row={film.verdict === 'standout'}
+          data-film-card={film.slug}
           onclick={(event) => openDetail(film.slug, event.currentTarget)}
         >
-          <span
-            class="sr-list-verdict"
-            aria-label={film.verdict
-              ? VERDICT_META[film.verdict].label
-              : 'Logged'}
-          >
+          <span class="sr-list-verdict">
+            <span class="sr-only">
+              {film.verdict ? VERDICT_META[film.verdict].label : 'Logged'}
+            </span>
             {#if film.verdict === 'standout'}
               <span class="verdict-badge is-standout" title="Standout">
                 <svg
@@ -642,7 +645,7 @@
             onclick={(event) => openDetail(film.slug, event.currentTarget)}
             aria-label={`Inspect ${film.title} (${film.year})`}
           >
-            <span class="sr-poster-wrap">
+            <span class="sr-poster-wrap" data-film-card={film.slug}>
               {#if film.poster}
                 <img
                   src={film.poster}
@@ -780,9 +783,6 @@
       transition:fade={{ duration: 190, easing: cubicOut }}
       onclick={(e) => {
         if (e.target === e.currentTarget) closeDetail();
-      }}
-      onkeydown={(e) => {
-        if (e.key === 'Escape') closeDetail();
       }}
     >
       <div

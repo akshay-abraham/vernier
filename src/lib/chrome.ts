@@ -145,8 +145,11 @@ function bootGlobalLightbox(): void {
   const animatePhoto = (opening: boolean) => {
     motion?.cancel();
     const transform = cardTransform(origin, canvas);
-    if (!transform) return;
-    motion = canvas.animate(
+    if (!transform) {
+      motion = undefined;
+      return;
+    }
+    const anim = canvas.animate(
       [{ transform: transform(0) }, { transform: transform(1) }],
       {
         duration: opening ? 260 : 175,
@@ -154,6 +157,18 @@ function bootGlobalLightbox(): void {
         easing: 'cubic-bezier(.22,1,.36,1)',
         fill: 'forwards',
       }
+    );
+    motion = anim;
+    anim.addEventListener(
+      'finish',
+      () => {
+        if (motion !== anim) return;
+        if (opening) {
+          anim.cancel();
+          motion = undefined;
+        }
+      },
+      { once: true }
     );
   };
   let restoreFocus: (() => void) | undefined;
@@ -226,9 +241,19 @@ function bootGlobalLightbox(): void {
     }
   };
 
+  const endDrag = (pointerId?: number) => {
+    if (!dragging) return;
+    dragging = false;
+    canvas.removeAttribute('data-dragging');
+    if (pointerId !== undefined && img.hasPointerCapture(pointerId)) {
+      img.releasePointerCapture(pointerId);
+    }
+  };
+
   const close = () => {
     if (!isOpen) return;
     isOpen = false;
+    endDrag();
     animatePhoto(false);
     restoreFocus?.();
     restoreFocus = undefined;
@@ -238,7 +263,12 @@ function bootGlobalLightbox(): void {
     delete document.documentElement.dataset.vernierModalOpen;
     document.body.style.overflow = '';
     window.setTimeout(() => {
-      if (!isOpen) resetZoom();
+      if (!isOpen) {
+        motion?.cancel();
+        motion = undefined;
+        origin = null;
+        resetZoom();
+      }
     }, 240);
   };
 
@@ -263,7 +293,10 @@ function bootGlobalLightbox(): void {
       if (!isOpen) return;
       lb.setAttribute('data-open', 'true');
       animatePhoto(true);
-      restoreFocus ??= containModalFocus(lb);
+      restoreFocus ??= containModalFocus(
+        lb,
+        document.getElementById('glbClose')
+      );
     });
   });
 
@@ -328,11 +361,7 @@ function bootGlobalLightbox(): void {
 
   img.addEventListener('pointerup', (e) => {
     if (dragging) {
-      dragging = false;
-      canvas.removeAttribute('data-dragging');
-      if (img.hasPointerCapture(e.pointerId)) {
-        img.releasePointerCapture(e.pointerId);
-      }
+      endDrag(e.pointerId);
       return;
     }
     const swipeDx = e.clientX - touchStartX;
@@ -348,6 +377,9 @@ function bootGlobalLightbox(): void {
     }
   });
 
+  img.addEventListener('pointercancel', (e) => endDrag(e.pointerId));
+  img.addEventListener('lostpointercapture', () => endDrag());
+
   img.addEventListener('click', () => {
     if (didDrag) {
       didDrag = false;
@@ -361,6 +393,7 @@ function bootGlobalLightbox(): void {
   // Click empty dark stage backdrop to close
   document.getElementById('glbStage')?.addEventListener('click', (e) => {
     if (e.target === e.currentTarget || e.target === canvas) {
+      foley.drawer(false);
       close();
     }
   });
@@ -400,8 +433,11 @@ function bootGlobalLightbox(): void {
     }
   });
 
-  // Close cleanly on route transition
-  document.addEventListener('astro:before-preparation', close);
+  // Close cleanly and drop detached references on route swap
+  document.addEventListener('astro:before-swap', () => {
+    close();
+    origin = null;
+  });
 }
 
 export function bootVernierChrome(): void {
@@ -429,6 +465,51 @@ export function bootVernierChrome(): void {
   window.addEventListener('keydown', unlockAudio, {
     once: true,
     passive: true,
+  });
+
+  // 0. Show keyboard focus rings only when navigating intentionally by keyboard.
+  let kbdNavActive = false;
+  const KBD_NAV_KEYS = new Set([
+    'Tab',
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'Home',
+    'End',
+    'PageUp',
+    'PageDown',
+  ]);
+  const setKbdNav = (active: boolean) => {
+    if (kbdNavActive === active) return;
+    kbdNavActive = active;
+    if (active) document.documentElement.dataset.kbdNav = 'true';
+    else delete document.documentElement.dataset.kbdNav;
+  };
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || !KBD_NAV_KEYS.has(e.key))
+        return;
+      const target = e.target as HTMLElement | null;
+      const isTextInput =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable);
+      if (e.key !== 'Tab' && isTextInput) return;
+      setKbdNav(true);
+    },
+    true
+  );
+  const clearKbdNav = () => setKbdNav(false);
+  window.addEventListener('pointerdown', clearKbdNav, {
+    capture: true,
+    passive: true,
+  });
+  window.addEventListener('wheel', clearKbdNav, { passive: true });
+  document.addEventListener('astro:after-swap', () => {
+    if (kbdNavActive) document.documentElement.dataset.kbdNav = 'true';
   });
 
   // 1. Mount persistent orchestrated field canvas & Stage 2 interactive compass surfaces
@@ -536,6 +617,10 @@ export function bootVernierChrome(): void {
     { passive: true }
   );
 
+  document.addEventListener('astro:before-swap', () => {
+    lastHoveredEl = null;
+  });
+
   document.addEventListener('focusin', (event) => {
     const hit = event.target;
     if (
@@ -576,13 +661,21 @@ export function bootVernierChrome(): void {
     safetyTimer = null;
   };
 
-  const applyMobVisual = (expanded: boolean) => {
+  const applyMobVisual = (expanded: boolean, interactive = expanded) => {
+    if (
+      !interactive &&
+      mobLinks &&
+      document.activeElement instanceof HTMLElement &&
+      mobLinks.contains(document.activeElement)
+    ) {
+      document.activeElement.blur();
+    }
     mobPill?.setAttribute('data-expanded', String(expanded));
     header?.setAttribute('data-mobile-nav-open', String(expanded));
     mobToggle?.setAttribute('aria-expanded', String(mobOpen));
-    mobLinks?.setAttribute('aria-hidden', String(!expanded));
+    mobLinks?.setAttribute('aria-hidden', String(!interactive));
     mobLinks?.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => {
-      a.tabIndex = expanded ? 0 : -1;
+      a.tabIndex = interactive ? 0 : -1;
     });
   };
 
@@ -613,13 +706,41 @@ export function bootVernierChrome(): void {
   });
 
   mobAnchor?.addEventListener('pointerdown', resetInactivity);
+  mobAnchor?.addEventListener('focusin', resetInactivity);
+  mobAnchor?.addEventListener('keydown', resetInactivity);
+
+  mobLinks?.addEventListener('click', (e) => {
+    const link = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>(
+      'a[data-nav-href]'
+    );
+    if (!link || !mobOpen) return;
+    const href = link.dataset.navHref ?? '';
+    if (isNavActive(window.location.pathname, href)) {
+      mobOpen = false;
+      if (inactivityTimer) clearTimeout(inactivityTimer);
+      applyMobVisual(false);
+    }
+  });
 
   document.addEventListener('pointerdown', (e) => {
     if (!mobOpen || !mobAnchor) return;
     if (!mobAnchor.contains(e.target as Node)) {
       mobOpen = false;
+      if (inactivityTimer) clearTimeout(inactivityTimer);
       applyMobVisual(false);
     }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !mobOpen) return;
+    e.preventDefault();
+    clearFlourishTimers();
+    if (inactivityTimer) clearTimeout(inactivityTimer);
+    mobOpen = false;
+    mobFlourishing = false;
+    foley.drawer(false);
+    applyMobVisual(false);
+    mobToggle?.focus({ preventScroll: true });
   });
 
   mobPill?.addEventListener('transitionend', (e) => {
@@ -632,16 +753,17 @@ export function bootVernierChrome(): void {
 
   const triggerMobileFlourish = () => {
     if (window.innerWidth > 900) return;
+    const alreadyExpanded = mobPill?.getAttribute('data-expanded') === 'true';
     clearFlourishTimers();
     mobOpen = false;
     if (inactivityTimer) clearTimeout(inactivityTimer);
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
-    if (!mobFlourishing) awaitingExpandEnd = !reduced;
+    if (!mobFlourishing) awaitingExpandEnd = !reduced && !alreadyExpanded;
     mobFlourishing = true;
-    applyMobVisual(true);
-    if (reduced) {
+    applyMobVisual(true, false);
+    if (reduced || alreadyExpanded) {
       dwellTimer = setTimeout(collapseFlourish, DWELL_MS);
     } else {
       safetyTimer = setTimeout(collapseFlourish, SAFETY_NET_MS);

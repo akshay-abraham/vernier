@@ -110,12 +110,14 @@ export function bootJourneyViewfinder(): void {
     slides.forEach((el, i) =>
       el.setAttribute('data-active', String(i === activeIndex))
     );
-    thumbs.forEach((el, i) =>
-      el.setAttribute('data-active', String(i === activeIndex))
-    );
-    mobDots.forEach((el, i) =>
-      el.setAttribute('data-active', String(i === activeIndex))
-    );
+    thumbs.forEach((el, i) => {
+      el.setAttribute('data-active', String(i === activeIndex));
+      el.setAttribute('aria-pressed', String(i === activeIndex));
+    });
+    mobDots.forEach((el, i) => {
+      el.setAttribute('data-active', String(i === activeIndex));
+      el.setAttribute('aria-pressed', String(i === activeIndex));
+    });
 
     const activeSlide = slides[activeIndex];
     if (frameHud) {
@@ -258,10 +260,14 @@ export function bootJourneyViewfinder(): void {
 
   signal.addEventListener('abort', () => {
     if (rafId) window.cancelAnimationFrame(rafId);
+    if (vfShutterTimer) {
+      window.clearTimeout(vfShutterTimer);
+      vfShutterTimer = null;
+    }
   });
 
   document.addEventListener(
-    'astro:before-preparation',
+    'astro:before-swap',
     () => {
       if (vfAbort === controller) {
         controller.abort();

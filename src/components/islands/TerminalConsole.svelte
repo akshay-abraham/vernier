@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { navigate } from 'astro:transitions/client';
   import { onMount, tick } from 'svelte';
   import { cubicOut } from 'svelte/easing';
   import { fade, scale } from 'svelte/transition';
   import { getFoley } from '@/lib/foley';
+  import { containModalFocus } from '@/lib/modal-focus';
   import {
     executeTerminalCommand,
     getInlineGhostSuggestion,
@@ -52,6 +54,39 @@
       : ''
   );
 
+  const MAX_ENTRIES = 120;
+
+  function pushEntries(...next: HistoryEntry[]) {
+    entries = [...entries, ...next].slice(-MAX_ENTRIES);
+  }
+
+  function hasBlockingOverlay(): boolean {
+    if (typeof document === 'undefined') return false;
+    const ds = document.documentElement.dataset;
+    return ds.vernierModalOpen === 'true' || ds.vernierBoot === 'armed';
+  }
+
+  function trapTerminalFocus(node: HTMLElement) {
+    const restore = containModalFocus(node, inputEl);
+    return {
+      destroy() {
+        restore();
+      },
+    };
+  }
+
+  $effect(() => {
+    if (typeof document === 'undefined') return;
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      return () => {
+        if (document.documentElement.dataset.vernierModalOpen !== 'true') {
+          document.body.style.overflow = '';
+        }
+      };
+    }
+  });
+
   function isDesktopCapable(): boolean {
     if (typeof window === 'undefined') return false;
     return (
@@ -68,7 +103,7 @@
   }
 
   async function openWindow() {
-    if (!isDesktopCapable() || pending) return;
+    if (!isDesktopCapable() || pending || hasBlockingOverlay()) return;
     if (!snapshot) {
       const controller = new AbortController();
       pending = controller;
@@ -157,16 +192,13 @@
     if (result.clear) {
       entries = [];
     } else {
-      entries = [
-        ...entries,
-        {
-          id: seq++,
-          command: trimmed,
-          cwd: prevCwd,
-          exitCode: result.exitCode,
-          lines: result.lines,
-        },
-      ];
+      pushEntries({
+        id: seq++,
+        command: trimmed,
+        cwd: prevCwd,
+        exitCode: result.exitCode,
+        lines: result.lines,
+      });
     }
 
     input = '';
@@ -198,11 +230,19 @@
     }
 
     if (result.close) {
-      isOpen = false;
+      closeWindow();
     }
 
     if (result.navigate && typeof window !== 'undefined') {
-      window.location.href = result.navigate;
+      if (
+        result.external ||
+        /^https?:\/\//i.test(result.navigate) ||
+        result.navigate.endsWith('.pdf')
+      ) {
+        window.open(result.navigate, '_blank', 'noopener,noreferrer');
+      } else {
+        void navigate(result.navigate);
+      }
       return;
     }
 
@@ -244,10 +284,12 @@
     } else if (e.ctrlKey && e.key.toLowerCase() === 'c') {
       e.preventDefault();
       if (input) {
-        entries = [
-          ...entries,
-          { id: seq++, command: `${input}^C`, exitCode: 1, lines: [] },
-        ];
+        pushEntries({
+          id: seq++,
+          command: `${input}^C`,
+          exitCode: 1,
+          lines: [],
+        });
         input = '';
         void focusAndScroll();
       }
@@ -282,18 +324,15 @@
         input = matches[0];
         getFoley().tick();
       } else if (matches.length > 1) {
-        entries = [
-          ...entries,
-          {
-            id: seq++,
-            lines: [
-              {
-                kind: 'muted',
-                text: matches.slice(0, 12).join('   '),
-              },
-            ],
-          },
-        ];
+        pushEntries({
+          id: seq++,
+          lines: [
+            {
+              kind: 'muted',
+              text: matches.slice(0, 12).join('   '),
+            },
+          ],
+        });
         void focusAndScroll();
       }
     } else if (e.key === 'Escape') {
@@ -305,8 +344,14 @@
   onMount(() => {
     const onToggle = () => toggleWindow();
     const onOpen = () => openWindow();
+    const onResize = () => {
+      if ((isOpen || pending) && !isDesktopCapable()) {
+        closeWindow();
+      }
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || !isDesktopCapable()) return;
+      if (!isOpen && hasBlockingOverlay()) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         toggleWindow();
@@ -349,14 +394,16 @@
     window.addEventListener('vernier:terminal-toggle', onToggle);
     window.addEventListener('vernier:terminal-open', onOpen);
     window.addEventListener('keydown', onKey);
-    document.addEventListener('astro:before-preparation', closeWindow);
+    window.addEventListener('resize', onResize, { passive: true });
+    document.addEventListener('astro:before-swap', closeWindow);
 
     return () => {
       pending?.abort();
       window.removeEventListener('vernier:terminal-toggle', onToggle);
       window.removeEventListener('vernier:terminal-open', onOpen);
       window.removeEventListener('keydown', onKey);
-      document.removeEventListener('astro:before-preparation', closeWindow);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('astro:before-swap', closeWindow);
     };
   });
 </script>
@@ -370,6 +417,7 @@
   ></div>
 
   <section
+    use:trapTerminalFocus
     class="kde-term-window"
     class:is-expanded={isExpanded}
     role="dialog"

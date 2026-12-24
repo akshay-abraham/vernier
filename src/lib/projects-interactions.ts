@@ -62,7 +62,7 @@ export function bootProjectsCatalog(): void {
       const url = new URL(window.location.href);
       if (target === 'all') url.searchParams.delete('discipline');
       else url.searchParams.set('discipline', target);
-      window.history.replaceState({}, '', url.toString());
+      window.history.replaceState(window.history.state, '', url.toString());
     });
   });
 

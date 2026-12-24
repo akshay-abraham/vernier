@@ -78,7 +78,7 @@ export function buildTerminalSnapshot(
         year: f.year,
         director: f.director,
         mediaType: f.mediaType,
-        featured: f.featured,
+        featured: f.verdict === 'standout',
       })),
     },
   };

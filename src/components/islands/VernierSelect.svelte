@@ -35,6 +35,18 @@
     options.find((opt) => opt.value === value) ?? options[0]
   );
   const isFiltered = $derived(value !== defaultValue);
+  let focusedIdx = $state(-1);
+
+  $effect(() => {
+    if (isOpen) {
+      focusedIdx = Math.max(
+        0,
+        options.findIndex((o) => o.value === value)
+      );
+    } else {
+      focusedIdx = -1;
+    }
+  });
 
   function handleSelect(nextVal: string) {
     getFoley().tick(1.1);
@@ -51,10 +63,13 @@
       return;
     }
 
-    const currentIdx = Math.max(
-      0,
-      options.findIndex((o) => o.value === value)
-    );
+    const baseIdx =
+      focusedIdx >= 0
+        ? focusedIdx
+        : Math.max(
+            0,
+            options.findIndex((o) => o.value === value)
+          );
 
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -63,17 +78,28 @@
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       getFoley().tick(1.05);
-      const next = options[(currentIdx + 1) % options.length];
-      if (next) onSelect(next.value);
+      focusedIdx = (baseIdx + 1) % options.length;
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       getFoley().tick(0.95);
-      const prev = options[(currentIdx - 1 + options.length) % options.length];
-      if (prev) onSelect(prev.value);
-    } else if (e.key === 'Enter') {
+      focusedIdx = (baseIdx - 1 + options.length) % options.length;
+    } else if (e.key === 'Home') {
       e.preventDefault();
-      getFoley().drawer(false);
-      onToggle('');
+      getFoley().tick(0.95);
+      focusedIdx = 0;
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      getFoley().tick(1.05);
+      focusedIdx = options.length - 1;
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const chosen = options[baseIdx];
+      if (chosen) {
+        handleSelect(chosen.value);
+      } else {
+        getFoley().drawer(false);
+        onToggle('');
+      }
     }
   }
 </script>
@@ -90,6 +116,9 @@
     aria-label={ariaLabel}
     aria-haspopup="listbox"
     aria-expanded={isOpen}
+    aria-activedescendant={isOpen && focusedIdx >= 0
+      ? `vs-${id}-opt-${focusedIdx}`
+      : undefined}
     onclick={(e) => {
       e.stopPropagation();
       getFoley().drawer(!isOpen);
@@ -127,13 +156,15 @@
       onclick={(e) => e.stopPropagation()}
       onkeydown={handleKeydown}
     >
-      {#each options as opt (opt.value)}
+      {#each options as opt, optIdx (opt.value)}
         {@const active = opt.value === value}
         <button
+          id={`vs-${id}-opt-${optIdx}`}
           type="button"
           role="option"
           class="vs-option"
           class:is-selected={active}
+          class:is-focused={optIdx === focusedIdx}
           aria-selected={active}
           onclick={() => handleSelect(opt.value)}
         >

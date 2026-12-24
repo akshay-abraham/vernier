@@ -249,6 +249,6 @@ const linksJsonLd = {
       }
     }
     document.addEventListener('astro:page-load', bootLinksPage);
-    bootLinksPage();
+    if (document.readyState === 'complete') bootLinksPage();
   </script>
 </AtelierLayout>

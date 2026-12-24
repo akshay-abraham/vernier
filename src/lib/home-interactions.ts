@@ -1,8 +1,7 @@
 import { reelLevel } from './projector';
 import { getFoley } from '@/lib/foley';
 
-let stackScrollCleanup: (() => void) | null = null;
-let orgPopoverCleanup: (() => void) | null = null;
+let homeAbort: AbortController | null = null;
 
 // Coalesce high-frequency pointer events and keep layout reads ahead of style writes.
 function bindCardTilt(
@@ -42,9 +41,34 @@ function bindCardTilt(
 
 export function bootHomeCover(): void {
   if (typeof window === 'undefined') return;
+  if (
+    !document.getElementById('specimenCard') &&
+    !document.getElementById('portal')
+  ) {
+    return;
+  }
+
+  if (homeAbort) {
+    homeAbort.abort();
+    homeAbort = null;
+  }
+  const controller = new AbortController();
+  const { signal } = controller;
+  homeAbort = controller;
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      if (homeAbort === controller) {
+        controller.abort();
+        homeAbort = null;
+      }
+    },
+    { once: true, signal }
+  );
 
   const foley = getFoley();
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const isReduced = () => motionQuery.matches;
   const finePointer = window.matchMedia('(any-hover: hover)').matches;
 
   // Click confirms release. Cancelled gestures never trigger the snap.
@@ -69,7 +93,7 @@ export function bootHomeCover(): void {
     card &&
     face &&
     finePointer &&
-    !reduced &&
+    !isReduced() &&
     card.dataset.bound !== 'true'
   ) {
     card.dataset.bound = 'true';
@@ -135,22 +159,30 @@ export function bootHomeCover(): void {
   });
 
   // 4. Scroll-Driven Sticky Dossier Depth Animation (Desktop + Mobile)
-  if (stackScrollCleanup) {
-    stackScrollCleanup();
-    stackScrollCleanup = null;
-  }
-
   const dossierCards = Array.from(
     document.querySelectorAll<HTMLElement>('.dossier-card')
   );
-  if (dossierCards.length > 1 && !reduced) {
+  if (dossierCards.length > 1) {
     let rafId = 0;
     const lastScales = dossierCards.map(() => '1');
     let seated = -1;
     let playSeat = false;
 
+    const resetScales = () => {
+      dossierCards.forEach((c, i) => {
+        if (lastScales[i] !== '1') {
+          lastScales[i] = '1';
+          c.style.setProperty('--stack-scale', '1');
+        }
+      });
+    };
+
     const updateStackDepth = () => {
       rafId = 0;
+      if (isReduced()) {
+        resetScales();
+        return;
+      }
       const vh = window.innerHeight || 800;
       const bounds = dossierCards.map((card) => card.getBoundingClientRect());
       // A small dead zone prevents repeated clicks at the same scroll boundary.
@@ -193,25 +225,17 @@ export function bootHomeCover(): void {
       if (!rafId) rafId = window.requestAnimationFrame(updateStackDepth);
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    updateStackDepth();
-
-    stackScrollCleanup = () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-    document.addEventListener(
-      'astro:before-preparation',
+    window.addEventListener('scroll', onScroll, { passive: true, signal });
+    window.addEventListener('resize', onScroll, { passive: true, signal });
+    motionQuery.addEventListener('change', onScroll, { signal });
+    signal.addEventListener(
+      'abort',
       () => {
-        if (stackScrollCleanup) {
-          stackScrollCleanup();
-          stackScrollCleanup = null;
-        }
+        if (rafId) window.cancelAnimationFrame(rafId);
       },
       { once: true }
     );
+    updateStackDepth();
   }
 
   // 5. GitHub Oscillograph Crosshair Inspector, Mobile Matrix Scroll-to-Latest & Mobile Org Tap Popups
@@ -256,27 +280,27 @@ export function bootHomeCover(): void {
     matrixScroll.scrollLeft = matrixScroll.scrollWidth;
   }
 
-  if (orgPopoverCleanup) {
-    orgPopoverCleanup();
-    orgPopoverCleanup = null;
-  }
-
   const orgItems = Array.from(
     document.querySelectorAll<HTMLElement>('[data-gh-org]')
   );
   if (orgItems.length > 0) {
-    const closeAllOrgs = (silent = false) => {
+    const closeAllOrgs = (silent = false, restoreFocus = false) => {
+      let activeTrigger: HTMLElement | null = null;
       let hadOpen = false;
       for (const item of orgItems) {
         if (item.getAttribute('data-open') === 'true') {
           hadOpen = true;
           item.setAttribute('data-open', 'false');
-          item
-            .querySelector('[data-gh-org-trigger]')
-            ?.setAttribute('aria-expanded', 'false');
+          const tr = item.querySelector<HTMLElement>('[data-gh-org-trigger]');
+          tr?.setAttribute('aria-expanded', 'false');
+          if (!activeTrigger && tr) activeTrigger = tr;
         }
       }
       if (hadOpen && !silent) foley.drawer(false);
+      if (restoreFocus && activeTrigger?.isConnected) {
+        activeTrigger.focus({ preventScroll: true });
+      }
+      return hadOpen;
     };
 
     orgItems.forEach((item) => {
@@ -312,7 +336,7 @@ export function bootHomeCover(): void {
         closeBtn.dataset.boundOrg = 'true';
         closeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          closeAllOrgs(false);
+          closeAllOrgs(false, true);
         });
       }
     });
@@ -322,21 +346,14 @@ export function bootHomeCover(): void {
       if (target?.closest('[data-gh-org]')) return;
       closeAllOrgs(false);
     };
-
-    document.addEventListener('pointerdown', onDocPointerDown);
-    orgPopoverCleanup = () => {
-      document.removeEventListener('pointerdown', onDocPointerDown);
+    const onDocKeydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && closeAllOrgs(false, true)) {
+        e.preventDefault();
+      }
     };
-    document.addEventListener(
-      'astro:before-preparation',
-      () => {
-        if (orgPopoverCleanup) {
-          orgPopoverCleanup();
-          orgPopoverCleanup = null;
-        }
-      },
-      { once: true }
-    );
+
+    document.addEventListener('pointerdown', onDocPointerDown, { signal });
+    document.addEventListener('keydown', onDocKeydown, { signal });
   }
 
   const ghCells = document.querySelectorAll<HTMLButtonElement>('[data-gh-day]');
@@ -495,7 +512,7 @@ export function bootHomeCover(): void {
       if (
         printCard &&
         finePointer &&
-        !reduced &&
+        !isReduced() &&
         printCard.dataset.cardBound !== 'true'
       ) {
         printCard.dataset.cardBound = 'true';
@@ -657,17 +674,21 @@ export function bootHomeCover(): void {
     );
   }
 
-  // 8. Contact Portal Copy Email
+  // 8. Contact Portal Copy Email (scoped strictly to Home portal)
   document
-    .querySelectorAll<HTMLButtonElement>('[data-copy-email]')
+    .querySelectorAll<HTMLButtonElement>('#portal [data-copy-email]')
     .forEach((btn) => {
       if (btn.dataset.bound === 'true') return;
       btn.dataset.bound = 'true';
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const email = btn.dataset.copyEmail ?? '';
         foley.confirm();
-        navigator.clipboard?.writeText(email).catch(() => undefined);
-        window.__vernierToast?.(`Copied ${email}`);
+        try {
+          await navigator.clipboard.writeText(email);
+          window.__vernierToast?.(`Copied ${email}`);
+        } catch {
+          window.__vernierToast?.(email);
+        }
       });
     });
 }

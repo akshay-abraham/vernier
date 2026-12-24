@@ -65,5 +65,6 @@ const homeJsonLd = [
   <script>
     import { bootHomeCover } from '@/lib/home-interactions';
     document.addEventListener('astro:page-load', bootHomeCover);
+    if (document.readyState === 'complete') bootHomeCover();
   </script>
 </AtelierLayout>

@@ -50,6 +50,8 @@ export function bootShutter() {
   const foley = getFoley();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let reset: number | undefined;
+  let navSeq = 0;
+  let cancelArmedBoot: (() => void) | undefined;
 
   const open = (state: 'opening' | 'release') => {
     clearTimeout(reset);
@@ -58,22 +60,43 @@ export function bootShutter() {
     triggerPageEnterLift();
   };
 
+  const recoverClosed = (id: number) => {
+    queueMicrotask(() => {
+      if (id === navSeq && shutter.dataset.state === 'closing') {
+        clearTimeout(reset);
+        delete shutter.dataset.state;
+      }
+    });
+  };
+
   document.addEventListener('astro:before-preparation', (event) => {
+    cancelArmedBoot?.();
     foley.paperSweep('close');
     if (reduced.matches) return;
     clearTimeout(reset);
+    const id = ++navSeq;
     const navigation = event as Event & {
       to: URL;
       loader: () => Promise<void>;
+      signal?: AbortSignal;
     };
     label.textContent = destinationLabel(navigation.to.pathname);
     shutter.dataset.state = 'closing';
+    navigation.signal?.addEventListener('abort', () => recoverClosed(id), {
+      once: true,
+    });
     const load = navigation.loader;
     navigation.loader = async () => {
-      await Promise.all([
-        load(),
-        new Promise((resolve) => setTimeout(resolve, CLOSE_MS)),
-      ]);
+      try {
+        await Promise.all([
+          load(),
+          new Promise((resolve) => setTimeout(resolve, CLOSE_MS)),
+        ]);
+      } finally {
+        if (navigation.defaultPrevented || navigation.signal?.aborted) {
+          recoverClosed(id);
+        }
+      }
     };
   });
 
@@ -93,14 +116,19 @@ export function bootShutter() {
   button.focus({ preventScroll: true });
 
   const controls = new AbortController();
-  const release = (withSound: boolean) => {
-    if (controls.signal.aborted) return;
-    controls.abort();
+  const clearBootChrome = () => {
     clearTimeout(timer);
+    if (document.activeElement === button) button.blur();
     button.disabled = true;
     shutter.setAttribute('aria-hidden', 'true');
     delete shutter.dataset.prompt;
     delete root.dataset.vernierBoot;
+    cancelArmedBoot = undefined;
+  };
+  const release = (withSound: boolean) => {
+    if (controls.signal.aborted) return;
+    controls.abort();
+    clearBootChrome();
     open('release');
 
     try {
@@ -109,7 +137,7 @@ export function bootShutter() {
       // The shutter still works when storage is unavailable.
     }
     if (withSound) {
-      if (!foley.isEnabled()) foley.setEnabled(true);
+      if (!foley.isEnabled()) foley.setEnabled(true, { silent: true });
       foley.bootOpen();
     }
     window.dispatchEvent(
@@ -123,12 +151,42 @@ export function bootShutter() {
     );
   };
 
+  cancelArmedBoot = () => {
+    if (controls.signal.aborted) return;
+    controls.abort();
+    clearBootChrome();
+    try {
+      sessionStorage.setItem('vernier:entered', '1');
+    } catch {
+      // Ignore storage restrictions.
+    }
+  };
+
   const timer = window.setTimeout(() => release(false), ENTRY_WAIT_MS);
   const { signal } = controls;
-  shutter.addEventListener('click', () => release(true), { signal });
+  shutter.addEventListener(
+    'click',
+    (event) => {
+      event.stopPropagation();
+      release(true);
+    },
+    { signal }
+  );
   window.addEventListener(
     'keydown',
     (event) => {
+      if (
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      )
+        return;
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        button.focus({ preventScroll: true });
+        return;
+      }
       if (
         event.key === 'Enter' ||
         event.key === ' ' ||

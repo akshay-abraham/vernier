@@ -100,6 +100,7 @@ export interface TerminalResult {
   clear?: boolean;
   close?: boolean;
   navigate?: string;
+  external?: boolean;
   sfx?: 'on' | 'off' | 'toggle';
   pulse?: boolean;
   companion?: string;
@@ -1379,8 +1380,15 @@ export function executeTerminalCommand(
       }
     }
 
-    if (argLower === 'awards.md' && currentSegs[0] === 'journey') {
+    if (
+      (argLower === 'awards.md' || argLower === 'timeline.log') &&
+      currentSegs[0] === 'journey'
+    ) {
       return executeTerminalCommand('awards', snapshot, currentCwd);
+    }
+
+    if (argLower === 'patchbay.toml' && currentSegs[0] === 'skills') {
+      return executeTerminalCommand('skills', snapshot, currentCwd);
     }
 
     if (argLower === 'profiles.toml' && currentSegs[0] === 'links') {
@@ -1389,6 +1397,30 @@ export function executeTerminalCommand(
 
     if (argLower === 'standouts.log' && currentSegs[0] === 'watch') {
       return executeTerminalCommand('watch standout', snapshot, currentCwd);
+    }
+
+    if (argLower === 'archive.json' && currentSegs[0] === 'watch') {
+      return executeTerminalCommand('watch', snapshot, currentCwd);
+    }
+
+    if (argLower === 'summary.txt' && currentSegs[0] === 'resume') {
+      return executeTerminalCommand('whoami', snapshot, currentCwd);
+    }
+
+    if (
+      (argLower === 'live.url' || argLower === 'repo.url') &&
+      currentSegs.length === 2 &&
+      currentSegs[0] === 'projects'
+    ) {
+      const proj = snapshot.projects.find((p) => p.id === currentSegs[1]);
+      const url = argLower === 'live.url' ? proj?.website : proj?.github;
+      if (url) {
+        return {
+          exitCode: 0,
+          cwd: currentCwd,
+          lines: [{ kind: 'link', text: url, href: url, external: true }],
+        };
+      }
     }
 
     if (!argLower) {
@@ -1449,6 +1481,27 @@ export function executeTerminalCommand(
         navigate: targetHref,
         close: true,
       };
+    }
+
+    const localEntry = getDirectoryEntries(currentSegs, snapshot).find(
+      (entry) => entry.name.toLowerCase() === argLower
+    );
+    if (localEntry?.href) {
+      return {
+        exitCode: 0,
+        cwd: currentCwd,
+        lines: [{ kind: 'success', text: `opening ${localEntry.href}` }],
+        navigate: localEntry.href,
+        external: localEntry.external,
+        close: !localEntry.external,
+      };
+    }
+    if (localEntry && localEntry.type === 'file') {
+      return executeTerminalCommand(
+        `cat ${localEntry.name}`,
+        snapshot,
+        currentCwd
+      );
     }
 
     const route = ROUTE_MAP[argLower];

@@ -58,6 +58,7 @@ class AtelierFoleyEngine {
   private lastCellAt = -Infinity;
   private noteEnds: number[] = [];
   private lastRippleAt = 0;
+  private visibilityBound = false;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -83,11 +84,12 @@ class AtelierFoleyEngine {
       !(accent && this.previousCue === 'swoop')
     )
       return;
-    const engine = this.ensureContext(true);
+    const engine = this.ensureContext(!direct);
     if (!engine) return;
     this.lastPetAt = stamp;
     this.previousCue = cue;
     this.stopCue?.();
+    this.stopCue = undefined;
     this.stopCue = voice(
       engine.ac,
       engine.out,
@@ -113,10 +115,11 @@ class AtelierFoleyEngine {
     this.ensureContext();
   }
 
-  public setEnabled(next: boolean): boolean {
+  public setEnabled(next: boolean, options?: { silent?: boolean }): boolean {
     this.enabled = next;
     if (!next) {
       this.stopCue?.();
+      this.stopCue = undefined;
       this.setTransport(0);
     }
     if (typeof window !== 'undefined') {
@@ -127,7 +130,7 @@ class AtelierFoleyEngine {
       }
     }
     this.listeners.forEach((fn) => fn(this.enabled));
-    if (next) this.confirm();
+    if (next && !options?.silent) this.confirm();
     return this.enabled;
   }
 
@@ -154,6 +157,15 @@ class AtelierFoleyEngine {
         .webkitAudioContext;
     if (!AudioCtx) return null;
 
+    if (this.ac?.state === 'closed') {
+      this.ac = null;
+      this.masterOut = null;
+      this.whiteNoise = null;
+      this.pinkNoise = null;
+      this.motor = undefined;
+      this.motorBuffer = undefined;
+    }
+
     if (!this.ac) {
       try {
         this.ac = new AudioCtx();
@@ -165,12 +177,22 @@ class AtelierFoleyEngine {
         if (this.ac?.state === 'running')
           this.setTransport(this.transportLevel);
       });
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden && this.ac?.state === 'running') {
-          this.stopCue?.();
-          void this.ac.suspend().catch(() => undefined);
-        }
-      });
+      if (!this.visibilityBound) {
+        this.visibilityBound = true;
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            this.stopCue?.();
+            this.stopCue = undefined;
+            this.motor?.stop(false);
+            this.motor = undefined;
+            if (this.ac?.state === 'running') {
+              void this.ac.suspend().catch(() => undefined);
+            }
+          } else if (this.enabled && this.ac?.state === 'suspended') {
+            void this.ac.resume().catch(() => undefined);
+          }
+        });
+      }
 
       const bus = this.ac.createGain();
       bus.gain.value = 0.96;
@@ -346,11 +368,11 @@ class AtelierFoleyEngine {
   /**
    * Crisp optical vernier encoder tick for fine stepping and list navigation.
    */
-  public tick(pitchScale = 1): void {
+  public tick(pitchScale = 1, offsetSec = 0): void {
     const engine = this.ensureContext();
     if (!engine) return;
     const { ac, out } = engine;
-    const now = ac.currentTime;
+    const now = ac.currentTime + offsetSec;
     const p = pitchScale * jitter(0.022);
 
     const src = ac.createBufferSource();
@@ -530,11 +552,8 @@ class AtelierFoleyEngine {
     const engine = this.ensureContext();
     if (!engine) return;
     const base = direction === 'in' ? 1.15 : direction === 'out' ? 0.86 : 1.0;
-    this.tick(base);
-    window.setTimeout(
-      () => this.tick(base * (direction === 'out' ? 0.92 : 1.08)),
-      32
-    );
+    this.tick(base, 0);
+    this.tick(base * (direction === 'out' ? 0.92 : 1.08), 0.032);
   }
 
   /**
@@ -774,7 +793,7 @@ class AtelierFoleyEngine {
    * Two-stage route transition split-shutter + drafting cotton paper sweep.
    */
   public paperSweep(phase: 'close' | 'open' = 'close'): void {
-    const engine = this.ensureContext();
+    const engine = this.ensureContext(phase === 'open');
     if (!engine) return;
     const { ac, out } = engine;
     const now = ac.currentTime;

@@ -1,5 +1,8 @@
 // Keep focus inside the overlay while leaving the page's existing inert regions intact.
-export function containModalFocus(dialog: HTMLElement) {
+export function containModalFocus(
+  dialog: HTMLElement,
+  initialFocus?: HTMLElement | null
+) {
   const trigger = document.activeElement;
   const controls = () =>
     Array.from(
@@ -15,6 +18,18 @@ export function containModalFocus(dialog: HTMLElement) {
     );
   const focusFirst = () =>
     (controls()[0] ?? dialog).focus({ preventScroll: true });
+  const focusInitial = () => {
+    if (
+      initialFocus &&
+      dialog.contains(initialFocus) &&
+      !initialFocus.matches(':disabled') &&
+      initialFocus.getClientRects().length
+    ) {
+      initialFocus.focus({ preventScroll: true });
+      return;
+    }
+    focusFirst();
+  };
   const onFocus = (event: FocusEvent) => {
     if (event.target instanceof Node && !dialog.contains(event.target))
       focusFirst();
@@ -35,7 +50,7 @@ export function containModalFocus(dialog: HTMLElement) {
   };
   document.addEventListener('focusin', onFocus);
   dialog.addEventListener('keydown', onKey);
-  focusFirst();
+  focusInitial();
   return () => {
     document.removeEventListener('focusin', onFocus);
     dialog.removeEventListener('keydown', onKey);
