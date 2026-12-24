@@ -540,15 +540,14 @@ export function bootHomeCover(): void {
           order[j] = tmp;
         }
         order.forEach((origIdx, newPos) => {
-          const code = `${String(newPos + 1).padStart(2, '0')}A`;
-          const pCell = primaryCells[origIdx];
-          const cCell = cloneCells[origIdx];
-          const pCode = pCell.querySelector('.film-edge-code');
-          const cCode = cCell.querySelector('.film-edge-code');
-          if (pCode) pCode.textContent = code;
-          if (cCode) cCode.textContent = code;
-          strips[0].appendChild(pCell);
-          strips[1].appendChild(cCell);
+          const code = String(newPos + 1).padStart(2, '0');
+          const cells = [primaryCells[origIdx], cloneCells[origIdx]];
+          cells.forEach((cell, i) => {
+            cell.querySelectorAll('[data-frame-number]').forEach((number) => {
+              number.textContent = code;
+            });
+            strips[i].appendChild(cell);
+          });
         });
       }
     }

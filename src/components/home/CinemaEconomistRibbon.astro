@@ -3,7 +3,7 @@ import EconomistWordmark from '@/components/icons/EconomistWordmark.astro';
 import { FEATURED_FILMS } from '@/lib/films';
 
 const reelFilms = FEATURED_FILMS;
-const perforations = Array.from({ length: 6 });
+const perforations = Array.from({ length: 4 });
 ---
 
 <section
@@ -59,7 +59,7 @@ const perforations = Array.from({ length: 6 });
               aria-hidden={dup === 1 ? 'true' : undefined}
             >
               {reelFilms.map((film, idx) => {
-                const frameCode = `${String(idx + 1).padStart(2, '0')}A`;
+                const frameCode = String(idx + 1).padStart(2, '0');
                 return (
                   <a
                     href="/watch"
@@ -69,6 +69,12 @@ const perforations = Array.from({ length: 6 });
                     data-foley="film"
                     title={`${film.title} (${film.year})`}
                   >
+                    <span class="film-edge-code" aria-hidden="true">
+                      <b>
+                        ◀ <span data-frame-number>{frameCode}</span>
+                      </b>
+                      <span>35MM · 4P</span>
+                    </span>
                     <span class="film-perf-strip top" aria-hidden="true">
                       {perforations.map(() => (
                         <i />
@@ -86,9 +92,6 @@ const perforations = Array.from({ length: 6 });
                         loading="lazy"
                         decoding="async"
                       />
-                      <em class="film-edge-code" aria-hidden="true">
-                        {frameCode}
-                      </em>
                       <span class="filmstrip-yr">{film.year}</span>
                     </span>
 
@@ -96,6 +99,17 @@ const perforations = Array.from({ length: 6 });
                       {perforations.map(() => (
                         <i />
                       ))}
+                    </span>
+                    <span
+                      class="film-edge-code film-edge-tail"
+                      aria-hidden="true"
+                    >
+                      <span>
+                        {film.year} · {film.mediaType === 'tv' ? 'TV' : 'CINE'}
+                      </span>
+                      <b>
+                        <span data-frame-number>{frameCode}</span>A
+                      </b>
                     </span>
                   </a>
                 );
