@@ -668,6 +668,11 @@ export function bootVernierChrome(): void {
   let lastPathname = window.location.pathname;
   let shutterResetTimer: ReturnType<typeof setTimeout> | null = null;
 
+  const destinationLabel = (path: string) => {
+    const dest = path.replace(/^\/+|\/+$/g, '').toUpperCase() || 'HOME';
+    return `VERNIER // ${dest}`;
+  };
+
   document.addEventListener('astro:before-preparation', (event) => {
     foley.paperSweep('close');
     const reduced = window.matchMedia(
@@ -676,9 +681,8 @@ export function bootVernierChrome(): void {
     if (reduced || !shutter) return;
     if (shutterResetTimer) clearTimeout(shutterResetTimer);
     const ev = event as Event & { to?: URL; loader?: () => Promise<void> };
-    const dest =
-      ev.to?.pathname.replace(/^\/+|\/+$/g, '').toUpperCase() || 'HOME';
-    if (shutterLabel) shutterLabel.textContent = `VERNIER // ${dest}`;
+    if (shutterLabel)
+      shutterLabel.textContent = destinationLabel(ev.to?.pathname ?? '/');
     shutter.setAttribute('data-state', 'closing');
 
     if (typeof ev.loader === 'function') {
@@ -733,6 +737,36 @@ export function bootVernierChrome(): void {
     const enter = shutter?.querySelector<HTMLButtonElement>(
       '.shutter-reticle-row'
     );
+    const reticle = shutter?.querySelector<HTMLElement>('.shutter-reticle');
+    // Only measure at phase changes. Keep the lettering at its natural size.
+    let morph: Animation | undefined;
+    function morphLabel(text: string, prompt: boolean) {
+      if (!shutter || !shutterLabel || !reticle) return;
+      const width = reticle.offsetWidth;
+      morph?.cancel();
+      shutter.toggleAttribute('data-prompt', prompt);
+      shutterLabel.textContent = text;
+      morph = reticle.animate(
+        [{ width: width + 'px' }, { width: reticle.offsetWidth + 'px' }],
+        {
+          duration: 160,
+          easing: 'ease-out',
+        }
+      );
+      shutterLabel.animate(
+        [
+          { opacity: 0, transform: 'translateY(3px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 110, easing: 'ease-out' }
+      );
+    }
+    const tap = window.matchMedia('(pointer: coarse)').matches;
+    morphLabel(
+      tap ? 'Tap anywhere to continue' : 'Click anywhere to continue',
+      true
+    );
+    enter?.setAttribute('aria-describedby', 'shutterHint');
     shutter?.removeAttribute('aria-hidden');
     if (enter) {
       enter.disabled = false;
@@ -764,6 +798,7 @@ export function bootVernierChrome(): void {
       }
 
       if (shutter) {
+        morphLabel(destinationLabel(window.location.pathname), false);
         shutter.setAttribute('data-state', 'release');
         delete document.documentElement.dataset.vernierBoot;
         shutterResetTimer = setTimeout(
@@ -802,7 +837,7 @@ export function bootVernierChrome(): void {
     );
     autoTimer = window.setTimeout(
       () => releaseBootShutter(false),
-      duration || 3200
+      duration || 2000
     );
   }
 }

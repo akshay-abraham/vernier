@@ -183,7 +183,14 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
             window.matchMedia &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           if (!reduced && !window.sessionStorage.getItem('vernier:entered')) {
-            document.documentElement.dataset.vernierBoot = 'armed';
+            const root = document.documentElement;
+            root.dataset.vernierBoot = 'armed';
+            // Never strand visitors if the interactive bundle fails to load.
+            setTimeout(() => {
+              if (!document.querySelector('#vernierShutter[data-prompt]')) {
+                delete root.dataset.vernierBoot;
+              }
+            }, 4500);
           }
         } catch {
           // Ignore storage restrictions
@@ -214,7 +221,7 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
 
     <div
       id="vernierShutter"
-      style="--entry-duration: 3200ms"
+      style="--entry-duration: 2000ms"
       class="vernier-shutter"
       aria-hidden="true"
       transition:persist="vernier-shutter"
@@ -224,16 +231,15 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
       <div class="shutter-reticle" id="vernierShutterReticle">
         <button type="button" disabled class="shutter-reticle-row">
           <BrandMark size={18} variant="glyph" />
-          <span id="vernierShutterLabel">Enter with sound</span>
+          <span id="vernierShutterLabel">In transit</span>
           <span class="shutter-audio-eq" aria-hidden="true">
             <i></i>
             <i></i>
             <i></i>
           </span>
         </button>
-        <span class="shutter-instruction">
-          Click or tap anywhere<span aria-hidden="true"> · </span>Opens
-          automatically
+        <span class="shutter-instruction" id="shutterHint">
+          Best with sound on
         </span>
         <span class="shutter-boot-bar" aria-hidden="true">
           <i></i>
