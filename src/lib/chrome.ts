@@ -738,20 +738,16 @@ export function bootVernierChrome(): void {
       '.shutter-reticle-row'
     );
     const reticle = shutter?.querySelector<HTMLElement>('.shutter-reticle');
-    // Only measure at phase changes. Keep the lettering at its natural size.
-    let morph: Animation | undefined;
-    function morphLabel(text: string, prompt: boolean) {
-      if (!shutter || !shutterLabel || !reticle) return;
+    const action = document.getElementById('shutterAction');
+    if (action && window.matchMedia('(pointer: coarse)').matches) {
+      action.textContent = 'Tap anywhere to continue';
+    }
+    if (shutterLabel && reticle) {
       const width = reticle.offsetWidth;
-      morph?.cancel();
-      shutter.toggleAttribute('data-prompt', prompt);
-      shutterLabel.textContent = text;
-      morph = reticle.animate(
+      shutterLabel.textContent = destinationLabel(window.location.pathname);
+      reticle.animate(
         [{ width: width + 'px' }, { width: reticle.offsetWidth + 'px' }],
-        {
-          duration: 160,
-          easing: 'ease-out',
-        }
+        { duration: 160, easing: 'ease-out' }
       );
       shutterLabel.animate(
         [
@@ -761,12 +757,7 @@ export function bootVernierChrome(): void {
         { duration: 110, easing: 'ease-out' }
       );
     }
-    const tap = window.matchMedia('(pointer: coarse)').matches;
-    morphLabel(
-      tap ? 'Tap anywhere to continue' : 'Click anywhere to continue',
-      true
-    );
-    enter?.setAttribute('aria-describedby', 'shutterHint');
+    shutter?.setAttribute('data-prompt', '');
     shutter?.removeAttribute('aria-hidden');
     if (enter) {
       enter.disabled = false;
@@ -798,7 +789,7 @@ export function bootVernierChrome(): void {
       }
 
       if (shutter) {
-        morphLabel(destinationLabel(window.location.pathname), false);
+        shutter.removeAttribute('data-prompt');
         shutter.setAttribute('data-state', 'release');
         delete document.documentElement.dataset.vernierBoot;
         shutterResetTimer = setTimeout(

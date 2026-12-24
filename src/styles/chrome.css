@@ -116,34 +116,72 @@ html[data-vernier-boot='armed'] .shutter-blade.bottom {
   gap: 11px;
 }
 
-.shutter-instruction,
-.shutter-audio-eq,
-.shutter-boot-bar {
-  display: none;
-}
-
-/* First-visit interactive audio-unlock entry state */
 html[data-vernier-boot='armed'] .vernier-shutter {
   pointer-events: auto;
   cursor: pointer;
 }
 
-/* Keep the same reticle geometry during entry, release and navigation. */
 .shutter-instruction {
+  display: none;
   position: absolute;
-  top: calc(100% + 14px);
-  width: min(300px, calc(100vw - 24px));
+  inset-inline: 12px;
+  bottom: calc(clamp(18px, 5vh, 56px) + env(safe-area-inset-bottom, 0px));
+  justify-items: center;
+  gap: 5px;
   color: var(--bg);
-  font: 500 12px/1.5 var(--font-body);
-  letter-spacing: normal;
-  text-transform: none;
+  font: 600 15px/1.4 var(--font-body);
   text-align: center;
 }
 
+.vernier-shutter[data-prompt] .shutter-instruction,
+.vernier-shutter[data-state='release'] .shutter-instruction {
+  display: grid;
+}
+
+.vernier-shutter[data-prompt] .shutter-instruction {
+  animation: shutterHintIn 180ms ease-out both;
+}
+
+@keyframes shutterHintIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.shutter-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #d6d0c5;
+  font: 500 12px/1.5 var(--font-body);
+}
+
+.shutter-audio-eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--vermilion);
+}
+
+.shutter-audio-eq i {
+  width: 2px;
+  height: 11px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: eqBounce 680ms ease-in-out infinite alternate;
+}
+
+.shutter-audio-eq i:nth-child(2) {
+  animation-delay: -230ms;
+}
+.shutter-audio-eq i:nth-child(3) {
+  animation-delay: -460ms;
+}
+
 .shutter-boot-bar {
-  position: absolute;
-  top: calc(100% + 42px);
-  width: 56px;
+  margin-top: 9px;
+  width: 64px;
   height: 2px;
   background: var(--hairline-light);
 }
@@ -153,70 +191,17 @@ html[data-vernier-boot='armed'] .vernier-shutter {
   height: 100%;
   background: var(--vermilion);
   transform-origin: left;
+  animation: vernierBootCountdown var(--entry-duration) linear forwards;
 }
 
-.shutter-audio-eq {
-  align-items: center;
-  gap: 2px;
-  color: var(--vermilion);
+.shutter-reticle-row:focus-visible {
+  outline: none;
 }
 
-.shutter-audio-eq i {
-  width: 2px;
-  height: 12px;
-  border-radius: 2px;
-  background: currentColor;
-}
-
-.vernier-shutter .shutter-audio-eq i:nth-child(2) {
-  animation-delay: -230ms;
-}
-
-.vernier-shutter .shutter-audio-eq i:nth-child(3) {
-  animation-delay: -460ms;
-}
-
-.vernier-shutter[data-state='release'] .shutter-reticle {
-  animation: shutterDestination 320ms var(--ease-mechanical) both;
-}
-
-@keyframes shutterDestination {
-  0%,
-  56% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-}
-
-.vernier-shutter[data-prompt] {
-  .shutter-reticle {
-    padding: 14px clamp(12px, 5vw, 24px);
-    font-size: clamp(9px, 2.95vw, 11px);
-    border-radius: 999px;
-  }
-  .shutter-instruction,
-  .shutter-boot-bar {
-    display: block;
-  }
-  .shutter-boot-bar i {
-    animation: vernierBootCountdown var(--entry-duration) linear forwards;
-  }
-  .shutter-audio-eq {
-    display: inline-flex;
-  }
-  .shutter-audio-eq i {
-    animation: eqBounce 680ms ease-in-out infinite alternate;
-  }
-  .shutter-reticle-row {
-    outline: none;
-  }
-  .shutter-reticle-row:focus-visible .shutter-audio-eq {
-    color: var(--ink);
-  }
+.vernier-shutter:has(:focus-visible) #shutterAction {
+  text-decoration: underline;
+  text-decoration-color: var(--vermilion);
+  text-underline-offset: 4px;
 }
 
 @keyframes vernierBootCountdown {

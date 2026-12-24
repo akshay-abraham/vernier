@@ -227,23 +227,32 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
       transition:persist="vernier-shutter"
     >
       <div class="shutter-blade top"></div>
-      <div class="shutter-blade bottom"></div>
-      <div class="shutter-reticle" id="vernierShutterReticle">
-        <button type="button" disabled class="shutter-reticle-row">
-          <BrandMark size={18} variant="glyph" />
-          <span id="vernierShutterLabel">In transit</span>
-          <span class="shutter-audio-eq" aria-hidden="true">
-            <i></i>
-            <i></i>
+      <div class="shutter-blade bottom">
+        <div class="shutter-instruction" id="shutterHint">
+          <span id="shutterAction">Click anywhere to continue</span>
+          <span class="shutter-sound">
+            <span class="shutter-audio-eq" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+            </span>
+            Best with sound on
+          </span>
+          <span class="shutter-boot-bar" aria-hidden="true">
             <i></i>
           </span>
+        </div>
+      </div>
+      <div class="shutter-reticle" id="vernierShutterReticle">
+        <button
+          type="button"
+          disabled
+          class="shutter-reticle-row"
+          aria-describedby="shutterHint"
+        >
+          <BrandMark size={18} variant="glyph" />
+          <span id="vernierShutterLabel">In transit</span>
         </button>
-        <span class="shutter-instruction" id="shutterHint">
-          Best with sound on
-        </span>
-        <span class="shutter-boot-bar" aria-hidden="true">
-          <i></i>
-        </span>
       </div>
     </div>
 
