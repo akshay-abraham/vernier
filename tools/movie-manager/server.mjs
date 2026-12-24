@@ -4,14 +4,20 @@
  * Strictly lives in tools/ (never bundled into dist/).
  * Run locally via: pnpm run films:studio
  */
-import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import {
+  downloadAndFormatPoster,
+  loadEnvFile,
+  removePosterForFilm,
+  sanitizeFilmText,
+  slugifyFilm,
+  tmdbFetch as tmdbRequest,
+  writeFilmsAtomic,
+} from '../../scripts/lib/films-common.mjs';
 
-const execFileAsync = promisify(execFile);
 const THIS_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const ROOT = resolve(THIS_DIR, '../..');
 const FILMS_PATH = join(ROOT, 'src/data/films.json');
@@ -19,91 +25,35 @@ const POSTERS_DIR = join(ROOT, 'public/films');
 const HTML_PATH = join(THIS_DIR, 'index.html');
 const PORT = Number(process.env.MOVIE_MANAGER_PORT || 4399);
 
-function loadEnvLocal() {
-  const envFile = join(ROOT, '.env.local');
-  if (!existsSync(envFile)) return;
-  for (const raw of readFileSync(envFile, 'utf8').split('\n')) {
-    const line = raw.trim();
-    if (!line || line.startsWith('#')) continue;
-    const eq = line.indexOf('=');
-    if (eq === -1) continue;
-    const key = line.slice(0, eq).trim();
-    const value = line
-      .slice(eq + 1)
-      .trim()
-      .replace(/^["']|["']$/g, '');
-    if (key && !(key in process.env)) process.env[key] = value;
-  }
-}
-
-loadEnvLocal();
+loadEnvFile(join(ROOT, '.env.local'));
+loadEnvFile(join(ROOT, '.env'));
 
 const TMDB_KEY = process.env.TMDB_API_KEY?.trim() || '';
-
-function slugify(title, year) {
-  const base = String(title)
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return `${base}-${year}`;
-}
 
 function readFilms() {
   return JSON.parse(readFileSync(FILMS_PATH, 'utf8'));
 }
 
 function writeFilms(list) {
-  list.sort((a, b) => {
-    const da = a.archiveDate || a.releaseDate || `${a.year}-01-01`;
-    const db = b.archiveDate || b.releaseDate || `${b.year}-01-01`;
-    if (db !== da) return db.localeCompare(da);
-    return a.title.localeCompare(b.title);
-  });
-  writeFileSync(FILMS_PATH, `${JSON.stringify(list, null, 2)}\n`, 'utf8');
+  return writeFilmsAtomic(FILMS_PATH, list);
 }
 
-async function tmdbFetch(endpoint, params = {}) {
-  if (!TMDB_KEY) {
-    throw new Error('TMDB_API_KEY is missing in .env.local');
-  }
-  const url = new URL(`https://api.themoviedb.org/3${endpoint}`);
-  url.searchParams.set('api_key', TMDB_KEY);
-  for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
-  }
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`TMDB returned HTTP ${res.status}`);
-  return res.json();
+function tmdbFetch(endpoint, params = {}) {
+  return tmdbRequest(TMDB_KEY, endpoint, params);
 }
 
 async function downloadPosterWebp(posterPath, slug) {
   if (!posterPath) return undefined;
   mkdirSync(POSTERS_DIR, { recursive: true });
-  const imgUrl = `https://image.tmdb.org/t/p/w500${posterPath}`;
-  const res = await fetch(imgUrl);
-  if (!res.ok) return undefined;
-  const buf = Buffer.from(await res.arrayBuffer());
-  const tmpFile = join('/tmp', `vernier-${slug}.jpg`);
   const outFile = join(POSTERS_DIR, `${slug}.webp`);
-  writeFileSync(tmpFile, buf);
   try {
-    await execFileAsync('magick', [
-      tmpFile,
-      '-strip',
-      '-resize',
-      '360x540^',
-      '-gravity',
-      'center',
-      '-extent',
-      '360x540',
-      '-quality',
-      '82',
-      outFile,
-    ]);
+    await downloadAndFormatPoster(posterPath, outFile);
     return `/films/${slug}.webp`;
   } catch {
+    const imgUrl = `https://image.tmdb.org/t/p/w500${posterPath}`;
+    const res = await fetch(imgUrl, { signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) return undefined;
+    const buf = Buffer.from(await res.arrayBuffer());
     const fallbackOut = join(POSTERS_DIR, `${slug}.jpg`);
     writeFileSync(fallbackOut, buf);
     return `/films/${slug}.jpg`;
@@ -113,18 +63,30 @@ async function downloadPosterWebp(posterPath, slug) {
 function readJsonBody(req) {
   return new Promise((resolveBody, rejectBody) => {
     let raw = '';
+    let settled = false;
     req.on('data', (chunk) => {
+      if (settled) return;
       raw += chunk;
-      if (raw.length > 1_000_000) rejectBody(new Error('Payload too large'));
+      if (raw.length > 1_000_000) {
+        settled = true;
+        req.destroy();
+        rejectBody(new Error('Payload too large'));
+      }
     });
     req.on('end', () => {
+      if (settled) return;
+      settled = true;
       try {
         resolveBody(raw ? JSON.parse(raw) : {});
       } catch (err) {
         rejectBody(err);
       }
     });
-    req.on('error', rejectBody);
+    req.on('error', (err) => {
+      if (settled) return;
+      settled = true;
+      rejectBody(err);
+    });
   });
 }
 
@@ -133,10 +95,44 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
+function isTrustedLocalMutation(req) {
+  const host = req.headers.host || '';
+  if (host !== `127.0.0.1:${PORT}` && host !== `localhost:${PORT}`) {
+    return false;
+  }
+  const secFetchSite = req.headers['sec-fetch-site'];
+  if (secFetchSite && secFetchSite !== 'same-origin') {
+    return false;
+  }
+  const origin = req.headers.origin;
+  if (
+    origin &&
+    origin !== `http://127.0.0.1:${PORT}` &&
+    origin !== `http://localhost:${PORT}`
+  ) {
+    return false;
+  }
+  if (req.method === 'POST' || req.method === 'PATCH') {
+    const ct = (req.headers['content-type'] || '').toLowerCase();
+    if (!ct.includes('application/json')) return false;
+  }
+  return true;
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
     const pathname = url.pathname;
+
+    if (
+      (req.method === 'POST' ||
+        req.method === 'PATCH' ||
+        req.method === 'DELETE') &&
+      !isTrustedLocalMutation(req)
+    ) {
+      sendJson(res, 403, { error: 'Forbidden cross-origin request' });
+      return;
+    }
 
     // Serve Studio HTML
     if (req.method === 'GET' && pathname === '/') {
@@ -145,14 +141,18 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Serve local WebP covers for preview
+    // Serve local WebP covers for preview (strictly confined inside POSTERS_DIR)
     if (req.method === 'GET' && pathname.startsWith('/films/')) {
-      const safeName = pathname
-        .replace('/films/', '')
-        .replace(/[^a-z0-9._-]/gi, '');
-      const fullPath = join(POSTERS_DIR, safeName);
-      if (existsSync(fullPath)) {
-        const mime = safeName.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+      const requested = basename(pathname.slice('/films/'.length));
+      if (!/^[a-z0-9._-]+$/i.test(requested) || requested.includes('..')) {
+        res.writeHead(400);
+        res.end('Invalid filename');
+        return;
+      }
+      const rootDir = resolve(POSTERS_DIR);
+      const fullPath = resolve(rootDir, requested);
+      if (fullPath.startsWith(`${rootDir}/`) && existsSync(fullPath)) {
+        const mime = requested.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
         res.writeHead(200, { 'Content-Type': mime });
         res.end(readFileSync(fullPath));
         return;
@@ -200,7 +200,7 @@ const server = http.createServer(async (req, res) => {
           const dateStr =
             mediaType === 'tv' ? item.first_air_date : item.release_date;
           const year = dateStr ? Number(dateStr.slice(0, 4)) : 0;
-          const candidateSlug = year ? slugify(title, year) : '';
+          const candidateSlug = year ? slugifyFilm(title, year) : '';
           const existingSlug =
             byTmdb.get(`${mediaType}:${item.id}`) ||
             (bySlug.has(candidateSlug) ? candidateSlug : null);
@@ -212,7 +212,7 @@ const server = http.createServer(async (req, res) => {
             year,
             releaseDate: dateStr || '',
             language: item.original_language || 'en',
-            overview: item.overview || '',
+            overview: sanitizeFilmText(item.overview) || '',
             posterUrl: item.poster_path
               ? `https://image.tmdb.org/t/p/w185${item.poster_path}`
               : null,
@@ -234,8 +234,8 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      const films = readFilms();
-      const dup = films.find(
+      const initialFilms = readFilms();
+      const dup = initialFilms.find(
         (f) => f.tmdbId === tmdbId && f.mediaType === mediaType
       );
       if (dup) {
@@ -257,9 +257,9 @@ const server = http.createServer(async (req, res) => {
       const year = releaseDate
         ? Number(releaseDate.slice(0, 4))
         : new Date().getFullYear();
-      const slug = slugify(title, year);
+      const slug = slugifyFilm(title, year);
 
-      if (films.some((f) => f.slug === slug)) {
+      if (initialFilms.some((f) => f.slug === slug)) {
         sendJson(res, 409, {
           error: 'Already in collection',
           existingSlug: slug,
@@ -282,6 +282,12 @@ const server = http.createServer(async (req, res) => {
         detail.origin_country?.[0] ||
         detail.production_countries?.[0]?.iso_3166_1 ||
         undefined;
+      const tagline = sanitizeFilmText(detail.tagline);
+      const overview = sanitizeFilmText(detail.overview);
+      const review = sanitizeFilmText(body.review);
+      const verdict = ['standout', 'worth', 'pass'].includes(body.verdict)
+        ? body.verdict
+        : undefined;
       const poster = await downloadPosterWebp(detail.poster_path, slug);
 
       const record = {
@@ -297,27 +303,40 @@ const server = http.createServer(async (req, res) => {
         ...(country ? { country } : {}),
         ...(directors.length ? { director: directors.join(', ') } : {}),
         ...(cast.length ? { cast } : {}),
-        ...(detail.tagline ? { tagline: detail.tagline } : {}),
-        ...(detail.overview ? { overview: detail.overview } : {}),
+        ...(tagline ? { tagline } : {}),
+        ...(overview ? { overview } : {}),
         ...(poster ? { poster } : {}),
-        ...(body.verdict ? { verdict: body.verdict } : {}),
-        ...(body.featured || body.verdict === 'standout'
-          ? { featured: true }
-          : {}),
-        ...(body.review?.trim() ? { review: body.review.trim() } : {}),
+        ...(verdict ? { verdict } : {}),
+        ...(verdict === 'standout' ? { featured: true } : {}),
+        ...(review ? { review } : {}),
         ...(body.letterboxdUrl?.trim()
           ? { letterboxdUrl: body.letterboxdUrl.trim() }
           : {}),
         syncedAt: new Date().toISOString().slice(0, 10),
       };
 
-      films.push(record);
-      writeFilms(films);
-      sendJson(res, 201, { film: record, total: films.length });
+      // Re-read right before writing so concurrent PATCH/DELETE edits are never lost.
+      const freshFilms = readFilms();
+      if (
+        freshFilms.some(
+          (f) =>
+            f.slug === slug ||
+            (f.tmdbId === tmdbId && f.mediaType === mediaType)
+        )
+      ) {
+        sendJson(res, 409, {
+          error: 'Already in collection',
+          existingSlug: slug,
+        });
+        return;
+      }
+      freshFilms.push(record);
+      writeFilms(freshFilms);
+      sendJson(res, 201, { film: record, total: freshFilms.length });
       return;
     }
 
-    // PATCH /api/films/:slug -> update verdict, featured, review, letterboxdUrl
+    // PATCH /api/films/:slug -> update verdict, review, letterboxdUrl
     if (req.method === 'PATCH' && pathname.startsWith('/api/films/')) {
       const slug = decodeURIComponent(pathname.slice('/api/films/'.length));
       const body = await readJsonBody(req);
@@ -331,20 +350,15 @@ const server = http.createServer(async (req, res) => {
       if ('verdict' in body) {
         if (['standout', 'worth', 'pass'].includes(body.verdict)) {
           target.verdict = body.verdict;
-          if (body.verdict === 'standout') target.featured = true;
-          if (body.verdict === 'pass') delete target.featured;
         } else {
           delete target.verdict;
         }
-      }
-
-      if ('featured' in body) {
-        if (body.featured && target.verdict !== 'pass') target.featured = true;
+        if (target.verdict === 'standout') target.featured = true;
         else delete target.featured;
       }
 
       if ('review' in body) {
-        const clean = String(body.review || '').trim();
+        const clean = sanitizeFilmText(body.review);
         if (clean) target.review = clean;
         else delete target.review;
         delete target.note;
@@ -361,17 +375,29 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // DELETE /api/films/:slug -> remove from collection
+    // DELETE /api/films/:slug -> remove from collection and delete local poster file(s)
     if (req.method === 'DELETE' && pathname.startsWith('/api/films/')) {
       const slug = decodeURIComponent(pathname.slice('/api/films/'.length));
       const films = readFilms();
-      const next = films.filter((f) => f.slug !== slug);
-      if (next.length === films.length) {
+      const removedFilm = films.find((f) => f.slug === slug);
+      if (!removedFilm) {
         sendJson(res, 404, { error: 'Film not found' });
         return;
       }
+      const next = films.filter((f) => f.slug !== slug);
       writeFilms(next);
-      sendJson(res, 200, { removed: slug, total: next.length });
+      const stillReferenced = new Set(
+        next.map((f) => f.poster).filter(Boolean)
+      );
+      const deletedPosters =
+        removedFilm.poster && stillReferenced.has(removedFilm.poster)
+          ? []
+          : removePosterForFilm(POSTERS_DIR, removedFilm);
+      sendJson(res, 200, {
+        removed: slug,
+        deletedPosters,
+        total: next.length,
+      });
       return;
     }
 

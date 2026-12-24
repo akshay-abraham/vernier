@@ -8,9 +8,14 @@
  *   pnpm run films:add "Attack on Titan" 2013 --tv --featured --note "Unmatched plotting."
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
+import {
+  sanitizeFilmText,
+  slugifyFilm,
+  writeFilmsAtomic,
+} from './lib/films-common.mjs';
 
 const ROOT = process.cwd();
 const FILMS_JSON = join(ROOT, 'src/data/films.json');
@@ -40,20 +45,16 @@ if (!title || !Number.isInteger(year) || year < 1900 || year > 2100) {
   process.exit(1);
 }
 
-const slug = `${title
-  .normalize('NFKD')
-  .replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase()
-  .replace(/[^a-z0-9]+/g, '-')
-  .replace(/^-+|-+$/g, '')}-${year}`;
+const slug = slugifyFilm(title, year);
 
 const films = JSON.parse(readFileSync(FILMS_JSON, 'utf8'));
 const existing = films.find((f) => f.slug === slug);
 if (existing) {
-  if (featured && !existing.featured) {
+  if (featured && existing.verdict !== 'standout') {
+    existing.verdict = 'standout';
     existing.featured = true;
-    writeFileSync(FILMS_JSON, `${JSON.stringify(films, null, 2)}\n`, 'utf8');
-    console.log(`Marked existing entry as featured: ${slug}`);
+    writeFilmsAtomic(FILMS_JSON, films);
+    console.log(`Marked existing entry as standout: ${slug}`);
     process.exit(0);
   }
   console.log(`Already exists in films.json: ${slug}`);
@@ -61,20 +62,17 @@ if (existing) {
 }
 
 const entry = { slug, title, year, mediaType };
-if (featured) entry.featured = true;
-if (note) entry.note = note.replace(/\u2014/g, ',');
+if (featured) {
+  entry.verdict = 'standout';
+  entry.featured = true;
+}
+const cleanNote = sanitizeFilmText(note);
+if (cleanNote) entry.review = cleanNote;
 films.push(entry);
 
-films.sort((a, b) => {
-  const da = a.archiveDate ?? a.releaseDate ?? `${a.year}-01-01`;
-  const db = b.archiveDate ?? b.releaseDate ?? `${b.year}-01-01`;
-  if (db !== da) return db.localeCompare(da);
-  return a.title.localeCompare(b.title);
-});
-
-writeFileSync(FILMS_JSON, `${JSON.stringify(films, null, 2)}\n`, 'utf8');
+writeFilmsAtomic(FILMS_JSON, films);
 console.log(
-  `Added ${title} (${year}) [${mediaType}${featured ? ', featured' : ''}] -> ${slug}`
+  `Added ${title} (${year}) [${mediaType}${featured ? ', standout' : ''}] -> ${slug}`
 );
 
 if (shouldSync) {

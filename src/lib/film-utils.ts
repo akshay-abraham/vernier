@@ -120,9 +120,10 @@ export function sortFilms(
     const rankA = a.verdict ? VERDICT_META[a.verdict].rank : 0;
     const rankB = b.verdict ? VERDICT_META[b.verdict].rank : 0;
     if (rankB !== rankA) return rankB - rankA;
-    return (b.archiveDate ?? b.releaseDate ?? `${b.year}`).localeCompare(
-      a.archiveDate ?? a.releaseDate ?? `${a.year}`
-    );
+    const dateA = a.archiveDate ?? a.releaseDate ?? `${a.year}-01-01`;
+    const dateB = b.archiveDate ?? b.releaseDate ?? `${b.year}-01-01`;
+    if (dateB !== dateA) return dateB.localeCompare(dateA);
+    return a.title.localeCompare(b.title);
   });
 }
 

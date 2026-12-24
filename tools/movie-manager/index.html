@@ -364,6 +364,15 @@
 
       const $ = (id) => document.getElementById(id);
 
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;');
+      }
+
       function showToast(msg) {
         const el = $('toast');
         el.textContent = msg;
@@ -474,13 +483,13 @@
             renderEditor();
           };
           const badge = film.verdict
-            ? `<span class="badge ${film.verdict}">${film.verdict}</span>`
+            ? `<span class="badge ${escapeHtml(film.verdict)}">${escapeHtml(film.verdict)}</span>`
             : `<span style="font-family:var(--mono);font-size:10px;color:var(--muted)">unrated</span>`;
           btn.innerHTML = `
-            <img class="thumb" src="${film.poster || ''}" alt="" loading="lazy" />
+            <img class="thumb" src="${escapeHtml(film.poster || '')}" alt="" loading="lazy" />
             <div>
-              <div style="font-weight:700;font-size:14px">${film.title} <span style="font-weight:400;color:var(--muted)">(${film.year})</span></div>
-              <div style="font-size:12px;color:var(--muted);margin-top:2px">${film.director || film.language || ''}${film.review ? ' · has review' : ''}</div>
+              <div style="font-weight:700;font-size:14px">${escapeHtml(film.title)} <span style="font-weight:400;color:var(--muted)">(${escapeHtml(film.year)})</span></div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">${escapeHtml(film.director || film.language || '')}${film.review ? ' · has review' : ''}</div>
             </div>
             <div>${badge}</div>
           `;
@@ -498,31 +507,24 @@
 
         const v = film.verdict || '';
         panel.innerHTML = `
-          <p class="sec-label">03 // Editing · ${film.slug}</p>
+          <p class="sec-label">03 // Editing · ${escapeHtml(film.slug)}</p>
           <div class="editor-head">
-            <img class="editor-poster" src="${film.poster || ''}" alt="" />
+            <img class="editor-poster" src="${escapeHtml(film.poster || '')}" alt="" />
             <div>
-              <h2 style="margin:0;font-size:22px;line-height:1.15">${film.title}</h2>
-              <p style="margin:5px 0 0;color:var(--muted);font-size:13px">${film.year} · ${film.mediaType.toUpperCase()} · ${film.director || ''}</p>
-              <p style="margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)">${(film.overview || '').slice(0, 220)}</p>
+              <h2 style="margin:0;font-size:22px;line-height:1.15">${escapeHtml(film.title)}</h2>
+              <p style="margin:5px 0 0;color:var(--muted);font-size:13px">${escapeHtml(film.year)} · ${escapeHtml(film.mediaType.toUpperCase())} · ${escapeHtml(film.director || '')}</p>
+              <p style="margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)">${escapeHtml((film.overview || '').slice(0, 220))}</p>
             </div>
           </div>
 
           <div class="field">
-            <label>3-TIER VERDICT</label>
+            <label>3-TIER VERDICT (STANDOUT PICKS AUTO-SYNC TO THE HOMEPAGE 35MM REEL)</label>
             <div class="verdict-grid">
               <button type="button" class="v-btn ${v === 'standout' ? 'active-standout' : ''}" data-verdict="standout">★ Standout</button>
               <button type="button" class="v-btn ${v === 'worth' ? 'active-worth' : ''}" data-verdict="worth">✓ Worth It</button>
               <button type="button" class="v-btn ${v === 'pass' ? 'active-pass' : ''}" data-verdict="pass">✕ Pass</button>
               <button type="button" class="v-btn ${!v ? 'active-none' : ''}" data-verdict="">Unrated</button>
             </div>
-          </div>
-
-          <div class="field">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-              <input id="edFeatured" type="checkbox" ${film.featured ? 'checked' : ''} />
-              <span>Include in homepage 35mm reel</span>
-            </label>
           </div>
 
           <div class="field">
@@ -537,7 +539,6 @@
 
           <div class="row" style="justify-content:space-between;margin-top:16px">
             <button type="button" id="edDelete" class="danger">Remove from Collection</button>
-
           </div>
         `;
 
@@ -545,8 +546,6 @@
         panel.querySelectorAll('[data-verdict]').forEach((btn) => {
           btn.onclick = () => {
             pendingVerdict = btn.dataset.verdict;
-            if (pendingVerdict === 'standout') $('edFeatured').checked = true;
-            if (pendingVerdict === 'pass') $('edFeatured').checked = false;
             panel.querySelectorAll('[data-verdict]').forEach((b) => {
               b.className = 'v-btn';
             });
@@ -560,23 +559,23 @@
         function recordEdit() {
           const draft = {
             verdict: pendingVerdict || null,
-            featured: pendingVerdict !== 'pass' && $('edFeatured').checked,
             review: $('edReview').value,
             letterboxdUrl: $('edLetterboxd').value,
           };
-          $('edFeatured').checked = draft.featured;
           drafts.set(film.slug, draft);
           const current = films.find((f) => f.slug === film.slug);
           if (current) {
             Object.assign(current, draft);
+            if (draft.verdict === 'standout') current.featured = true;
+            else delete current.featured;
             delete current.note;
           }
           updateSaveButton();
           updateStats();
+          renderLocalList();
         }
         $('edReview').value = film.review || film.note || '';
         $('edLetterboxd').value = film.letterboxdUrl || '';
-        $('edFeatured').onchange = recordEdit;
         $('edReview').oninput = recordEdit;
         $('edLetterboxd').oninput = recordEdit;
 
@@ -620,7 +619,7 @@
         const res = await fetch(`/api/tmdb/search?q=${encodeURIComponent(q)}`);
         const data = await res.json();
         if (data.error) {
-          box.innerHTML = `<small style="color:#c93420">${data.error}</small>`;
+          box.innerHTML = `<small style="color:#c93420">${escapeHtml(data.error)}</small>`;
           return;
         }
         box.innerHTML = '';
@@ -628,13 +627,13 @@
           const row = document.createElement('div');
           row.className = 'tmdb-item';
           const actionBtn = item.existingSlug
-            ? `<button type="button" class="dark" data-edit="${item.existingSlug}">In Collection · Edit</button>`
-            : `<button type="button" class="primary" data-add="${item.tmdbId}" data-type="${item.mediaType}">+ Add</button>`;
+            ? `<button type="button" class="dark" data-edit="${escapeHtml(item.existingSlug)}">In Collection · Edit</button>`
+            : `<button type="button" class="primary" data-add="${escapeHtml(item.tmdbId)}" data-type="${escapeHtml(item.mediaType)}">+ Add</button>`;
           row.innerHTML = `
-            <img class="thumb" src="${item.posterUrl || ''}" alt="" />
+            <img class="thumb" src="${escapeHtml(item.posterUrl || '')}" alt="" />
             <div>
-              <div style="font-weight:700;font-size:13.5px">${item.title} (${item.year || 'TBA'})</div>
-              <div style="font-size:11.5px;color:var(--muted)">${item.mediaType.toUpperCase()} · ${item.language.toUpperCase()}</div>
+              <div style="font-weight:700;font-size:13.5px">${escapeHtml(item.title)} (${escapeHtml(item.year || 'TBA')})</div>
+              <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(item.mediaType.toUpperCase())} · ${escapeHtml(item.language.toUpperCase())}</div>
             </div>
             <div>${actionBtn}</div>
           `;
@@ -668,6 +667,10 @@
           selectedSlug = data.film.slug;
           showToast(`Added ${data.film.title}`);
           await loadFilms();
+          addBtn.removeAttribute('data-add');
+          addBtn.removeAttribute('data-type');
+          addBtn.dataset.edit = data.film.slug;
+          addBtn.className = 'dark';
           addBtn.textContent = 'Added · Edit';
           addBtn.disabled = false;
         } else {

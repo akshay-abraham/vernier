@@ -10,34 +10,19 @@
  *   pnpm run films:sync -- --force             # re-sync all entries
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {
+  downloadAndFormatPoster,
+  loadEnvFile,
+  sanitizeFilmText,
+  tmdbFetch as tmdbRequest,
+  writeFilmsAtomic,
+} from './lib/films-common.mjs';
 
-const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 const FILMS_JSON = join(ROOT, 'src/data/films.json');
 const POSTERS_DIR = join(ROOT, 'public/films');
-
-function loadEnvFile(filePath) {
-  if (!existsSync(filePath)) return;
-  const lines = readFileSync(filePath, 'utf8').split('\n');
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (!line || line.startsWith('#')) continue;
-    const eq = line.indexOf('=');
-    if (eq === -1) continue;
-    const key = line.slice(0, eq).trim();
-    const val = line
-      .slice(eq + 1)
-      .trim()
-      .replace(/^["']|["']$/g, '');
-    if (key && !(key in process.env)) {
-      process.env[key] = val;
-    }
-  }
-}
 
 loadEnvFile(join(ROOT, '.env.local'));
 loadEnvFile(join(ROOT, '.env'));
@@ -64,53 +49,8 @@ function parseArgs(argv) {
   return opts;
 }
 
-function isBearerToken(key) {
-  return key.length > 48 || key.startsWith('eyJ');
-}
-
-async function fetchWithRetry(url, options = {}, attempt = 1) {
-  try {
-    const res = await fetch(url, {
-      ...options,
-      signal: AbortSignal.timeout(15_000),
-    });
-    if ((res.status === 429 || res.status >= 500) && attempt <= 4) {
-      const waitMs =
-        res.status === 429
-          ? Number(res.headers.get('retry-after') || 2) * 1000
-          : attempt * 800;
-      await new Promise((r) => setTimeout(r, waitMs));
-      return fetchWithRetry(url, options, attempt + 1);
-    }
-    return res;
-  } catch (err) {
-    if (attempt <= 4) {
-      await new Promise((r) => setTimeout(r, attempt * 750));
-      return fetchWithRetry(url, options, attempt + 1);
-    }
-    throw err;
-  }
-}
-
-async function tmdbFetch(path, params = {}) {
-  const url = new URL(`https://api.themoviedb.org/3${path}`);
-  for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== null && v !== '') {
-      url.searchParams.set(k, String(v));
-    }
-  }
-  const headers = { Accept: 'application/json' };
-  if (isBearerToken(TMDB_KEY)) {
-    headers.Authorization = `Bearer ${TMDB_KEY}`;
-  } else {
-    url.searchParams.set('api_key', TMDB_KEY);
-  }
-
-  const res = await fetchWithRetry(url, { headers });
-  if (!res.ok) {
-    throw new Error(`TMDB ${path} returned ${res.status}`);
-  }
-  return res.json();
+function tmdbFetch(path, params = {}) {
+  return tmdbRequest(TMDB_KEY, path, params);
 }
 
 function normalizeTitle(str) {
@@ -258,49 +198,10 @@ async function resolveTmdbEntry(film) {
     voteAverage,
     director,
     cast,
-    tagline: details.tagline?.replace(/\u2014/g, ',').trim() || undefined,
-    overview: details.overview?.replace(/\u2014/g, ',').trim() || undefined,
+    tagline: sanitizeFilmText(details.tagline),
+    overview: sanitizeFilmText(details.overview),
     posterPath: details.poster_path || match.poster_path || null,
   };
-}
-
-async function downloadAndFormatPoster(posterPath, destWebp) {
-  const url = `https://image.tmdb.org/t/p/w500${posterPath}`;
-  const res = await fetchWithRetry(url);
-  if (!res.ok) throw new Error(`Poster download failed (${res.status})`);
-  const buf = Buffer.from(await res.arrayBuffer());
-  const tmpFile = `${destWebp}.src.jpg`;
-  writeFileSync(tmpFile, buf);
-
-  try {
-    await execFileAsync('magick', [
-      tmpFile,
-      '-auto-orient',
-      '-resize',
-      '320x480^',
-      '-gravity',
-      'center',
-      '-extent',
-      '320x480',
-      '-strip',
-      '-define',
-      'webp:method=6',
-      '-quality',
-      '82',
-      destWebp,
-    ]);
-  } finally {
-    await execFileAsync('rm', ['-f', tmpFile]);
-  }
-}
-
-function sortByRelease(list) {
-  return [...list].sort((a, b) => {
-    const da = a.archiveDate ?? a.releaseDate ?? `${a.year}-01-01`;
-    const db = b.archiveDate ?? b.releaseDate ?? `${b.year}-01-01`;
-    if (db !== da) return db.localeCompare(da);
-    return a.title.localeCompare(b.title);
-  });
 }
 
 async function main() {
@@ -392,8 +293,7 @@ async function main() {
   );
 
   if (!opts.dryRun) {
-    const sorted = sortByRelease(films);
-    writeFileSync(FILMS_JSON, `${JSON.stringify(sorted, null, 2)}\n`, 'utf8');
+    writeFilmsAtomic(FILMS_JSON, films);
   }
 
   console.log(
