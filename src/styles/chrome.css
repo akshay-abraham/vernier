@@ -149,34 +149,64 @@ html[data-vernier-boot='armed'] .vernier-shutter {
   }
 }
 
-.shutter-sound {
-  display: inline-flex;
+.shutter-click,
+.shutter-sound,
+.shutter-tap {
+  display: flex;
   align-items: center;
   gap: 7px;
+}
+
+.shutter-tap {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .shutter-click {
+    display: none;
+  }
+  .shutter-tap {
+    display: flex;
+  }
+}
+
+.shutter-instruction svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.shutter-sound {
   color: #d6d0c5;
   font: 500 12px/1.5 var(--font-body);
 }
 
-.shutter-audio-eq {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--vermilion);
+.shutter-rays,
+.shutter-wave {
+  color: #ff7959;
 }
 
-.shutter-audio-eq i {
-  width: 2px;
-  height: 11px;
-  border-radius: 2px;
-  background: currentColor;
-  animation: eqBounce 680ms ease-in-out infinite alternate;
+@media (prefers-reduced-motion: no-preference) {
+  .shutter-wave,
+  .shutter-rays {
+    animation: shutterSignal 1.15s ease-in-out infinite;
+  }
+  .shutter-wave:last-child {
+    animation-delay: 150ms;
+  }
 }
 
-.shutter-audio-eq i:nth-child(2) {
-  animation-delay: -230ms;
-}
-.shutter-audio-eq i:nth-child(3) {
-  animation-delay: -460ms;
+@keyframes shutterSignal {
+  0%,
+  75%,
+  100% {
+    opacity: 0.28;
+  }
+  36% {
+    opacity: 1;
+  }
 }
 
 .shutter-boot-bar {
@@ -198,7 +228,7 @@ html[data-vernier-boot='armed'] .vernier-shutter {
   outline: none;
 }
 
-.vernier-shutter:has(:focus-visible) #shutterAction {
+.vernier-shutter:has(:focus-visible) .shutter-action {
   text-decoration: underline;
   text-decoration-color: var(--vermilion);
   text-underline-offset: 4px;

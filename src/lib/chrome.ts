@@ -738,10 +738,6 @@ export function bootVernierChrome(): void {
       '.shutter-reticle-row'
     );
     const reticle = shutter?.querySelector<HTMLElement>('.shutter-reticle');
-    const action = document.getElementById('shutterAction');
-    if (action && window.matchMedia('(pointer: coarse)').matches) {
-      action.textContent = 'Tap anywhere to continue';
-    }
     if (shutterLabel && reticle) {
       const width = reticle.offsetWidth;
       shutterLabel.textContent = destinationLabel(window.location.pathname);
