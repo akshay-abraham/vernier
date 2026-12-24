@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "pnpm run build:live",
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
@@ -133,7 +134,7 @@
       ]
     },
     {
-      "source": "/(og|events)/(.*)",
+      "source": "/(og|events|synth|projects)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

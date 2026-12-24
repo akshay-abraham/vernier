@@ -10,6 +10,7 @@ import heroItalicFont from '@fontsource/instrument-serif/files/instrument-serif-
 import '@/styles/atelier.css';
 import '@/styles/chrome.css';
 import '@/styles/terminal.css';
+import { getCollection } from 'astro:content';
 import { ClientRouter } from 'astro:transitions';
 import Header from '@/components/chrome/Header.astro';
 import PhotoLightbox from '@/components/chrome/PhotoLightbox.astro';
@@ -33,6 +34,8 @@ interface Props {
     height: number;
     alt: string;
   };
+  pageType?: 'WebPage' | 'ProfilePage' | 'CollectionPage';
+  webPageExtra?: Record<string, unknown>;
   extraJsonLd?: Record<string, unknown>[];
 }
 
@@ -42,6 +45,8 @@ const {
   canonicalPath = '/',
   ogType = 'website',
   ogImage,
+  pageType = 'WebPage',
+  webPageExtra,
   extraJsonLd = [],
 } = Astro.props;
 
@@ -53,8 +58,14 @@ const meta = buildPageMeta({
   ogImage,
 });
 
-const jsonLd = buildJsonLdGraph([buildWebPageNode(meta), ...extraJsonLd]);
+const jsonLd = buildJsonLdGraph([
+  buildWebPageNode(meta, { pageType, extra: webPageExtra }),
+  ...extraJsonLd,
+]);
 const relMeLinks = IDENTITY.officialProfiles.filter((p) => p.relMe);
+const hasPublishedWriting = (await getCollection('writing')).some(
+  (entry) => !entry.data.draft
+);
 
 const fedoraIconPath = getBrandIconPath('fedora') ?? '';
 ---
@@ -121,12 +132,14 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
     />
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={`${IDENTITY.name} · Writing`}
-      href="/rss.xml"
-    />
+    {hasPublishedWriting && (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={`${IDENTITY.name} · Writing`}
+        href="/rss.xml"
+      />
+    )}
     <link
       rel="alternate"
       type="text/plain"

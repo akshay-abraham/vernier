@@ -1,7 +1,6 @@
 ---
 import AtelierLayout from '@/layouts/AtelierLayout.astro';
 import ScreeningRoom from '@/components/islands/ScreeningRoom.svelte';
-import { SITE_URL } from '@/data/identity';
 import {
   FEATURED_FILMS,
   FILMS,
@@ -44,12 +43,7 @@ const languageOptions = languages.map((code) => ({
 const earliestYear = FILMS[FILMS.length - 1]?.year ?? 1925;
 const latestYear = FILMS[0]?.year ?? 2026;
 
-const watchJsonLd = {
-  '@type': 'CollectionPage',
-  '@id': `${SITE_URL}/watch#screening-room`,
-  url: `${SITE_URL}/watch`,
-  name: 'The Screening Room | Akshay Abraham Cinema Log',
-  description: `Personal cinema and web series archive of ${FILMS.length} watched titles spanning ${earliestYear} to ${latestYear}.`,
+const watchWebPageExtra = {
   mainEntity: {
     '@type': 'ItemList',
     numberOfItems: FILMS.length,
@@ -66,13 +60,14 @@ const watchJsonLd = {
   title="Screening Room | Akshay Abraham"
   description={`A personal cinema and web series archive of ${FILMS.length} watched titles spanning ${earliestYear} to ${latestYear}, kept by Akshay Abraham.`}
   canonicalPath="/watch"
+  pageType="CollectionPage"
+  webPageExtra={watchWebPageExtra}
   ogImage={{
     src: '/og/watch.png',
     width: 1200,
     height: 630,
     alt: 'Akshay Abraham Screening Room personal cinema and web series archive',
   }}
-  extraJsonLd={[watchJsonLd]}
 >
   <section class="atelier-shell watch-cover-band" data-chapter="01 · SCREENING">
     <div class="watch-cover-grid">

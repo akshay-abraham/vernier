@@ -154,9 +154,15 @@ export function buildPersonNode() {
   };
 }
 
-export function buildWebPageNode(meta: ReturnType<typeof buildPageMeta>) {
+export function buildWebPageNode(
+  meta: ReturnType<typeof buildPageMeta>,
+  options?: {
+    pageType?: 'WebPage' | 'ProfilePage' | 'CollectionPage';
+    extra?: Record<string, unknown>;
+  }
+) {
   return {
-    '@type': 'WebPage',
+    '@type': options?.pageType ?? 'WebPage',
     '@id': `${meta.canonicalUrl}#webpage`,
     url: meta.canonicalUrl,
     name: meta.title,
@@ -171,6 +177,7 @@ export function buildWebPageNode(meta: ReturnType<typeof buildPageMeta>) {
       height: meta.ogImageHeight,
       alt: meta.ogImageAlt,
     }),
+    ...options?.extra,
   };
 }
 

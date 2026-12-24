@@ -16,11 +16,7 @@ const selectedProjects = resumeSlugs
   .map((id) => projectEntries.find((entry) => entry.id === id))
   .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
 
-const resumeJsonLd = {
-  '@type': 'ProfilePage',
-  '@id': `${SITE_URL}/resume#page`,
-  url: `${SITE_URL}/resume`,
-  name: `${IDENTITY.name} Resume`,
+const resumeWebPageExtra = {
   mainEntity: { '@id': `${SITE_URL}/#person` },
 };
 ---
@@ -30,13 +26,14 @@ const resumeJsonLd = {
   description="One-page Swiss editorial resume of Akshay Abraham, product builder and founder of Lyra. Print-ready and downloadable as Portfolio.pdf."
   canonicalPath="/resume"
   ogType="profile"
+  pageType="ProfilePage"
+  webPageExtra={resumeWebPageExtra}
   ogImage={{
     src: '/og/resume.png',
     width: 1200,
     height: 630,
     alt: 'Akshay Abraham one-page Swiss editorial resume',
   }}
-  extraJsonLd={[resumeJsonLd]}
 >
   <section class="atelier-shell resume-stage" data-chapter="01 · RESUME">
     <!-- Screen-Only Utility Bar (Hidden on Print) -->

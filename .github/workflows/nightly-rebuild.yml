@@ -21,5 +21,6 @@ jobs:
             echo "DEPLOY_HOOK_URL secret is not configured yet. Skipping trigger."
             exit 0
           fi
-          curl --fail --silent --show-error -X POST "$DEPLOY_HOOK_URL"
+          curl --fail --silent --show-error --max-time 30 -X POST "$DEPLOY_HOOK_URL"
+          echo ""
           echo "Triggered static rebuild cleanly."

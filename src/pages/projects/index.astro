@@ -47,31 +47,28 @@ const catalogJsonLd = [
     { name: 'Home', path: '/' },
     { name: 'Projects', path: '/projects' },
   ]),
-  {
-    '@type': 'CollectionPage',
-    '@id': absoluteUrl('/projects#collection'),
-    url: absoluteUrl('/projects'),
-    name: 'Projects built by Akshay Abraham',
-    description:
-      'Complete archive of 10 systems built by Akshay Abraham across AI learning, native Rust Linux utilities, connected hardware, and Android.',
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: projects.length,
-      itemListElement: projects.map((p, idx) => ({
-        '@type': 'ListItem',
-        position: idx + 1,
-        name: p.data.name,
-        url: absoluteUrl(`/projects/${p.id}`),
-      })),
-    },
-  },
 ];
+
+const catalogWebPageExtra = {
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: projects.length,
+    itemListElement: projects.map((p, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: p.data.name,
+      url: absoluteUrl(`/projects/${p.id}`),
+    })),
+  },
+};
 ---
 
 <AtelierLayout
   title="Projects | Akshay Abraham"
   description="All 10 shipped systems and prototypes built by Akshay Abraham: Lyra, Mitra, Blab, Rustle, MNEMO, M57, Driver Guard, NEPHRA, Tachyon Dots, and Vernier."
   canonicalPath="/projects"
+  pageType="CollectionPage"
+  webPageExtra={catalogWebPageExtra}
   ogImage={{
     src: '/og/projects.png',
     width: 1200,

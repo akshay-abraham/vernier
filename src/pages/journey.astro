@@ -7,7 +7,7 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import AtelierLayout from '@/layouts/AtelierLayout.astro';
 import { IDENTITY, SITE_URL } from '@/data/identity';
-import { absoluteUrl, buildBreadcrumbNode, buildImageObject } from '@/lib/seo';
+import { buildBreadcrumbNode, buildImageObject } from '@/lib/seo';
 import type { ImageMetadata } from 'astro';
 
 import aiboomiImg from '@/assets/events/akshay-abraham-aiboomi-kochi.webp';
@@ -39,26 +39,32 @@ const journeyJsonLd = [
     { name: 'Home', path: '/' },
     { name: 'Journey', path: '/journey' },
   ]),
-  {
-    '@type': 'ProfilePage',
-    '@id': `${SITE_URL}/journey#profile`,
-    url: `${SITE_URL}/journey`,
-    primaryImageOfPage: absoluteUrl(
-      '/events/akshay-abraham-aiboomi-kochi.webp'
-    ),
-    mainEntity: { '@id': `${SITE_URL}/#person` },
-    associatedMedia: milestones.map((m) => ({
-      ...buildImageObject({
-        src: m.data.photo.src,
-        width: m.data.photo.width,
-        height: m.data.photo.height,
-        alt: m.data.photo.alt,
-        name: `${IDENTITY.name}: ${m.data.title}`,
-      }),
-      about: { '@id': `${SITE_URL}/#person` },
-    })),
-  },
 ];
+
+const journeyWebPageExtra = {
+  ...(firstFrame
+    ? {
+        primaryImageOfPage: buildImageObject({
+          src: firstFrame.data.photo.src,
+          width: firstFrame.data.photo.width,
+          height: firstFrame.data.photo.height,
+          alt: firstFrame.data.photo.alt,
+          name: `${IDENTITY.name}: ${firstFrame.data.title}`,
+        }),
+      }
+    : {}),
+  mainEntity: { '@id': `${SITE_URL}/#person` },
+  associatedMedia: milestones.map((m) => ({
+    ...buildImageObject({
+      src: m.data.photo.src,
+      width: m.data.photo.width,
+      height: m.data.photo.height,
+      alt: m.data.photo.alt,
+      name: `${IDENTITY.name}: ${m.data.title}`,
+    }),
+    about: { '@id': `${SITE_URL}/#person` },
+  })),
+};
 ---
 
 <AtelierLayout
@@ -66,6 +72,8 @@ const journeyJsonLd = [
   description="Seven documented moments from building Lyra, Mitra, and MNEMO: AIBoomi Kochi 1st place (81 teams, 194 participants), HackTVM, YC Startup School India, SAMEEKSHA, Hackfinity, and Hack4Future."
   canonicalPath="/journey"
   ogType="profile"
+  pageType="ProfilePage"
+  webPageExtra={journeyWebPageExtra}
   ogImage={{
     src: '/og/journey.png',
     width: 1200,
@@ -296,7 +304,7 @@ const journeyJsonLd = [
           <!-- Slim 7-Segment Mobile Frame Rail (replaces bulky thumbnails on <= 980px) -->
           <div
             class="vf-mob-dots"
-            role="tablist"
+            role="group"
             aria-label="Jump to journey frame"
           >
             {milestones.map((m, idx) => (
@@ -305,6 +313,7 @@ const journeyJsonLd = [
                 class="vf-mob-dot"
                 data-vf-dot={idx}
                 data-active={idx === 0 ? 'true' : 'false'}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
                 aria-label={`Jump to frame ${idx + 1}: ${m.data.title}`}
               >
                 <span aria-hidden="true" />
@@ -315,7 +324,7 @@ const journeyJsonLd = [
           <!-- 7-Frame Contact-Sheet Jump Strip -->
           <div
             class="vf-thumb-strip"
-            role="tablist"
+            role="group"
             aria-label="Jump to journey frame"
           >
             {milestones.map((m, idx) => {
@@ -326,6 +335,7 @@ const journeyJsonLd = [
                   class="vf-thumb"
                   data-vf-thumb={idx}
                   data-active={idx === 0 ? 'true' : 'false'}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
                   aria-label={`View frame ${idx + 1}: ${m.data.title}`}
                 >
                   {imgMeta && (

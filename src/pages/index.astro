@@ -14,44 +14,47 @@ import ContactPortal from '@/components/home/ContactPortal.astro';
 import { IDENTITY, SITE_URL } from '@/data/identity';
 import { buildImageObject } from '@/lib/seo';
 
+const PREVIEW_PHOTO_SRCS = new Set([
+  '/events/akshay-abraham-aiboomi-kochi.webp',
+  '/events/akshay-abraham-hacktvm-access-point-2026.webp',
+  '/events/akshay-abraham-yc-startup-school-india.webp',
+  '/events/akshay-abraham-hackfinity-2025.webp',
+]);
+
 const featuredMilestones = (await getCollection('journey'))
   .sort((a, b) => a.data.order - b.data.order)
+  .filter((m) => PREVIEW_PHOTO_SRCS.has(m.data.photo.src))
   .slice(0, 4);
 
-const homeJsonLd = [
-  {
-    '@type': 'ProfilePage',
-    '@id': `${SITE_URL}/#profile-page`,
-    url: SITE_URL,
-    name: `${IDENTITY.name} | ${IDENTITY.role}`,
-    mainEntity: { '@id': `${SITE_URL}/#person` },
-    associatedMedia: [
+const homeWebPageExtra = {
+  mainEntity: { '@id': `${SITE_URL}/#person` },
+  associatedMedia: [
+    buildImageObject({
+      src: IDENTITY.portrait.src,
+      width: IDENTITY.portrait.width,
+      height: IDENTITY.portrait.height,
+      alt: IDENTITY.portrait.alt,
+      name: `${IDENTITY.name} speaking about Lyra at AIBoomi Kochi`,
+    }),
+    ...featuredMilestones.map((m) =>
       buildImageObject({
-        src: IDENTITY.portrait.src,
-        width: IDENTITY.portrait.width,
-        height: IDENTITY.portrait.height,
-        alt: IDENTITY.portrait.alt,
-        name: `${IDENTITY.name} speaking about Lyra at AIBoomi Kochi`,
-      }),
-      ...featuredMilestones.map((m) =>
-        buildImageObject({
-          src: m.data.photo.src,
-          width: m.data.photo.width,
-          height: m.data.photo.height,
-          alt: m.data.photo.alt,
-          name: `${IDENTITY.name}: ${m.data.title}`,
-        })
-      ),
-    ],
-  },
-];
+        src: m.data.photo.src,
+        width: m.data.photo.width,
+        height: m.data.photo.height,
+        alt: m.data.photo.alt,
+        name: `${IDENTITY.name}: ${m.data.title}`,
+      })
+    ),
+  ],
+};
 ---
 
 <AtelierLayout
   title="Akshay Abraham | Product Builder & Founder of Lyra"
   description="Akshay Abraham (Akshay K Rooben Abraham), product builder from Kottayam leading Lyra and building Mitra, Blab, Rustle, and MNEMO."
   canonicalPath="/"
-  extraJsonLd={homeJsonLd}
+  pageType="ProfilePage"
+  webPageExtra={homeWebPageExtra}
 >
   <HeroCover />
   <ManifestoBand />

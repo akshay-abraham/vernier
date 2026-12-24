@@ -74,6 +74,11 @@ async function fetchViaGraphQL(token) {
   });
   if (!res.ok) throw new Error(`GitHub GraphQL returned ${res.status}`);
   const json = await res.json();
+  if (Array.isArray(json?.errors) && json.errors.length > 0) {
+    throw new Error(
+      `GitHub GraphQL error: ${json.errors.map((e) => e.message).join('; ')}`
+    );
+  }
   const viewer = json?.data?.viewer;
   const cal = viewer?.contributionsCollection?.contributionCalendar;
   if (!cal) throw new Error('Missing contributionCalendar in GraphQL response');
@@ -111,10 +116,12 @@ async function fetchViaPublicHtml() {
   if (!res.ok) throw new Error(`GitHub HTML returned ${res.status}`);
   const html = await res.text();
   const days = [];
-  const cellRe = /data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"/g;
+  const tagRe = /<td\b[^>]*data-date="(\d{4}-\d{2}-\d{2})"[^>]*>/g;
   let match;
-  while ((match = cellRe.exec(html)) !== null) {
-    const level = Number(match[2]);
+  while ((match = tagRe.exec(html)) !== null) {
+    const levelMatch = match[0].match(/data-level="(\d)"/);
+    if (!levelMatch) continue;
+    const level = Number(levelMatch[1]);
     days.push({
       date: match[1],
       count: level === 0 ? 0 : level * 2,
@@ -138,9 +145,20 @@ async function fetchViaPublicHtml() {
 
 async function main() {
   const token = process.env.GITHUB_TOKEN?.trim();
-  const data = token
-    ? await fetchViaGraphQL(token)
-    : await fetchViaPublicHtml();
+  let data;
+  if (token) {
+    try {
+      data = await fetchViaGraphQL(token);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(
+        `GitHub GraphQL sync failed (${msg}); falling back to public contributions HTML.`
+      );
+      data = await fetchViaPublicHtml();
+    }
+  } else {
+    data = await fetchViaPublicHtml();
+  }
 
   if (!data.days.length) {
     throw new Error('No contribution days parsed from GitHub.');

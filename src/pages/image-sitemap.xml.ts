@@ -63,7 +63,9 @@ export const GET: APIRoute = async () => {
           loc: absoluteUrl(m.data.photo.src),
           title: `${IDENTITY.name}: ${m.data.title}`,
           caption: m.data.photo.alt,
-          geoLocation: 'Kerala, India',
+          geoLocation: m.data.photo.src.includes('yc-startup-school')
+            ? 'India'
+            : 'Kerala, India',
         })),
       ],
     },
