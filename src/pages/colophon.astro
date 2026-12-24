@@ -1,0 +1,268 @@
+---
+import AtelierLayout from '@/layouts/AtelierLayout.astro';
+import VernierCover from '@/components/VernierCover.astro';
+
+const gallery = [
+  {
+    file: 'shutter',
+    href: '/',
+    title: 'Vernier shutter',
+    alt: 'Closed shutter with engraved scales and retracting catches',
+    width: 1200,
+    height: 756,
+  },
+  {
+    file: 'dossier',
+    href: '/projects/lyra',
+    title: 'Project dossier',
+    alt: 'Lyra project dossier with the learning app and technical spec sheet',
+    width: 1200,
+    height: 756,
+  },
+  {
+    file: 'oscillograph',
+    href: '/#activity',
+    title: 'GitHub oscillograph',
+    alt: 'Contribution calendar that plays a note for each day',
+    width: 1200,
+    height: 640,
+  },
+  {
+    file: 'journey',
+    href: '/journey#viewfinder-heading',
+    title: 'Journey viewfinder',
+    alt: 'Field Journey photo viewer with event photographs',
+    width: 1200,
+    height: 770,
+  },
+  {
+    file: 'skills',
+    href: '/skills',
+    title: 'Skills patchbay',
+    alt: 'Compact patchbay maps projects to the tools used to build them',
+    width: 1200,
+    height: 756,
+  },
+  {
+    file: 'watch',
+    href: '/watch',
+    title: 'Screening Room',
+    alt: 'Screening Room with film filters, covers and personal ratings',
+    width: 1200,
+    height: 756,
+  },
+  {
+    file: 'film-reel',
+    href: '/#field-notes',
+    title: 'Film reel',
+    alt: 'Film selections set into a perforated film strip',
+    width: 1200,
+    height: 756,
+  },
+  {
+    file: 'terminal',
+    href: '/',
+    title: 'Vernier terminal',
+    alt: 'Built-in terminal displaying the fastfetch summary',
+    width: 1200,
+    height: 756,
+  },
+  {
+    file: 'resonance',
+    href: '/#resonance',
+    title: 'Resonance',
+    alt: 'Five-note memory game with Pip and Wisp',
+    width: 1200,
+    height: 640,
+  },
+];
+---
+
+<AtelierLayout
+  title="Vernier colophon | Akshay Abraham"
+  description="Screenshots of Vernier, its design and a downloadable LinkedIn cover."
+  canonicalPath="/colophon"
+>
+  <section class="atelier-shell colophon">
+    <h1>
+      Vernier{' '}
+      <em>
+        colophon<span>.</span>
+      </em>
+    </h1>
+    <p class="lead">
+      How I designed my portfolio, from the opening shutter to the contribution
+      graph you can play.
+    </p>
+    <div class="colophon-links">
+      <a href="https://github.com/akshay-abraham/vernier" data-foley="tick">
+        Website source <span aria-hidden="true">↗</span>
+      </a>
+      <a href="https://github.com/akshay-abraham" data-foley="tick">
+        GitHub profile <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <div class="gallery">
+      {gallery.map(({ file, href, title, alt, width, height }) => (
+        <a
+          href={href}
+          class="gallery-link"
+          aria-label={title}
+          data-foley="tick"
+        >
+          <img
+            src={`/showcase/${file}.webp`}
+            alt={alt}
+            width={width}
+            height={height}
+            loading="lazy"
+          />
+        </a>
+      ))}
+    </div>
+
+    <a class="resonance-card" href="/#resonance" data-foley="tick">
+      <picture>
+        <source
+          media="(max-width: 540px)"
+          srcset="/showcase/resonance-card-mobile.svg"
+          width="432"
+          height="453"
+        />
+        <img
+          src="/showcase/resonance-card.svg"
+          alt="Play Resonance, a five-note memory game"
+          width="800"
+          height="250"
+          loading="lazy"
+        />
+      </picture>
+    </a>
+
+    <section class="colophon-cover" aria-labelledby="cover-title">
+      <h2 id="cover-title">
+        LinkedIn <em>cover.</em>
+      </h2>
+      <div class="cover-frame">
+        <VernierCover />
+      </div>
+      <a
+        class="cover-download"
+        href="/showcase/linkedin-cover.png"
+        download
+        data-foley="detent"
+      >
+        Download cover · 1584 × 396 PNG
+      </a>
+    </section>
+  </section>
+</AtelierLayout>
+
+<style>
+  .colophon {
+    padding-block: calc(var(--header-height) + clamp(38px, 7vw, 88px))
+      clamp(55px, 9vw, 110px);
+  }
+  h1,
+  h2 {
+    margin: 0;
+    font: 790 clamp(2.9rem, 7vw, 6.2rem)/0.95 var(--font-display);
+    letter-spacing: -0.065em;
+  }
+  em {
+    font-family: var(--font-serif);
+    font-weight: 400;
+  }
+  h1 span {
+    color: var(--vermilion);
+  }
+  .lead {
+    max-width: 48ch;
+    margin-top: 20px;
+    color: var(--ink-soft);
+  }
+  .colophon-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    margin-bottom: 28px;
+  }
+  .colophon-links a,
+  .cover-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 700;
+    text-underline-offset: 4px;
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .gallery-link,
+  .cover-frame {
+    display: block;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: var(--surface-elevated);
+  }
+  .gallery-link {
+    aspect-ratio: 8/5;
+    transition: border-color 160ms ease;
+  }
+  .gallery-link img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 200ms var(--ease-mechanical);
+  }
+  .resonance-card {
+    display: block;
+    max-width: 800px;
+    margin: 28px auto 0;
+  }
+  .resonance-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .colophon-cover {
+    margin-top: clamp(40px, 8vw, 90px);
+  }
+  h2 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    margin-bottom: 18px;
+  }
+  .cover-download {
+    margin-top: 6px;
+  }
+  @media (max-width: 660px) {
+    .gallery {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+  @media (any-hover: hover) {
+    .gallery-link:hover {
+      border-color: var(--vermilion);
+    }
+    .gallery-link:hover img {
+      transform: scale(1.02);
+    }
+    a:hover {
+      text-decoration-color: var(--vermilion);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-link,
+    .gallery-link img {
+      transition: none;
+    }
+  }
+</style>

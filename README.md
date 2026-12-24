@@ -4,18 +4,17 @@
 
 I’m Akshay Abraham. This is where I share what I build, what I watch and what I learn along the way.
 
-[![Vernier homepage with Akshay’s portrait and selected projects](docs/screenshots/hero-desktop.png)](https://akshayabraham.vercel.app)
+[![Vernier homepage with Akshay’s portrait and selected projects](public/showcase/home.webp)](https://akshayabraham.vercel.app)
 
-## How it should feel
+## Inside Vernier
 
-Easy to read, like a printed page. Fun to touch, like a camera dial. Cards rustle, film clicks and the dots on my GitHub calendar play music.
+Turn on **SFX** and play the [GitHub contribution graph](https://akshayabraham.vercel.app/#activity). Each day plays a note. In [Resonance](https://akshayabraham.vercel.app/#resonance), play back five notes to wake Pip or Wisp.
 
-| [Projects](https://akshayabraham.vercel.app/projects)             | [Screening Room](https://akshayabraham.vercel.app/watch)                  |
-| :---------------------------------------------------------------- | :------------------------------------------------------------------------ |
-| ![Stacked project folders](docs/screenshots/dossiers-desktop.png) | ![Film posters and personal reviews](docs/screenshots/screening-room.png) |
+| [Lyra dossier](https://akshayabraham.vercel.app/projects/lyra) | [Screening Room](https://akshayabraham.vercel.app/watch)         |
+| -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| ![Lyra project and spec sheet](public/showcase/dossier.webp)   | ![Film posters and personal ratings](public/showcase/watch.webp) |
 
-> [!TIP]
-> Turn on **SFX** and swipe across the [contribution graph](https://akshayabraham.vercel.app/#activity). Each day plays a note.
+[More screenshots and LinkedIn cover](https://akshayabraham.vercel.app/colophon) · [Mobile home](public/showcase/mobile.webp) · [Shutter](public/showcase/shutter.webp) · [Terminal](public/showcase/terminal.webp) · [Film detail on mobile](public/showcase/watch-detail.webp) · [Pip and Wisp](public/showcase/companions.webp)
 
 <details>
 <summary><strong>Run locally</strong> · Astro, Svelte and TypeScript</summary>
