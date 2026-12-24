@@ -3,6 +3,7 @@ import { containModalFocus } from './modal-focus';
 import { isNavActive } from '@/data/navigation';
 import { syncCompassSurfaces } from '@/lib/compass-surfaces';
 import { mountAtelierField } from '@/lib/field';
+import { bootShutter } from './shutter';
 import { getFoley } from '@/lib/foley';
 import { bootVercelTelemetry, trackVercelRoute } from '@/lib/vercel-telemetry';
 
@@ -34,21 +35,6 @@ export function showVernierToast(message: string): void {
   if (prev) clearTimeout(prev);
   const next = window.setTimeout(() => el.classList.remove('is-visible'), 2200);
   el.dataset.timerId = String(next);
-}
-
-function triggerPageEnterLift(): void {
-  const main = document.getElementById('main-content');
-  if (!main) return;
-  main.classList.remove('is-entering');
-  void main.offsetWidth;
-  main.classList.add('is-entering');
-  main.addEventListener(
-    'animationend',
-    () => {
-      main.classList.remove('is-entering');
-    },
-    { once: true }
-  );
 }
 
 function syncActiveLinks(pathname: string): void {
@@ -662,52 +648,8 @@ export function bootVernierChrome(): void {
     }
   };
 
-  // 6. Astro View Transitions magnetic split-shutter choreography
-  const shutter = document.getElementById('vernierShutter');
-  const shutterLabel = document.getElementById('vernierShutterLabel');
+  bootShutter();
   let lastPathname = window.location.pathname;
-  let shutterResetTimer: ReturnType<typeof setTimeout> | null = null;
-
-  const destinationLabel = (path: string) => {
-    const dest = path.replace(/^\/+|\/+$/g, '').toUpperCase() || 'HOME';
-    return `VERNIER // ${dest}`;
-  };
-
-  document.addEventListener('astro:before-preparation', (event) => {
-    foley.paperSweep('close');
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    if (reduced || !shutter) return;
-    if (shutterResetTimer) clearTimeout(shutterResetTimer);
-    const ev = event as Event & { to?: URL; loader?: () => Promise<void> };
-    if (shutterLabel)
-      shutterLabel.textContent = destinationLabel(ev.to?.pathname ?? '/');
-    shutter.setAttribute('data-state', 'closing');
-
-    if (typeof ev.loader === 'function') {
-      const originalLoader = ev.loader;
-      ev.loader = async () => {
-        await Promise.all([
-          originalLoader(),
-          new Promise((r) => setTimeout(r, 190)),
-        ]);
-      };
-    }
-  });
-
-  document.addEventListener('astro:after-swap', () => {
-    foley.paperSweep('open');
-    triggerPageEnterLift();
-    if (shutter) {
-      shutter.setAttribute('data-state', 'opening');
-      shutterResetTimer = setTimeout(
-        () => shutter.removeAttribute('data-state'),
-        340
-      );
-    }
-  });
-
   document.addEventListener('astro:page-load', () => {
     const nextPath = window.location.pathname;
     syncActiveLinks(nextPath);
@@ -729,102 +671,6 @@ export function bootVernierChrome(): void {
     }
   });
 
-  // Initial sync + Interactive First-Visit Vernier Boot Shutter (Click to unlock sound or wait for auto-open)
   syncActiveLinks(window.location.pathname);
   updateVernierRuler(false);
-
-  if (document.documentElement.dataset.vernierBoot === 'armed') {
-    const enter = shutter?.querySelector<HTMLButtonElement>(
-      '.shutter-reticle-row'
-    );
-    const reticle = shutter?.querySelector<HTMLElement>('.shutter-reticle');
-    if (shutterLabel && reticle) {
-      const width = reticle.offsetWidth;
-      shutterLabel.textContent = destinationLabel(window.location.pathname);
-      reticle.animate(
-        [{ width: width + 'px' }, { width: reticle.offsetWidth + 'px' }],
-        { duration: 160, easing: 'ease-out' }
-      );
-      shutterLabel.animate(
-        [
-          { opacity: 0, transform: 'translateY(3px)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        { duration: 110, easing: 'ease-out' }
-      );
-    }
-    shutter?.setAttribute('data-prompt', '');
-    shutter?.removeAttribute('aria-hidden');
-    if (enter) {
-      enter.disabled = false;
-      enter.focus({ preventScroll: true });
-    }
-    let released = false;
-    let autoTimer: number | null = null;
-
-    const releaseBootShutter = (fromGesture: boolean) => {
-      if (released) return;
-      released = true;
-      if (autoTimer) window.clearTimeout(autoTimer);
-      shutter?.removeEventListener('click', onShutterTap);
-      if (enter) enter.disabled = true;
-      shutter?.setAttribute('aria-hidden', 'true');
-      window.removeEventListener('keydown', onShutterKey);
-
-      try {
-        window.sessionStorage.setItem('vernier:entered', '1');
-      } catch {
-        // Ignore storage restrictions
-      }
-
-      if (fromGesture) {
-        if (!foley.isEnabled()) {
-          foley.setEnabled(true);
-        }
-        foley.bootOpen();
-      }
-
-      if (shutter) {
-        shutter.removeAttribute('data-prompt');
-        shutter.setAttribute('data-state', 'release');
-        delete document.documentElement.dataset.vernierBoot;
-        shutterResetTimer = setTimeout(
-          () => shutter.removeAttribute('data-state'),
-          360
-        );
-      } else {
-        delete document.documentElement.dataset.vernierBoot;
-      }
-
-      triggerPageEnterLift();
-
-      window.dispatchEvent(
-        new CustomEvent('atelier:pulse', {
-          detail: {
-            x: window.innerWidth * 0.5,
-            y: window.innerHeight * 0.34,
-            strength: fromGesture ? 1.2 : 1.0,
-          },
-        })
-      );
-    };
-
-    const onShutterTap = () => releaseBootShutter(true);
-    const onShutterKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
-        e.preventDefault();
-        releaseBootShutter(e.key !== 'Escape');
-      }
-    };
-
-    shutter?.addEventListener('click', onShutterTap, { once: true });
-    window.addEventListener('keydown', onShutterKey);
-    const duration = parseFloat(
-      shutter?.style.getPropertyValue('--entry-duration') ?? ''
-    );
-    autoTimer = window.setTimeout(
-      () => releaseBootShutter(false),
-      duration || 2000
-    );
-  }
 }

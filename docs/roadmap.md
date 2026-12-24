@@ -10,7 +10,7 @@ Active development roadmap for [akshayabraham.vercel.app](https://akshayabraham.
 - **Field Journey (`/journey`):** Desktop side-by-side optical viewfinder and mobile sticky-top optical viewfinder with scroll-synced chapters, silky cross-dissolve frame transitions, and awards ledger.
 - **Floating KDE Foot Terminal:** Desktop-only modernized Fedora 45 / KDE Plasma 6.8.4 / Kernel `7.3.10-300.fc45` shell with auto-`fastfetch` on launch, stateful `cd`/`eza`, Oh My Posh powerline prompt, curated Fedora repos, and `Ctrl+D` / `Ctrl+L` / `Ctrl+U` shortcuts.
 - **Precision Resume & PDF (`/resume` + `Portfolio.pdf`):** One-page Swiss A4 print stylesheet and headless Chromium PDF generator with canonical clickable links.
-- **Tactile Foley 2.0:** Zero-asset Web Audio studio engine with interactive first-visit audio shutter (2s auto-open fallback), card-flick, GitHub Lydian scrub, verdict signatures, and desktop-only hover whispers.
+- **Tactile Foley 2.0:** Zero-asset Web Audio studio engine with interactive first-visit audio shutter (4s auto-open fallback), card-flick, GitHub Lydian scrub, verdict signatures, and desktop-only hover whispers.
 - **SEO / AEO / Google Images / Telemetry:** Vercel Web Analytics + Speed Insights (ClientRouter-aware), `sitemap-index.xml` with route priorities, dedicated `image-sitemap.xml`, `llms.txt` & `llms-full.txt`, bespoke `1200x630` OpenGraph cards per route, and `sameAs` + `rel="me"` entity graph.
 
 ---

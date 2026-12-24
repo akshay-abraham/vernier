@@ -29,9 +29,7 @@
 
 /* Zero-flash pre-paint armed state for first visit in session */
 html[data-vernier-boot='armed'] .vernier-shutter,
-.vernier-shutter[data-state='closing'],
-.vernier-shutter[data-state='opening'],
-.vernier-shutter[data-state='release'] {
+.vernier-shutter[data-state] {
   visibility: visible;
 }
 
@@ -68,22 +66,19 @@ html[data-vernier-boot='armed'] .shutter-blade.bottom {
   transition-duration: 180ms;
   transform: translateY(0%);
 }
-.vernier-shutter[data-state='opening'] .shutter-blade.top {
-  transform: translateY(-102%);
-}
-.vernier-shutter[data-state='opening'] .shutter-blade.bottom {
-  transform: translateY(102%);
-}
 
 .shutter-reticle {
   position: relative;
   z-index: 2;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 11px 20px;
+  gap: 11px;
+  box-sizing: border-box;
+  height: 44px;
+  max-width: calc(100vw - 24px);
+  padding: 0 20px;
   border-radius: 22px;
+  cursor: inherit;
   background: var(--surface-elevated);
   color: var(--ink);
   border: 1.5px solid var(--vermilion);
@@ -101,19 +96,16 @@ html[data-vernier-boot='armed'] .shutter-blade.bottom {
     border-color 180ms ease;
 }
 
-.shutter-reticle-row {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
+/* The label changes before the width animation finishes. Keep one line
+   throughout the morph, even on narrow screens and long project routes. */
+.shutter-reticle svg {
   flex: none;
-  cursor: inherit;
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
+}
+
+#vernierShutterLabel {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 html[data-vernier-boot='armed'] .vernier-shutter {
@@ -224,7 +216,7 @@ html[data-vernier-boot='armed'] .vernier-shutter {
   animation: vernierBootCountdown var(--entry-duration) linear forwards;
 }
 
-.shutter-reticle-row:focus-visible {
+.shutter-reticle:focus-visible {
   outline: none;
 }
 
