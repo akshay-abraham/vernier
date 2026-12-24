@@ -37,6 +37,22 @@ export function showVernierToast(message: string): void {
   el.dataset.timerId = String(next);
 }
 
+function scheduleIdle(task: () => void, timeout = 250): void {
+  const ric = (
+    window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number }
+      ) => number;
+    }
+  ).requestIdleCallback;
+  if (typeof ric === 'function') {
+    ric(task, { timeout });
+  } else {
+    window.setTimeout(task, 0);
+  }
+}
+
 function syncActiveLinks(pathname: string): void {
   const links = document.querySelectorAll<HTMLAnchorElement>('[data-nav-href]');
   for (const link of links) {
@@ -47,23 +63,46 @@ function syncActiveLinks(pathname: string): void {
       link.removeAttribute('aria-current');
     }
   }
-  syncDesktopIndicator();
 }
 
-function syncDesktopIndicator(): void {
-  const nav = document.getElementById('vernierDeskNav');
-  const ind = document.getElementById('vernierDeskIndicator');
-  if (!nav || !ind) return;
-  const active = nav.querySelector<HTMLElement>(
-    '.desk-link[aria-current="page"]'
-  );
-  if (!active || active.offsetWidth === 0) {
-    ind.classList.remove('is-ready');
-    return;
-  }
-  ind.style.width = `${active.offsetWidth}px`;
-  ind.style.transform = `translateX(${active.offsetLeft - 4}px)`;
-  ind.classList.add('is-ready');
+let chromeLayoutRafId = 0;
+
+function scheduleChromeLayoutSync(): void {
+  if (chromeLayoutRafId) return;
+  chromeLayoutRafId = window.requestAnimationFrame(() => {
+    chromeLayoutRafId = 0;
+    // Batch all layout reads before any DOM writes to avoid forced reflows.
+    const nav = document.getElementById('vernierDeskNav');
+    const ind = document.getElementById('vernierDeskIndicator');
+    const active = nav?.querySelector<HTMLElement>(
+      '.desk-link[aria-current="page"]'
+    );
+    const activeWidth = active ? active.offsetWidth : 0;
+    const activeLeft = active ? active.offsetLeft : 0;
+
+    cachedChapters = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-chapter]')
+    );
+    const needle = document.getElementById('vernierNeedle');
+    const track = needle?.parentElement;
+    cachedTrackHeight = track ? track.clientHeight : 0;
+
+    const rulerState = readVernierRulerState();
+
+    // Apply writes after all geometry reads have completed.
+    if (nav && ind) {
+      if (!active || activeWidth === 0) {
+        ind.classList.remove('is-ready');
+      } else {
+        ind.style.width = `${activeWidth}px`;
+        ind.style.transform = `translateX(${activeLeft - 4}px)`;
+        ind.classList.add('is-ready');
+      }
+    }
+    if (rulerState) {
+      applyVernierRulerState(rulerState, false);
+    }
+  });
 }
 
 let rulerIdleTimer: ReturnType<typeof setTimeout> | null = null;
@@ -72,31 +111,22 @@ let rulerFromScroll = false;
 let cachedChapters: HTMLElement[] = [];
 let cachedTrackHeight = 0;
 
-function refreshRulerCache(): void {
-  cachedChapters = Array.from(
-    document.querySelectorAll<HTMLElement>('[data-chapter]')
-  );
-  const track = document.getElementById('vernierNeedle')?.parentElement;
-  cachedTrackHeight = track ? track.clientHeight : 0;
+interface VernierRulerState {
+  needle: HTMLElement;
+  pctEl: HTMLElement;
+  chapterEl: HTMLElement;
+  ruler: HTMLElement | null;
+  transform: string;
+  percent: string;
+  chapter: string;
 }
 
-function scheduleVernierRuler(fromScroll = false): void {
-  if (fromScroll) rulerFromScroll = true;
-  if (rulerRafId) return;
-  rulerRafId = window.requestAnimationFrame(() => {
-    rulerRafId = 0;
-    const scrollFlag = rulerFromScroll;
-    rulerFromScroll = false;
-    updateVernierRuler(scrollFlag);
-  });
-}
-
-function updateVernierRuler(fromScroll = false): void {
+function readVernierRulerState(): VernierRulerState | null {
   const ruler = document.getElementById('vernierRuler');
   const needle = document.getElementById('vernierNeedle');
   const pctEl = document.getElementById('vernierPct');
   const chapterEl = document.getElementById('vernierChapter');
-  if (!needle || !pctEl || !chapterEl) return;
+  if (!needle || !pctEl || !chapterEl) return null;
 
   if (!cachedTrackHeight && needle.parentElement) {
     cachedTrackHeight = needle.parentElement.clientHeight;
@@ -126,7 +156,15 @@ function updateVernierRuler(fromScroll = false): void {
     chapter = `SHEET · ${clean || 'HOME'}`;
   }
 
-  // Finish layout reads before writing to the ruler.
+  return { needle, pctEl, chapterEl, ruler, transform, percent, chapter };
+}
+
+function applyVernierRulerState(
+  state: VernierRulerState,
+  fromScroll: boolean
+): void {
+  const { needle, pctEl, chapterEl, ruler, transform, percent, chapter } =
+    state;
   if (needle.style.transform !== transform) needle.style.transform = transform;
   if (pctEl.textContent !== percent) pctEl.textContent = percent;
   if (chapterEl.textContent !== chapter) chapterEl.textContent = chapter;
@@ -137,6 +175,18 @@ function updateVernierRuler(fromScroll = false): void {
       ruler.removeAttribute('data-scrolling');
     }, 850);
   }
+}
+
+function scheduleVernierRuler(fromScroll = false): void {
+  if (fromScroll) rulerFromScroll = true;
+  if (rulerRafId) return;
+  rulerRafId = window.requestAnimationFrame(() => {
+    rulerRafId = 0;
+    const scrollFlag = rulerFromScroll;
+    rulerFromScroll = false;
+    const state = readVernierRulerState();
+    if (state) applyVernierRulerState(state, scrollFlag);
+  });
 }
 
 function bootGlobalLightbox(): void {
@@ -473,9 +523,8 @@ export function bootVernierChrome(): void {
   window.__vernierToast = showVernierToast;
 
   if (window.__vernierBooted) {
-    refreshRulerCache();
     syncActiveLinks(window.location.pathname);
-    updateVernierRuler();
+    scheduleChromeLayoutSync();
     trackVercelRoute(window.location.pathname);
     return;
   }
@@ -542,16 +591,20 @@ export function bootVernierChrome(): void {
   });
 
   // 1. Mount persistent orchestrated field canvas & Stage 2 interactive compass surfaces
-  // Skip continuous WebGL2 loop during ?pdf=1 print export so headless Chromium completes instantly
+  // Defer across separate idle slices so shader compile + canvas setup never block initial paint/TBT.
   const isPdfExport = document.documentElement.dataset.pdfExport === 'true';
+  let compassMounted = false;
   const canvas = document.getElementById(
     'atelier-field-canvas'
   ) as HTMLCanvasElement | null;
   if (canvas && !isPdfExport) {
-    mountAtelierField(canvas);
+    scheduleIdle(() => mountAtelierField(canvas), 180);
   }
   if (!isPdfExport) {
-    syncCompassSurfaces();
+    scheduleIdle(() => {
+      compassMounted = true;
+      syncCompassSurfaces();
+    }, 340);
   }
 
   // 2. Vernier scroll ruler + resize sync
@@ -559,9 +612,7 @@ export function bootVernierChrome(): void {
     passive: true,
   });
   window.addEventListener('resize', () => {
-    refreshRulerCache();
-    syncDesktopIndicator();
-    scheduleVernierRuler(false);
+    scheduleChromeLayoutSync();
   });
 
   // 3. Bottom-right corner SFX toggle + directed global click, hover & open-canvas ripple choreography
@@ -804,12 +855,14 @@ export function bootVernierChrome(): void {
   let lastPathname = window.location.pathname;
   document.addEventListener('astro:page-load', () => {
     const nextPath = window.location.pathname;
-    refreshRulerCache();
+    const navigated = nextPath !== lastPathname;
     syncActiveLinks(nextPath);
-    updateVernierRuler();
-    syncCompassSurfaces();
+    scheduleChromeLayoutSync();
+    if (!isPdfExport && (navigated || compassMounted)) {
+      scheduleIdle(() => syncCompassSurfaces(), 180);
+    }
     trackVercelRoute(nextPath);
-    if (nextPath !== lastPathname) {
+    if (navigated) {
       lastPathname = nextPath;
       window.dispatchEvent(
         new CustomEvent('atelier:pulse', {
@@ -824,7 +877,6 @@ export function bootVernierChrome(): void {
     }
   });
 
-  refreshRulerCache();
   syncActiveLinks(window.location.pathname);
-  updateVernierRuler(false);
+  scheduleChromeLayoutSync();
 }

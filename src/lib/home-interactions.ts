@@ -271,13 +271,15 @@ export function bootHomeCover(): void {
     });
   });
   const matrixScroll = document.querySelector<HTMLElement>('.gh-matrix-scroll');
-  if (
-    matrixScroll &&
-    matrixScroll.dataset.aligned !== 'true' &&
-    matrixScroll.scrollWidth > matrixScroll.clientWidth
-  ) {
-    matrixScroll.dataset.aligned = 'true';
-    matrixScroll.scrollLeft = matrixScroll.scrollWidth;
+  if (matrixScroll && matrixScroll.dataset.aligned !== 'true') {
+    window.requestAnimationFrame(() => {
+      if (!matrixScroll.isConnected || matrixScroll.dataset.aligned === 'true')
+        return;
+      if (matrixScroll.scrollWidth > matrixScroll.clientWidth) {
+        matrixScroll.dataset.aligned = 'true';
+        matrixScroll.scrollLeft = matrixScroll.scrollWidth;
+      }
+    });
   }
 
   const orgItems = Array.from(
