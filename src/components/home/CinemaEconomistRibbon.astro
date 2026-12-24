@@ -3,6 +3,7 @@ import EconomistWordmark from '@/components/icons/EconomistWordmark.astro';
 import { FEATURED_FILMS } from '@/lib/films';
 
 const reelFilms = FEATURED_FILMS;
+const perforations = Array.from({ length: 6 });
 ---
 
 <section
@@ -69,10 +70,9 @@ const reelFilms = FEATURED_FILMS;
                     title={`${film.title} (${film.year})`}
                   >
                     <span class="film-perf-strip top" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                      <em class="film-edge-code">{frameCode}</em>
+                      {perforations.map(() => (
+                        <i />
+                      ))}
                     </span>
 
                     <span class="film-frame-box">
@@ -86,13 +86,16 @@ const reelFilms = FEATURED_FILMS;
                         loading="lazy"
                         decoding="async"
                       />
+                      <em class="film-edge-code" aria-hidden="true">
+                        {frameCode}
+                      </em>
                       <span class="filmstrip-yr">{film.year}</span>
                     </span>
 
                     <span class="film-perf-strip bottom" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
+                      {perforations.map(() => (
+                        <i />
+                      ))}
                     </span>
                   </a>
                 );

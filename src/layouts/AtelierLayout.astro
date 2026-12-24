@@ -114,7 +114,13 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
       </>
     )}
     <link rel="canonical" href={meta.canonicalUrl} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="icon"
+      type="image/x-icon"
+      sizes="16x16 32x32 48x48 64x64"
+      href="/favicon.ico"
+    />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" />
     <link
       rel="alternate"
@@ -208,6 +214,7 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
 
     <div
       id="vernierShutter"
+      style="--entry-duration: 3200ms"
       class="vernier-shutter"
       aria-hidden="true"
       transition:persist="vernier-shutter"
@@ -217,7 +224,9 @@ const fedoraIconPath = getBrandIconPath('fedora') ?? '';
       <div class="shutter-reticle" id="vernierShutterReticle">
         <button type="button" disabled class="shutter-reticle-row">
           <BrandMark size={18} variant="glyph" />
-          <span id="vernierShutterLabel">ENTER WITH SOUND</span>
+          <span id="vernierShutterLabel">
+            Click or tap anywhere to enter with sound
+          </span>
           <span class="shutter-audio-eq" aria-hidden="true">
             <i></i>
             <i></i>

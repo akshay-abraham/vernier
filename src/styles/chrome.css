@@ -131,6 +131,15 @@ html[data-vernier-boot='armed'] .shutter-reticle {
 }
 html[data-vernier-boot='armed'] .shutter-reticle-row {
   min-height: 46px;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  outline: none;
+}
+html[data-vernier-boot='armed'] .shutter-reticle {
+  max-width: calc(100vw - 32px);
+}
+html[data-vernier-boot='armed'] .shutter-reticle:has(:focus-visible) {
+  border-color: var(--ink);
 }
 
 html[data-vernier-boot='armed'] .shutter-audio-eq {
@@ -176,7 +185,7 @@ html[data-vernier-boot='armed'] .shutter-boot-bar i {
   width: 100%;
   background: var(--vermilion);
   transform-origin: left center;
-  animation: vernierBootCountdown 2600ms linear forwards;
+  animation: vernierBootCountdown var(--entry-duration) linear forwards;
 }
 
 @keyframes vernierBootCountdown {

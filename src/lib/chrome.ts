@@ -725,15 +725,11 @@ export function bootVernierChrome(): void {
     }
   });
 
-  // Initial sync + Interactive First-Visit Vernier Boot Shutter (Click to Unlock Sound + 2.6s Auto-Open)
+  // Initial sync + Interactive First-Visit Vernier Boot Shutter (Click to unlock sound or wait for auto-open)
   syncActiveLinks(window.location.pathname);
   updateVernierRuler(false);
 
   if (document.documentElement.dataset.vernierBoot === 'armed') {
-    if (shutterLabel) {
-      shutterLabel.textContent = 'ENTER WITH SOUND';
-    }
-
     const enter = shutter?.querySelector<HTMLButtonElement>(
       '.shutter-reticle-row'
     );
@@ -803,6 +799,12 @@ export function bootVernierChrome(): void {
 
     shutter?.addEventListener('click', onShutterTap, { once: true });
     window.addEventListener('keydown', onShutterKey);
-    autoTimer = window.setTimeout(() => releaseBootShutter(false), 2600);
+    const duration = parseFloat(
+      shutter?.style.getPropertyValue('--entry-duration') ?? ''
+    );
+    autoTimer = window.setTimeout(
+      () => releaseBootShutter(false),
+      duration || 3200
+    );
   }
 }

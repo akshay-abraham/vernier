@@ -612,7 +612,7 @@ export function bootHomeCover(): void {
       primed = false;
       if (visible) {
         reelTrack
-          .querySelectorAll('.film-cell, .film-perf-strip.top i')
+          .querySelectorAll('.film-cell, .film-perf-strip.top i:nth-child(odd)')
           .forEach((cell) => perforations.observe(cell));
       }
       if (frame) cancelAnimationFrame(frame);

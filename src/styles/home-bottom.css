@@ -772,11 +772,11 @@
 }
 
 .film-perf-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  padding-inline: 2px;
+  /* Six equally pitched holes across each 108px frame, including the seam. */
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  place-items: center;
+  margin-inline: -6px -8px;
   height: 11px;
 }
 
@@ -790,6 +790,12 @@
 }
 
 .film-edge-code {
+  position: absolute;
+  right: 4px;
+  bottom: 5px;
+  background: #161412;
+  border-radius: 2px;
+  padding: 1px 3px;
   font-family: var(--font-mono);
   font-style: normal;
   font-size: 7px;
