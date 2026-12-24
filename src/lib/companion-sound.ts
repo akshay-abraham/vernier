@@ -1,4 +1,4 @@
-// Layers are connected to the existing SFX bus. Only the cue onset is spatialized.
+// Layers are connected to the existing SFX bus. The fast pass pans toward the destination.
 export type Cue =
   | 'fall'
   | 'climb'
@@ -136,8 +136,17 @@ export function voice(
       for (const d of cue === 'climb' ? [0.12, 0.23, 0.34] : [0.42])
         layer(d, 640, 155, 0.13, 0.2, true);
       break;
+    case 'swoop': {
+      const end = stereo.pan.value;
+      stereo.pan.setValueAtTime(-end, t);
+      stereo.pan.linearRampToValueAtTime(end, t + 0.57);
+      // A breath gathers, passes close, then trails away below the rush.
+      layer(0, 235, 1320, 0.4, 0.19, true, 0.245);
+      layer(0.19, 1200, 155, 0.55, 0.235, true, 0.105);
+      layer(0.13, 175, 81, 0.52, 0.026, false, 0.15);
+      break;
+    }
     case 'hide':
-    case 'swoop':
     case 'rest':
       layer(0, 1400, 230, 0.38, 0.23, true, 0.09);
       layer(0.02, 340, 132, 0.33, 0.034);

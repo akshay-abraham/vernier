@@ -19,9 +19,14 @@ export function flight(
     else {
       y += bend * (style === 'rush' ? 95 * swing : 54 * wave);
       angle = bend * wave * 16;
+      if (style === 'rush') {
+        const direction = Math.sign(to.x - from.x);
+        angle = direction * (38 * wave - 18 * swing);
+      }
     }
+    const stretch = style === 'rush' ? 1 + 0.32 * wave ** 4 : 1;
     return {
-      transform: `translate3d(${x}px,${Math.max(72, y)}px,0) rotate(${angle}deg)`,
+      transform: `translate3d(${x}px,${Math.max(72, y)}px,0) rotate(${angle}deg) scale(${stretch},${1 / stretch})`,
       opacity: style === 'vanish' ? Math.max(0, 1 - 2 * wave) : 1,
     };
   });

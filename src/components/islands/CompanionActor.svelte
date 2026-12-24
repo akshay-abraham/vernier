@@ -108,7 +108,10 @@
     function interruptTravel() {
       if (travel?.playState !== 'running') return;
       const r = dock.getBoundingClientRect();
+      const faded = ghost && Number(getComputedStyle(dock).opacity) < 0.8;
       travel.cancel();
+      if (faded)
+        dock.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360 });
       anchor = undefined;
       position(r.left, r.top);
     }
@@ -164,7 +167,7 @@
         document.hidden ||
         menu ||
         !!document.querySelector(
-          '#resonance[data-playing="true"], dialog[open], [aria-modal="true"]:not([aria-hidden="true"]), .vernier-shutter.is-active'
+          '#resonance[data-playing="true"], dialog[open], [aria-modal="true"]:not([aria-hidden="true"]), [data-vernier-boot], .vernier-shutter[data-state]'
         )
       );
     }
@@ -191,7 +194,7 @@
     function plan() {
       later(
         explore,
-        ghost ? 1200 + Math.random() * 2600 : 7800 + Math.random() * 9200
+        ghost ? 240 + Math.random() * 820 : 7800 + Math.random() * 9200
       );
     }
     function settleHere() {
@@ -315,16 +318,18 @@
       const end = at(pos.x, pos.y);
       const duration =
         style === 'rush'
-          ? 480
-          : style === 'stalk'
-            ? 3100
-            : kind === 'walk'
-              ? clamp(Math.abs(dx) * 7, 480, 1700)
-              : kind === 'climb'
-                ? 900
-                : ghost
-                  ? 1050
-                  : 540;
+          ? clamp(Math.abs(dx) * 0.55, 510, 790)
+          : style === 'vanish'
+            ? 1750 + Math.random() * 1250
+            : style === 'stalk'
+              ? 3100
+              : kind === 'walk'
+                ? clamp(Math.abs(dx) * 7, 480, 1700)
+                : kind === 'climb'
+                  ? 900
+                  : ghost
+                    ? 1300 + Math.random() * 760
+                    : 540;
       const start = at(from.x, from.y);
       const arc = Math.max(68, Math.min(pos.y, from.y) - (ghost ? 40 : 65));
       const frames =
@@ -374,34 +379,46 @@
       }, duration);
     }
     function explore() {
+      const now = performance.now();
       if (
         blocked() ||
         (dock.matches(':focus-within') && trigger.matches(':focus-visible')) ||
-        near ||
+        (near && (!ghost || now - lastPointer < 1200)) ||
         motion.matches
       ) {
         if (!motion.matches) plan();
         return;
       }
-      const now = performance.now();
+      if (ghost) near = false;
       if (!ghost && now - lastInput > 45000) {
         if (mood !== 'sleep') express('sleep');
         later(explore, 12000);
         return;
       }
-      if (ghost && Math.random() < 0.73) {
+      if (ghost && Math.random() < 0.86) {
         let mode = roam();
         const friend = neighbor(name);
-        if (mode === 'watch' && !friend) {
-          settleHere();
-          return;
-        }
+        if (mode === 'watch' && !friend) mode = 'vanish';
         if (mode === 'rush') {
-          if (now - lastRush < 90000) mode = 'drift';
+          if (now - lastRush < 21500) mode = 'drift';
           else lastRush = now;
         }
         const target =
           mode === 'watch' ? friend : mode === 'stalk' ? point : undefined;
+        if (mode === 'rush') {
+          // Cross the room in one pass, banking away from the pointer.
+          const edge = innerWidth * (0.05 + Math.random() * 0.13);
+          const farX =
+            pos.x < innerWidth / 2 ? innerWidth - size() - edge : edge;
+          travelTo(
+            farX,
+            innerHeight * (point.y > innerHeight / 2 ? 0.27 : 0.69),
+            'swoop',
+            undefined,
+            mode
+          );
+          return;
+        }
         const x = target
           ? target.x + (target.x < innerWidth / 2 ? 1 : -1) * size() * 2
           : innerWidth * (0.08 + Math.random() * 0.8);
@@ -475,7 +492,7 @@
         w = innerWidth,
         n = size();
       const trip = catchUp(worldY, scrollY, h, n, ghost);
-      const ledge = landing(point.x, point.y);
+      const ledge = ghost ? undefined : landing(point.x, point.y);
       const side = pos.x < w / 2 ? 10 : w - n - 10;
       const x = ledge
         ? clamp(pos.x, ledge.r.left + 6, ledge.r.right - n - 6)
@@ -490,8 +507,8 @@
           : 'jump';
       const start = { x: ghost ? w - pos.x - n : side, y: trip.entry };
       position(
-        ghost && !ledge ? w - side - n : x,
-        ghost && !ledge ? h * (0.22 + Math.random() * 0.46) : y
+        ghost ? w * (0.14 + Math.random() * 0.68) : x,
+        ghost ? h * (0.22 + Math.random() * 0.46) : y
       );
       const path = entryFrames(start, pos, style, w);
       mood = ghost ? 'swoop' : trip.down ? 'fall' : 'climb';
@@ -564,7 +581,7 @@
           return;
         }
         position(pos.x, y);
-        if (ghost) plan();
+        if (ghost) later(explore, 180);
         else later(explore, 400);
       }, 180);
     }
@@ -625,7 +642,7 @@
       near = e.pointerType !== 'touch' && closeBy;
       if (e.type === 'pointerdown' && !dock.contains(e.target as Node)) {
         trick?.cancel();
-        if (!near && mood === 'sit') later(explore, ghost ? 1700 : 930);
+        if (!ghost && !near && mood === 'sit') later(explore, 930);
       }
     }
     function reset() {
