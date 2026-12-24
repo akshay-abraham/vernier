@@ -66,8 +66,8 @@ if (note) entry.note = note.replace(/\u2014/g, ',');
 films.push(entry);
 
 films.sort((a, b) => {
-  const da = a.releaseDate ?? `${a.year}-01-01`;
-  const db = b.releaseDate ?? `${b.year}-01-01`;
+  const da = a.archiveDate ?? a.releaseDate ?? `${a.year}-01-01`;
+  const db = b.archiveDate ?? b.releaseDate ?? `${b.year}-01-01`;
   if (db !== da) return db.localeCompare(da);
   return a.title.localeCompare(b.title);
 });

@@ -7,6 +7,8 @@ export interface FilmRecord {
   year: number;
   mediaType: MediaType;
   releaseDate?: string;
+  /** Optional placement in the archive, independent of synced TMDB metadata. */
+  archiveDate?: string;
   poster?: string;
   director?: string;
   cast?: string[];
@@ -80,8 +82,8 @@ export function slugifyFilm(title: string, year: number): string {
 
 export function sortFilmsByRelease(list: readonly FilmRecord[]): FilmRecord[] {
   return [...list].sort((a, b) => {
-    const dateA = a.releaseDate ?? `${a.year}-01-01`;
-    const dateB = b.releaseDate ?? `${b.year}-01-01`;
+    const dateA = a.archiveDate ?? a.releaseDate ?? `${a.year}-01-01`;
+    const dateB = b.archiveDate ?? b.releaseDate ?? `${b.year}-01-01`;
     if (dateB !== dateA) return dateB.localeCompare(dateA);
     return a.title.localeCompare(b.title);
   });
@@ -118,8 +120,8 @@ export function sortFilms(
     const rankA = a.verdict ? VERDICT_META[a.verdict].rank : 0;
     const rankB = b.verdict ? VERDICT_META[b.verdict].rank : 0;
     if (rankB !== rankA) return rankB - rankA;
-    return (b.releaseDate ?? `${b.year}`).localeCompare(
-      a.releaseDate ?? `${a.year}`
+    return (b.archiveDate ?? b.releaseDate ?? `${b.year}`).localeCompare(
+      a.archiveDate ?? a.releaseDate ?? `${a.year}`
     );
   });
 }

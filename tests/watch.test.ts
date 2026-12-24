@@ -12,6 +12,18 @@ import {
 const ROOT = path.resolve(import.meta.dirname, '..');
 
 describe('Slice R2: Screening Room 2.0, 3-Tier Verdicts & Local Movie Studio', () => {
+  it('places Doomsday after Dune without replacing the TMDB release date', () => {
+    const newest = sortFilms(FILMS, 'release-desc');
+    const dune = newest.findIndex(
+      (film) => film.slug === 'dune-part-three-2026'
+    );
+    expect(dune).toBeGreaterThanOrEqual(0);
+    expect(newest[dune + 1]).toMatchObject({
+      slug: 'avengers-doomsday-2026',
+      releaseDate: '2026-12-16',
+    });
+  });
+
   it('enforces Solid Matte Law (zero glass blur, zero purple, zero em dashes)', () => {
     const files = [
       'src/components/islands/ScreeningRoom.svelte',
