@@ -1,27 +1,37 @@
 import { getFoley } from './foley';
 
 const ENTRY_WAIT_MS = 4000;
-const CLOSE_MS = 190;
-const OPEN_MS = 360;
+const TRANSIT_HINT_MS = 500;
+const RESUME_BROWSING_MS = 8000;
+
+function destinationName(path: string) {
+  return (
+    path
+      .replace(/^\/+|\/+$/g, '')
+      .replace(/^projects\//, '')
+      .replaceAll('-', ' ')
+      .toUpperCase() || 'HOME'
+  );
+}
 
 function destinationLabel(path: string) {
-  const dest = path.replace(/^\/+|\/+$/g, '').toUpperCase() || 'HOME';
-  return `VERNIER // ${dest}`;
+  return `VERNIER // ${destinationName(path)}`;
 }
 
 function triggerPageEnterLift(): void {
   const main = document.getElementById('main-content');
   if (!main) return;
-  main.classList.remove('is-entering');
-  void main.offsetWidth;
   main.classList.add('is-entering');
-  main.addEventListener(
-    'animationend',
-    () => {
-      main.classList.remove('is-entering');
-    },
-    { once: true }
-  );
+  const lift = main
+    .getAnimations()
+    .find(
+      (animation) =>
+        animation instanceof CSSAnimation &&
+        animation.animationName === 'vernierPageEnter'
+    );
+  const clear = () => main.classList.remove('is-entering');
+  if (lift) void lift.finished.then(clear, clear);
+  else clear();
 }
 
 function showDestination(button: HTMLButtonElement, label: HTMLElement) {
@@ -49,61 +59,145 @@ export function bootShutter() {
 
   const foley = getFoley();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let reset: number | undefined;
+  const blades = Array.from(shutter.querySelectorAll('.shutter-blade'));
+  const bladesSettled = () => {
+    const motion = blades.flatMap((blade) => blade.getAnimations());
+    return Promise.allSettled(motion.map((animation) => animation.finished));
+  };
   let navSeq = 0;
   let cancelArmedBoot: (() => void) | undefined;
 
   const open = (state: 'opening' | 'release') => {
-    clearTimeout(reset);
+    if (reduced.matches) {
+      delete shutter.dataset.state;
+      return;
+    }
+    const id = navSeq;
     shutter.dataset.state = state;
-    reset = window.setTimeout(() => delete shutter.dataset.state, OPEN_MS);
+    void bladesSettled().then(() => {
+      if (id === navSeq && shutter.dataset.state === state)
+        delete shutter.dataset.state;
+    });
     triggerPageEnterLift();
   };
 
   const recoverClosed = (id: number) => {
     queueMicrotask(() => {
-      if (id === navSeq && shutter.dataset.state === 'closing') {
-        clearTimeout(reset);
-        delete shutter.dataset.state;
+      if (
+        id === navSeq &&
+        (shutter.dataset.state === 'closing' ||
+          shutter.dataset.state === 'latched')
+      ) {
+        open('opening');
       }
     });
   };
 
+  const transit = document.getElementById('vernierTransit');
+  let hintTimer: number | undefined;
+  let resumeTimer: number | undefined;
+  const clearTransit = () => {
+    clearTimeout(hintTimer);
+    clearTimeout(resumeTimer);
+    if (transit) {
+      transit.textContent = '';
+      delete transit.dataset.slow;
+    }
+  };
+
   document.addEventListener('astro:before-preparation', (event) => {
     cancelArmedBoot?.();
-    foley.paperSweep('close');
-    if (reduced.matches) return;
-    clearTimeout(reset);
+    clearTransit();
     const id = ++navSeq;
     const navigation = event as Event & {
       to: URL;
       loader: () => Promise<void>;
       signal?: AbortSignal;
     };
+    const current = () => id === navSeq && !navigation.signal?.aborted;
+    const destination = destinationName(navigation.to.pathname);
     label.textContent = destinationLabel(navigation.to.pathname);
-    shutter.dataset.state = 'closing';
-    navigation.signal?.addEventListener('abort', () => recoverClosed(id), {
-      once: true,
-    });
+    const close = () => {
+      if (reduced.matches) {
+        delete shutter.dataset.state;
+        return;
+      }
+      // Reuse a closed shutter when a second navigation supersedes a slow one.
+      if (
+        shutter.dataset.state !== 'latched' &&
+        shutter.dataset.state !== 'closing'
+      ) {
+        foley.paperSweep('close');
+        shutter.dataset.state = 'closing';
+      }
+      return bladesSettled();
+    };
+    const recover = () => {
+      if (id !== navSeq) return;
+      clearTransit();
+      recoverClosed(id);
+    };
+    navigation.signal?.addEventListener('abort', recover, { once: true });
+    const closed = close();
     const load = navigation.loader;
+    let resumed = false;
     navigation.loader = async () => {
-      try {
-        await Promise.all([
-          load(),
-          new Promise((resolve) => setTimeout(resolve, CLOSE_MS)),
-        ]);
-      } finally {
-        if (navigation.defaultPrevented || navigation.signal?.aborted) {
-          recoverClosed(id);
+      hintTimer = window.setTimeout(() => {
+        if (!current() || !transit) return;
+        if (reduced.matches) transit.dataset.slow = '';
+        transit.textContent = reduced.matches
+          ? 'Loading ' + destination
+          : 'In transit';
+      }, TRANSIT_HINT_MS);
+      resumeTimer = window.setTimeout(() => {
+        if (!current()) return;
+        resumed = true;
+        if (transit) {
+          transit.dataset.slow = '';
+          transit.textContent =
+            'Still loading ' + destination + '. You can keep browsing.';
         }
+        recoverClosed(id);
+      }, RESUME_BROWSING_MS);
+      try {
+        await Promise.all([load(), closed]);
+        if (!current()) return;
+        clearTransit();
+        if (navigation.defaultPrevented) return recoverClosed(id);
+        label.textContent = destinationLabel(navigation.to.pathname);
+        if (resumed) {
+          // Finish the recovery stroke before returning to the new page.
+          await bladesSettled();
+          if (!current()) return;
+          await close();
+        }
+        // Reparenting a completed animation can replay it during Astro's swap.
+        if (current() && shutter.dataset.state === 'closing') {
+          shutter.dataset.state = 'latched';
+        }
+      } catch (error) {
+        recover();
+        throw error;
       }
     };
+    // A cancelled preparation never calls the loader.
+    queueMicrotask(() => {
+      if (navigation.defaultPrevented) recover();
+    });
   });
 
-  document.addEventListener('astro:after-swap', () => {
-    foley.paperSweep('open');
-    if (!reduced.matches) open('opening');
-    else delete shutter.dataset.state;
+  document.addEventListener('astro:before-swap', (event) => {
+    // Keep the seam closed until the browser removes its page snapshots.
+    const id = navSeq;
+    const reveal = () => {
+      if (id !== navSeq) return;
+      open('opening');
+      foley.paperSweep('open');
+    };
+    const { viewTransition } = event as Event & {
+      viewTransition: ViewTransition;
+    };
+    void viewTransition.finished.then(reveal, reveal);
   });
 
   if (root.dataset.vernierBoot !== 'armed') return;

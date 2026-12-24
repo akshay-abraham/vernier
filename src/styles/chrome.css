@@ -33,26 +33,97 @@ html[data-vernier-boot='armed'] .vernier-shutter,
   visibility: visible;
 }
 
+/* Don't pass clicks through an opaque loading screen. */
+.vernier-shutter:is([data-state='closing'], [data-state='latched']) {
+  pointer-events: auto;
+  cursor: progress;
+}
+
+#vernierTransit:not(:empty) {
+  position: fixed;
+  z-index: 501;
+  top: calc(50% + 42px);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  color: var(--bg);
+  font: 600 11px/1.5 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+}
+#vernierTransit[data-slow]:not(:empty) {
+  top: auto;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  background: var(--ink);
+  border-radius: 16px;
+  font: 600 13px/1.5 var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+#vernierTransit:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 9px 1px 0;
+  background: var(--vermilion);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #vernierTransit:not(:empty) {
+    animation: transitIn 160ms ease-in both;
+  }
+  #vernierTransit:not(:empty)::before {
+    animation: transitPulse 1s ease-in-out 4 alternate;
+  }
+}
+@keyframes transitIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes transitPulse {
+  to {
+    opacity: 0.4;
+  }
+}
+
 .shutter-blade {
   position: absolute;
   left: 0;
   right: 0;
-  height: calc(50% + 0.5px);
+  /* One shared, pixel-aligned seam prevents the lower scale from
+     changing raster position as the browser swaps compositor layers. */
+  height: 50%;
+  height: round(up, 50%, 1px);
   background-color: var(--ink);
   background-image: var(--pattern-needle-dark);
   background-size: 32px 32px;
-  transition: transform 320ms var(--ease-flourish);
-  will-change: transform;
+  transform: translateY(var(--travel));
 }
 .shutter-blade.top {
   top: 0;
-  transform: translateY(-102%);
+  --travel: -102%;
   border-bottom: 2px solid var(--vermilion);
 }
 .shutter-blade.bottom {
   bottom: 0;
-  transform: translateY(102%);
+  height: calc(50% + 1px);
+  height: calc(round(down, 50%, 1px) + 1px);
+  --travel: 102%;
   border-top: 1px solid rgba(246, 242, 233, 0.14);
+}
+
+html[data-vernier-boot='armed'] .shutter-blade,
+.vernier-shutter[data-state] .shutter-blade {
+  will-change: transform;
 }
 
 html[data-vernier-boot='armed'] .shutter-blade.top,
@@ -61,10 +132,114 @@ html[data-vernier-boot='armed'] .shutter-blade.bottom {
   transform: translateY(0%);
 }
 
-.vernier-shutter[data-state='closing'] .shutter-blade.top,
-.vernier-shutter[data-state='closing'] .shutter-blade.bottom {
-  transition-duration: 180ms;
-  transform: translateY(0%);
+/* The fixed scales meet at zero. Ten lower divisions span nine upper ones.
+   Keep the fine cuts on the blade layer to avoid subpixel drift. */
+.shutter-blade::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 22px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--vermilion) 0 0) center / 2px 16px no-repeat,
+    linear-gradient(90deg, #ddd1b8 1px, #100f0d 1px 2px, transparent 2px)
+      calc(50% + var(--major) / 2) 4px / var(--major) 14px repeat-x,
+    linear-gradient(90deg, #a69d8b 1px, transparent 1px)
+      calc(50% + var(--half) / 2) 4px / var(--half) 10px repeat-x,
+    linear-gradient(90deg, #746f63 1px, #11100f 1px 2px, transparent 2px)
+      calc(50% + var(--pitch) / 2) 4px / var(--pitch) 5px repeat-x,
+    linear-gradient(#0e0d0b, #272521 2px, #1c1b18 18px, #141310 21px, #3b3731);
+}
+.shutter-blade.top {
+  --pitch: 10px;
+  --gap: -4px;
+}
+.shutter-blade.bottom {
+  --pitch: 9px;
+  --gap: 4px;
+}
+.shutter-blade {
+  --half: calc(var(--pitch) * 5);
+  --major: calc(var(--pitch) * 10);
+}
+.shutter-blade.top::before {
+  bottom: 0;
+  transform: scaleY(-1);
+}
+.shutter-blade.bottom::before {
+  top: 0;
+}
+
+.vernier-shutter:is([data-state='closing'], [data-state='latched'])
+  .shutter-blade {
+  transform: translateY(0);
+}
+.vernier-shutter[data-state='closing'] .shutter-blade {
+  animation: shutterClose 230ms cubic-bezier(0.36, 0.04, 0.3, 1) both;
+}
+
+/* Leave the last part of the stroke for seating the two bolts. */
+@keyframes shutterClose {
+  from {
+    transform: translateY(var(--travel));
+  }
+  68%,
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Start explicitly at the seam, even after Astro moves the persisted
+   element. The latch clears a narrow slit before the main stroke. */
+.vernier-shutter:is([data-state='opening'], [data-state='release'])
+  .shutter-blade {
+  animation: shutterOpen 420ms both;
+}
+.vernier-shutter[data-state='release'] .shutter-blade {
+  /* A longer first reveal, with the latch still timed to the click. */
+  animation: shutterEntry 760ms both;
+}
+@keyframes shutterEntry {
+  from,
+  13% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  22% {
+    transform: translateY(var(--gap));
+    animation-timing-function: cubic-bezier(0.34, 0, 0.24, 1);
+  }
+  to {
+    transform: translateY(var(--travel));
+  }
+}
+@keyframes shutterOpen {
+  from,
+  22% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  31% {
+    transform: translateY(var(--gap));
+    animation-timing-function: cubic-bezier(0.36, 0, 0.18, 1);
+  }
+  to {
+    transform: translateY(var(--travel));
+  }
+}
+
+.vernier-shutter:is([data-state='opening'], [data-state='release'])
+  .shutter-reticle {
+  animation: shutterUnlatch 90ms ease-in-out both;
+}
+@keyframes shutterUnlatch {
+  from,
+  44% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 .shutter-reticle {
@@ -75,7 +250,7 @@ html[data-vernier-boot='armed'] .shutter-blade.bottom {
   gap: 11px;
   box-sizing: border-box;
   height: 44px;
-  max-width: calc(100vw - 24px);
+  max-width: calc(100vw - 96px);
   padding: 0 20px;
   border-radius: 22px;
   cursor: inherit;
@@ -89,11 +264,75 @@ html[data-vernier-boot='armed'] .shutter-blade.bottom {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   opacity: 0;
-  transform: scale(0.92);
-  transition:
-    opacity 180ms ease,
-    transform 240ms var(--ease-mechanical),
-    border-color 180ms ease;
+}
+
+@media (max-width: 420px) {
+  .shutter-reticle {
+    padding-inline: 12px;
+    gap: 7px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* The housing stays seated. Only the grooved bolt moves in its slot. */
+.shutter-catch {
+  position: absolute;
+  top: calc(50% - 11px);
+  width: 42px;
+  height: 22px;
+  pointer-events: none;
+  background: url('/shutter-catch.svg') center / contain no-repeat;
+}
+.shutter-catch.left {
+  right: 100%;
+}
+.shutter-catch.right {
+  left: 100%;
+  transform: scaleX(-1);
+}
+
+.shutter-catch::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 0;
+  width: 17px;
+  height: 10px;
+  background:
+    linear-gradient(#ff906c 1px, var(--vermilion) 1px 7px, #a52612 7px) right
+      center / 6px 8px no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        #35312c 0 1px,
+        #ccc0a5 1px 2px,
+        transparent 2px 3px
+      )
+      2px center / 8px 6px no-repeat,
+    linear-gradient(#c8bc9f 1px, #8a806d 1px, #645c50 8px, #342f29 9px);
+}
+.vernier-shutter[data-state='closing'] .shutter-catch::before {
+  animation: latchSeat 64ms 156ms cubic-bezier(0.4, 0, 0.55, 1) both;
+}
+.vernier-shutter:is([data-state='opening'], [data-state='release'])
+  .shutter-catch::before {
+  animation: latchWithdraw 66ms cubic-bezier(0.22, 0, 0.25, 1) both;
+}
+@keyframes latchSeat {
+  from {
+    transform: translateX(-10px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes latchWithdraw {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-10px);
+  }
 }
 
 /* The label changes before the width animation finishes. Keep one line
@@ -236,16 +475,20 @@ html[data-vernier-boot='armed'] .vernier-shutter {
 }
 
 html[data-vernier-boot='armed'] .shutter-reticle,
-.vernier-shutter[data-state='closing'] .shutter-reticle {
+.vernier-shutter:is([data-state='closing'], [data-state='latched'])
+  .shutter-reticle {
   opacity: 1;
-  transform: scale(1);
+}
+
+.vernier-shutter[data-state='closing'] .shutter-reticle {
+  transition: opacity 42ms ease 154ms;
 }
 
 /* Crisp page arrival lift choreography */
 @keyframes vernierPageEnter {
   from {
-    opacity: 0;
-    transform: translateY(12px);
+    opacity: 0.85;
+    transform: translateY(7px);
   }
   to {
     opacity: 1;
@@ -254,6 +497,10 @@ html[data-vernier-boot='armed'] .shutter-reticle,
 }
 main#main-content.is-entering {
   animation: vernierPageEnter 420ms var(--ease-mechanical) both;
+}
+.vernier-shutter[data-state='release'] ~ main#main-content.is-entering {
+  animation-duration: 600ms;
+  animation-delay: 120ms;
 }
 
 /* ============================================================================
@@ -1433,6 +1680,13 @@ main#main-content.is-entering {
 @media (prefers-reduced-motion: reduce) {
   main#main-content.is-entering {
     animation: none;
+  }
+  .vernier-shutter .shutter-catch::before,
+  .vernier-shutter .shutter-blade::before,
+  .vernier-shutter .shutter-blade,
+  .vernier-shutter .shutter-reticle {
+    animation: none !important;
+    transition: none !important;
   }
   .mob-pill,
   .mob-links,
