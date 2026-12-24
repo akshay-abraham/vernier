@@ -16,6 +16,8 @@ Turn on **SFX** and play the [GitHub contribution graph](https://akshayabraham.v
 
 [More screenshots and LinkedIn cover](https://akshayabraham.vercel.app/colophon) · [Mobile home](public/showcase/mobile.webp) · [Shutter](public/showcase/shutter.webp) · [Terminal](public/showcase/terminal.webp) · [Film detail on mobile](public/showcase/watch-detail.webp) · [Pip and Wisp](public/showcase/companions.webp)
 
+[Download the LinkedIn cover](public/showcase/linkedin-cover.png) · [Original screenshots](docs/screenshots/)
+
 <details>
 <summary><strong>Run locally</strong> · Astro, Svelte and TypeScript</summary>
 
