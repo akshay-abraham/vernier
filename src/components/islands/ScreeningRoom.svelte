@@ -1001,10 +1001,22 @@
                     href={`https://www.imdb.com/title/${activeFilm.imdbId}/`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="fm-ext-btn fm-brand"
+                    class="fm-ext-btn"
                     aria-label={`View ${activeFilm.title} on IMDb`}
                   >
-                    <img src="/imdb.svg" alt="" width="44" height="22" />
+                    <img src="/imdb.svg" alt="" width="36" height="18" />
+                    {@render externalIcon()}
+                  </a>
+                {/if}
+                {#if activeFilm.tmdbId}
+                  <a
+                    href={`https://www.themoviedb.org/${activeFilm.mediaType}/${activeFilm.tmdbId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="fm-ext-btn"
+                    aria-label={`View ${activeFilm.title} on TMDB`}
+                  >
+                    <img src="/tmdb.svg" alt="" width="62" height="8" />
                     {@render externalIcon()}
                   </a>
                 {/if}
@@ -1016,18 +1028,6 @@
                     class="fm-ext-btn"
                   >
                     <span>Letterboxd Review</span>
-                    {@render externalIcon()}
-                  </a>
-                {/if}
-                {#if activeFilm.tmdbId}
-                  <a
-                    href={`https://www.themoviedb.org/${activeFilm.mediaType}/${activeFilm.tmdbId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="fm-ext-btn fm-brand"
-                    aria-label={`View ${activeFilm.title} on TMDB`}
-                  >
-                    <img src="/tmdb.svg" alt="" width="77" height="10" />
                     {@render externalIcon()}
                   </a>
                 {/if}
