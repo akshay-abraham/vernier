@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import portraitImg from '@/assets/photos/akshay-abraham-aiboomi-portrait.webp';
 import AtelierLayout from '@/layouts/AtelierLayout.astro';
 import { IDENTITY, SITE_URL } from '@/data/identity';
+import { PHOTO_LICENSE } from '@/lib/seo';
 import { FILMS } from '@/lib/films';
 import { getBrandIconPath } from '@/lib/brand-icons';
 import '@/styles/links.css';
@@ -219,6 +220,15 @@ const linksJsonLd = {
           </nav>
         </div>
       </div>
+      <p id="image-rights" class="image-rights">
+        Portrait and Journey photos by {IDENTITY.name} ·
+        <a href={PHOTO_LICENSE} target="_blank" rel="noopener noreferrer">
+          CC BY 4.0
+        </a>
+        . Credit the photographer, link the license and note any changes.
+        <a href={`mailto:${IDENTITY.email}`}>Ask about other artwork</a>. Film
+        posters and third-party marks belong to their respective owners.
+      </p>
     </div>
   </section>
 

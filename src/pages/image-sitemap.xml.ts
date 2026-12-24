@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { IDENTITY, SITE_URL } from '@/data/identity';
-import { absoluteUrl } from '@/lib/seo';
+import { absoluteUrl, imageLicense } from '@/lib/seo';
 
 export const prerender = true;
 
@@ -141,7 +141,7 @@ export const GET: APIRoute = async () => {
             (img.geoLocation
               ? `      <image:geo_location>${escapeXml(img.geoLocation)}</image:geo_location>\n`
               : '') +
-            `      <image:license>${escapeXml(`${SITE_URL}/links`)}</image:license>\n` +
+            `      <image:license>${escapeXml(imageLicense(img.loc))}</image:license>\n` +
             `    </image:image>`
         )
         .join('\n');

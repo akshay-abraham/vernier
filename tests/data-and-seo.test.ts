@@ -5,6 +5,8 @@ import { IDENTITY, SAME_AS_URLS, SITE_URL } from '@/data/identity';
 import {
   buildBreadcrumbNode,
   buildImageObject,
+  imageLicense,
+  PHOTO_LICENSE,
   buildJsonLdGraph,
   buildPersonNode,
   buildProjectNode,
@@ -57,6 +59,19 @@ describe('Identity & aggressive SEO/AEO entity graph', () => {
       'crates',
       'copr',
     ]);
+  });
+
+  it('limits CC BY to the portrait and local Journey photos', () => {
+    expect(imageLicense(IDENTITY.portrait.src)).toBe(PHOTO_LICENSE);
+    const photo = '/events/akshay-abraham-aiboomi-kochi.webp';
+    expect(imageLicense(SITE_URL + photo)).toBe(PHOTO_LICENSE);
+    for (const src of [
+      'https://example.org' + photo,
+      '/films/a.webp',
+      '/og/journey.png',
+    ]) {
+      expect(imageLicense(src)).toBe(SITE_URL + '/links#image-rights');
+    }
   });
 
   it('builds Google Images ready ImageObject & WebPage nodes and normalizes Vercel telemetry routes', () => {

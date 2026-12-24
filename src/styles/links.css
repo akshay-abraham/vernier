@@ -253,3 +253,17 @@
     height: 64px;
   }
 }
+
+.image-rights {
+  margin: 0;
+  padding: 16px clamp(18px, 4vw, 32px);
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.55;
+  scroll-margin-top: 100px;
+}
+.image-rights a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

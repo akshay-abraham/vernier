@@ -1,8 +1,9 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { GITHUB_ORGS, IDENTITY, SITE_URL } from '@/data/identity';
-import { SKILL_BANKS } from '@/data/skills';
-import { FEATURED_FILMS, FILMS } from '@/lib/films';
+import { PHOTO_LICENSE } from '@/lib/seo';
+import { getSkillsForProject, SKILL_BANKS } from '@/data/skills';
+import { FEATURED_FILMS, FILMS, getPersonalReview } from '@/lib/films';
 
 export const prerender = true;
 
@@ -21,6 +22,13 @@ export const GET: APIRoute = async () => {
     '',
     ...IDENTITY.bioParagraphs,
     '',
+    '## Portfolio and design',
+    `- [Vernier](${SITE_URL}/) is Akshay’s personal portfolio. Its previous name was Quantalink, which remains in the project URL.`,
+    `- [Resume](${SITE_URL}/resume) · [Contact and profiles](${SITE_URL}/links) · [Projects](${SITE_URL}/projects)`,
+    '- Akshay starts with what a person is trying to do, follows the experience through mistakes and recovery, and designs the small interactions around that journey.',
+    '- The site includes a playable contribution graph, the Resonance listening game, Pip and Wisp as optional companions, and a keyboard terminal on desktop.',
+    `- Portrait and Journey photographs by ${IDENTITY.name}: [CC BY 4.0](${PHOTO_LICENSE}). [Image rights](${SITE_URL}/links#image-rights).`,
+    '',
     '## Same-Entity Links',
     ...IDENTITY.officialProfiles.map((p) => `- ${p.label}: ${p.url}`),
     '',
@@ -36,6 +44,11 @@ export const GET: APIRoute = async () => {
         `- ${a.title} (${a.date}): ${a.summary}${a.url ? ` [${a.url}]` : ''}`
     ),
     '',
+    '## Independent references',
+    ...IDENTITY.thirdPartyProof.map(
+      (m) => `- [${m.title}](${m.url}) (${m.publisher})`
+    ),
+    '',
     '## Projects',
     ...projects.flatMap((p) => [
       `### ${p.data.name} (${p.data.category})`,
@@ -45,7 +58,12 @@ export const GET: APIRoute = async () => {
       ...(p.data.collaborators.length
         ? [`- Collaborators: ${p.data.collaborators.join(', ')}`]
         : []),
-      `- Stack: ${p.data.tags.join(', ')}`,
+      `- Status: ${p.data.status}`,
+      `- Tools used across the project: ${getSkillsForProject(p.id)
+        .map((skill) => skill.name)
+        .join(', ')}`,
+      ...(p.data.license ? [`- Software license: ${p.data.license}`] : []),
+      ...p.data.metrics.map((metric) => `- ${metric.label}: ${metric.value}`),
       `- Summary: ${p.data.description}`,
       '',
     ]),
@@ -61,7 +79,13 @@ export const GET: APIRoute = async () => {
     ),
     '',
     `## Screening Room (${FILMS.length} Watched Films & Series, ${FEATURED_FILMS.length} Standouts)`,
-    `Full release-ordered archive with personal verdicts and reviews at ${SITE_URL}/watch.`,
+    `[Browse the archive](${SITE_URL}/watch). Standout, Worth Watching and Pass are Akshay’s verdicts. Unrated titles have no verdict. Plot summaries are separate from personal reviews.`,
+    ...FILMS.flatMap((film) => {
+      const review = getPersonalReview(film);
+      return review
+        ? [`- ${film.title} (${film.year}) · Personal review: ${review}`]
+        : [];
+    }),
   ];
 
   return new Response(`${lines.join('\n')}\n`, {

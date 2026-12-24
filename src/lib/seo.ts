@@ -57,6 +57,18 @@ export function inferImageMime(src: string): string {
   return 'image/png';
 }
 
+export const PHOTO_LICENSE = 'https://creativecommons.org/licenses/by/4.0/';
+
+export function imageLicense(src: string) {
+  const url = new URL(src, SITE_URL);
+  const originalPhoto =
+    url.pathname === IDENTITY.portrait.src ||
+    /^\/events\/akshay-abraham-[a-z0-9-]+\.webp$/.test(url.pathname);
+  return url.origin === SITE_URL && originalPhoto
+    ? PHOTO_LICENSE
+    : `${SITE_URL}/links#image-rights`;
+}
+
 export function buildImageObject(input: ImageObjectInput) {
   const url = absoluteUrl(input.src);
   return {
@@ -71,7 +83,8 @@ export function buildImageObject(input: ImageObjectInput) {
     creditText: IDENTITY.name,
     copyrightNotice: `© 2026 ${IDENTITY.name}`,
     creator: { '@id': `${SITE_URL}/#person` },
-    acquireLicensePage: `${SITE_URL}/links`,
+    license: imageLicense(url),
+    acquireLicensePage: `${SITE_URL}/links#image-rights`,
   };
 }
 
