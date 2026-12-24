@@ -67,6 +67,29 @@ function syncDesktopIndicator(): void {
 }
 
 let rulerIdleTimer: ReturnType<typeof setTimeout> | null = null;
+let rulerRafId = 0;
+let rulerFromScroll = false;
+let cachedChapters: HTMLElement[] = [];
+let cachedTrackHeight = 0;
+
+function refreshRulerCache(): void {
+  cachedChapters = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-chapter]')
+  );
+  const track = document.getElementById('vernierNeedle')?.parentElement;
+  cachedTrackHeight = track ? track.clientHeight : 0;
+}
+
+function scheduleVernierRuler(fromScroll = false): void {
+  if (fromScroll) rulerFromScroll = true;
+  if (rulerRafId) return;
+  rulerRafId = window.requestAnimationFrame(() => {
+    rulerRafId = 0;
+    const scrollFlag = rulerFromScroll;
+    rulerFromScroll = false;
+    updateVernierRuler(scrollFlag);
+  });
+}
 
 function updateVernierRuler(fromScroll = false): void {
   const ruler = document.getElementById('vernierRuler');
@@ -75,14 +98,19 @@ function updateVernierRuler(fromScroll = false): void {
   const chapterEl = document.getElementById('vernierChapter');
   if (!needle || !pctEl || !chapterEl) return;
 
+  if (!cachedTrackHeight && needle.parentElement) {
+    cachedTrackHeight = needle.parentElement.clientHeight;
+  }
+
   const maxScroll = Math.max(
     1,
     document.documentElement.scrollHeight - window.innerHeight
   );
   const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-  const top = `${ratio * 100}%`;
+  const yPx = (ratio * (cachedTrackHeight || 210)).toFixed(2);
+  const transform = `translate3d(0, calc(${yPx}px - 50%), 0)`;
   const percent = `${String(Math.round(ratio * 100)).padStart(2, '0')}%`;
-  const chapters = document.querySelectorAll<HTMLElement>('[data-chapter]');
+  const chapters = cachedChapters;
   let chapter = chapters[0]?.dataset.chapter;
   if (chapter) {
     const threshold = window.innerHeight * 0.42;
@@ -99,7 +127,7 @@ function updateVernierRuler(fromScroll = false): void {
   }
 
   // Finish layout reads before writing to the ruler.
-  if (needle.style.top !== top) needle.style.top = top;
+  if (needle.style.transform !== transform) needle.style.transform = transform;
   if (pctEl.textContent !== percent) pctEl.textContent = percent;
   if (chapterEl.textContent !== chapter) chapterEl.textContent = chapter;
   if (fromScroll && ruler) {
@@ -445,6 +473,7 @@ export function bootVernierChrome(): void {
   window.__vernierToast = showVernierToast;
 
   if (window.__vernierBooted) {
+    refreshRulerCache();
     syncActiveLinks(window.location.pathname);
     updateVernierRuler();
     trackVercelRoute(window.location.pathname);
@@ -526,12 +555,13 @@ export function bootVernierChrome(): void {
   }
 
   // 2. Vernier scroll ruler + resize sync
-  window.addEventListener('scroll', () => updateVernierRuler(true), {
+  window.addEventListener('scroll', () => scheduleVernierRuler(true), {
     passive: true,
   });
   window.addEventListener('resize', () => {
+    refreshRulerCache();
     syncDesktopIndicator();
-    updateVernierRuler(false);
+    scheduleVernierRuler(false);
   });
 
   // 3. Bottom-right corner SFX toggle + directed global click, hover & open-canvas ripple choreography
@@ -774,6 +804,7 @@ export function bootVernierChrome(): void {
   let lastPathname = window.location.pathname;
   document.addEventListener('astro:page-load', () => {
     const nextPath = window.location.pathname;
+    refreshRulerCache();
     syncActiveLinks(nextPath);
     updateVernierRuler();
     syncCompassSurfaces();
@@ -793,6 +824,7 @@ export function bootVernierChrome(): void {
     }
   });
 
+  refreshRulerCache();
   syncActiveLinks(window.location.pathname);
   updateVernierRuler(false);
 }

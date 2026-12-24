@@ -269,7 +269,8 @@ const journeyJsonLd = [
                       alt={m.data.photo.alt}
                       widths={[560, 960, 1280]}
                       sizes="(max-width: 980px) 100vw, 54vw"
-                      loading="eager"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      fetchpriority={idx === 0 ? 'high' : undefined}
                       decoding="async"
                     />
                   )}

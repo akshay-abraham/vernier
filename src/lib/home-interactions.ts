@@ -595,9 +595,23 @@ export function bootHomeCover(): void {
       reelTrack
         .getAnimations()
         .some((animation) => animation.playState === 'running');
+    let observingPerfs = false;
+    const syncPerfObserver = (active: boolean) => {
+      if (active === observingPerfs) return;
+      observingPerfs = active;
+      perforations.disconnect();
+      primed = false;
+      if (active) {
+        reelTrack
+          .querySelectorAll('.film-cell, .film-perf-strip.top i:nth-child(odd)')
+          .forEach((cell) => perforations.observe(cell));
+      }
+    };
     const sync = () => {
       frame = 0;
-      if (!visible || !running()) {
+      const shouldRun = visible && running();
+      syncPerfObserver(shouldRun && foley.isEnabled());
+      if (!shouldRun) {
         foley.setTransport(0, visible && !document.hidden && !motion.matches);
         return;
       }
@@ -624,13 +638,7 @@ export function bootHomeCover(): void {
     );
     const visibility = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      perforations.disconnect();
-      primed = false;
-      if (visible) {
-        reelTrack
-          .querySelectorAll('.film-cell, .film-perf-strip.top i:nth-child(odd)')
-          .forEach((cell) => perforations.observe(cell));
-      }
+      if (!visible) syncPerfObserver(false);
       if (frame) cancelAnimationFrame(frame);
       sync();
     });

@@ -28,6 +28,9 @@ interface CompassSurface {
   tone: SurfaceTone;
   width: number;
   height: number;
+  left: number;
+  top: number;
+  boundsDirty: boolean;
   dpr: number;
   visible: boolean;
   pulses: PulseRing[];
@@ -59,6 +62,7 @@ export class CompassSurfaceController {
   private readonly onPointerDown: (e: PointerEvent) => void;
   private readonly onPointerLeave: () => void;
   private readonly onVisibility: () => void;
+  private readonly onViewportShift: () => void;
 
   constructor() {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -154,6 +158,12 @@ export class CompassSurfaceController {
         this.startLoop();
     };
 
+    this.onViewportShift = () => {
+      for (const s of this.surfaces.values()) {
+        s.boundsDirty = true;
+      }
+    };
+
     window.addEventListener('pointermove', this.onPointerMove, {
       passive: true,
     });
@@ -164,6 +174,8 @@ export class CompassSurfaceController {
       passive: true,
     });
     window.addEventListener('blur', this.onPointerLeave);
+    window.addEventListener('scroll', this.onViewportShift, { passive: true });
+    window.addEventListener('resize', this.onViewportShift, { passive: true });
     document.addEventListener('visibilitychange', this.onVisibility);
   }
 
@@ -209,6 +221,9 @@ export class CompassSurfaceController {
         tone,
         width: 0,
         height: 0,
+        left: 0,
+        top: 0,
+        boundsDirty: true,
         dpr: 1,
         visible: false,
         pulses: [],
@@ -221,6 +236,8 @@ export class CompassSurfaceController {
 
     if (this.hasVisibleSurface() && !this.reducedMotion && !document.hidden) {
       this.startLoop();
+    } else {
+      this.stopLoop();
     }
   }
 
@@ -233,6 +250,9 @@ export class CompassSurfaceController {
 
   private sizeSurface(s: CompassSurface): void {
     const rect = s.el.getBoundingClientRect();
+    s.left = rect.left;
+    s.top = rect.top;
+    s.boundsDirty = false;
     const w = Math.max(1, Math.round(rect.width));
     const h = Math.max(1, Math.round(rect.height));
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -250,7 +270,13 @@ export class CompassSurfaceController {
     this.clock.reset(performance.now());
     const step = (now: number) => {
       this.rafId = requestAnimationFrame(step);
-      if (document.hidden) return;
+      if (
+        document.hidden ||
+        document.documentElement.dataset.vernierBoot === 'armed'
+      ) {
+        this.clock.reset(now);
+        return;
+      }
       const isNarrow = window.innerWidth <= 768;
       const dt = this.clock.step(now, isNarrow ? 30 : 60);
       if (!dt) return;
@@ -276,12 +302,18 @@ export class CompassSurfaceController {
     const { ctx, width, height, tone, pulses } = s;
     ctx.clearRect(0, 0, width, height);
 
-    const rect =
+    if (this.pointerActive && !this.reducedMotion && s.boundsDirty) {
+      const rect = s.el.getBoundingClientRect();
+      s.left = rect.left;
+      s.top = rect.top;
+      s.boundsDirty = false;
+    }
+    const localMx =
       this.pointerActive && !this.reducedMotion
-        ? s.el.getBoundingClientRect()
-        : null;
-    const localMx = rect ? this.pointerX - rect.left : -9999;
-    const localMy = rect ? this.pointerY - rect.top : -9999;
+        ? this.pointerX - s.left
+        : -9999;
+    const localMy =
+      this.pointerActive && !this.reducedMotion ? this.pointerY - s.top : -9999;
     const alignRadius = Math.max(460, Math.min(width * 0.72, 680));
     const colorRadius = 150;
     const cursorNear =

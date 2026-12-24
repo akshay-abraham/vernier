@@ -282,7 +282,7 @@ void main() {
 }
 `;
 
-// FBO-driven point render vertex shader
+// FBO-driven point render vertex shader (per-particle noise, rotation & color hoisted out of fragment shader)
 const FBO_RENDER_VS_SRC = `#version 300 es
 precision highp float;
 
@@ -290,23 +290,54 @@ uniform sampler2D uState;
 uniform float uAspect;
 uniform float uPixelRatio;
 uniform float uParticleScale;
+uniform vec2 uRingPos;
+uniform float uTime;
+uniform float uAlpha;
+uniform vec3 uColor1;
+uniform vec3 uColor2;
+uniform vec3 uColor3;
 
-out vec2 vLocalPos;
-out float vScale;
-out float vVelocity;
+out vec2 vRot;
+out vec4 vColor;
+
+${SIMPLEX_NOISE_GLSL}
 
 void main() {
   ivec2 coord = ivec2(gl_VertexID & 127, gl_VertexID >> 7);
   vec4 st = texelFetch(uState, coord, 0);
 
-  vLocalPos = st.xy;
-  vScale = st.z;
-  vVelocity = st.w;
+  vec2 localPos = st.xy;
+  float scale = st.z;
+  float velocity = st.w;
 
-  vec2 ndc = vec2(st.x / (${VIEW_HALF_H} * uAspect), st.y / ${VIEW_HALF_H});
+  float vis = smoothstep(0.14, 0.28, scale);
+  float alpha = uAlpha * vis;
+  if (alpha < 0.01) {
+    gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+    gl_PointSize = 0.0;
+    vRot = vec2(1.0, 0.0);
+    vColor = vec4(0.0);
+    return;
+  }
+
+  float noiseAngle = snoise(vec3(localPos * 10.0 + vec2(18.4924, 72.9744), uTime * 0.85));
+  float noiseColor = (snoise(vec3(localPos * 2.2 + vec2(74.664, 91.556), uTime * 0.5)) + 1.0) * 0.5;
+
+  float angle = -atan(localPos.y - uRingPos.y, localPos.x - uRingPos.x) + (noiseAngle * 0.5);
+  vRot = vec2(cos(angle), sin(angle));
+
+  float h = 0.62;
+  float progress = smoothstep(0.0, 0.78, pow(max(0.0, noiseColor), 1.55));
+  vec3 col = progress < h
+    ? mix(uColor1, uColor2, progress / h)
+    : mix(uColor2, uColor3, (progress - h) / (1.0 - h));
+  float velTone = clamp(0.58 + velocity * 0.52, 0.58, 1.08);
+  vColor = vec4(clamp(col * velTone, 0.0, 1.0), alpha);
+
+  vec2 ndc = vec2(localPos.x / (${VIEW_HALF_H} * uAspect), localPos.y / ${VIEW_HALF_H});
   gl_Position = vec4(ndc, 0.0, 1.0);
   // Zero artificial floor: particles surge from invisible pinpricks to bold sweeping capsules!
-  gl_PointSize = clamp(vScale * 7.2 * (uPixelRatio * 0.5) * uParticleScale, 0.0, 26.0 * uPixelRatio);
+  gl_PointSize = clamp(scale * 7.2 * (uPixelRatio * 0.5) * uParticleScale, 0.0, 26.0 * uPixelRatio);
 }
 `;
 
@@ -325,10 +356,13 @@ uniform float uRingRadius;
 uniform float uRingWidth;
 uniform float uRingWidth2;
 uniform float uRingDisplacement;
+uniform float uAlpha;
+uniform vec3 uColor1;
+uniform vec3 uColor2;
+uniform vec3 uColor3;
 
-out vec2 vLocalPos;
-out float vScale;
-out float vVelocity;
+out vec2 vRot;
+out vec4 vColor;
 
 ${SIMPLEX_NOISE_GLSL}
 
@@ -363,79 +397,62 @@ void main() {
   disp -= (uRingPos - (refPos + disp)) * pow(max(0.0, t2), 0.75) * uRingDisplacement * 0.35;
 
   vec2 finalPos = refPos + disp;
-  vLocalPos = finalPos;
-  vScale = max(0.0, t);
-  vVelocity = vScale * 0.5;
+  float scale = max(0.0, t);
+  float velocity = scale * 0.5;
+  float vis = smoothstep(0.14, 0.28, scale);
+  float alpha = uAlpha * vis;
+  if (alpha < 0.01) {
+    gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+    gl_PointSize = 0.0;
+    vRot = vec2(1.0, 0.0);
+    vColor = vec4(0.0);
+    return;
+  }
+
+  float noiseAngle = snoise(vec3(finalPos * 10.0 + vec2(18.4924, 72.9744), uTime * 0.85));
+  float noiseColor = (snoise(vec3(finalPos * 2.2 + vec2(74.664, 91.556), uTime * 0.5)) + 1.0) * 0.5;
+  float angle = -atan(finalPos.y - uRingPos.y, finalPos.x - uRingPos.x) + (noiseAngle * 0.5);
+  vRot = vec2(cos(angle), sin(angle));
+
+  float h = 0.62;
+  float progress = smoothstep(0.0, 0.78, pow(max(0.0, noiseColor), 1.55));
+  vec3 col = progress < h
+    ? mix(uColor1, uColor2, progress / h)
+    : mix(uColor2, uColor3, (progress - h) / (1.0 - h));
+  float velTone = clamp(0.58 + velocity * 0.52, 0.58, 1.08);
+  vColor = vec4(clamp(col * velTone, 0.0, 1.0), alpha);
 
   vec2 ndc = vec2(finalPos.x / (${VIEW_HALF_H} * uAspect), finalPos.y / ${VIEW_HALF_H});
   gl_Position = vec4(ndc, 0.0, 1.0);
-  gl_PointSize = clamp(vScale * 7.2 * (uPixelRatio * 0.5) * uParticleScale, 0.0, 26.0 * uPixelRatio);
+  gl_PointSize = clamp(scale * 7.2 * (uPixelRatio * 0.5) * uParticleScale, 0.0, 26.0 * uPixelRatio);
 }
 `;
 
-// Razor-sharp Vernier capsule fragment shader with murmuration twist & vibrant depth
+// Razor-sharp Vernier capsule fragment shader (pure SDF rotation + precomputed vertex color)
 const CAPSULE_FS_SRC = `#version 300 es
 precision highp float;
 
-in vec2 vLocalPos;
-in float vScale;
-in float vVelocity;
-
-uniform vec3 uColor1;
-uniform vec3 uColor2;
-uniform vec3 uColor3;
-uniform vec2 uRingPos;
-uniform float uTime;
-uniform float uAlpha;
+in vec2 vRot;
+in vec4 vColor;
 
 out vec4 outColor;
-
-${SIMPLEX_NOISE_GLSL}
 
 float sdRoundBox(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
   return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
 }
 
-vec2 rotate2d(vec2 v, float a) {
-  float s = sin(a);
-  float c = cos(a);
-  return mat2(c, s, -s, c) * v;
-}
-
 void main() {
-  // Crisp threshold: quiet zones dissolve completely into archival paper!
-  float vis = smoothstep(0.14, 0.28, vScale);
-  if (vis < 0.01) discard;
-
-  // High-frequency murmuration swirl + radial alignment from orbital ring
-  float noiseAngle = snoise(vec3(vLocalPos * 10.0 + vec2(18.4924, 72.9744), uTime * 0.85));
-  float noiseColor = snoise(vec3(vLocalPos * 2.2 + vec2(74.664, 91.556), uTime * 0.5));
-  noiseColor = (noiseColor + 1.0) * 0.5;
-
-  float angle = atan(vLocalPos.y - uRingPos.y, vLocalPos.x - uRingPos.x);
-
   vec2 uv = gl_PointCoord - vec2(0.5);
   uv.y = -uv.y;
-  uv = rotate2d(uv, -angle + (noiseAngle * 0.5));
+  uv = mat2(vRot.x, vRot.y, -vRot.y, vRot.x) * uv;
 
   float rounded = sdRoundBox(uv, vec2(0.46, 0.175), 0.175);
   rounded = 1.0 - smoothstep(0.0, 0.1, rounded);
-  float a = uAlpha * rounded * vis;
+  float a = vColor.a * rounded;
   if (a < 0.01) discard;
 
-  // Vivid 3-stop flowing chromatic wave: Signal Vermilion -> Solar Brass -> Pine Teal
-  float h = 0.62;
-  float progress = smoothstep(0.0, 0.78, pow(max(0.0, noiseColor), 1.55));
-  vec3 col = progress < h
-    ? mix(uColor1, uColor2, progress / h)
-    : mix(uColor2, uColor3, (progress - h) / (1.0 - h));
-
-  // Richer deeper chromatic tone when slow, electric vibrant brightness on the surging crest
-  float velTone = clamp(0.58 + vVelocity * 0.52, 0.58, 1.08);
-  col = clamp(col * velTone, 0.0, 1.0);
-
-  outColor = vec4(col, clamp(a, 0.0, 0.94));
+  outColor = vec4(vColor.rgb, clamp(a, 0.0, 0.94));
 }
 `;
 
@@ -538,10 +555,11 @@ function mountFallback2D(canvas: HTMLCanvasElement): () => void {
     const wy = smoothWander1D(time * 0.62 + 2.1) * VIEW_HALF_H * 0.45;
     const goalX = pointerActive ? ring.tx * 0.72 + wx * 0.25 : wx;
     const goalY = pointerActive ? ring.ty * 0.72 + wy * 0.25 : wy;
-    ring.x += (goalX - ring.x) * 0.03;
-    ring.y += (goalY - ring.y) * 0.03;
+    const follow = 1 - Math.pow(0.97, Math.max(dt, 1 / 30) * 30);
+    ring.x += (goalX - ring.x) * follow;
+    ring.y += (goalY - ring.y) * follow;
 
-    // Keep motion in sync while the opaque entrance shutter covers the field.
+    // Skip painting while the opaque entrance shutter covers the field.
     if (
       document.documentElement.dataset.vernierBoot === 'armed' &&
       !motionQuery.matches
@@ -604,23 +622,46 @@ function mountFallback2D(canvas: HTMLCanvasElement): () => void {
     cancelAnimationFrame(rafId);
     rafId = 0;
     if (motionQuery.matches) return draw(0);
+    if (document.hidden) return;
     clock.reset(performance.now());
     rafId = requestAnimationFrame(loop);
+  };
+  let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+  const onResize = () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 150);
+  };
+  const onVisibility = () => {
+    if (document.hidden) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    } else {
+      syncMotion();
+    }
   };
   resize();
   if (!motionQuery.matches) syncMotion();
   motionQuery.addEventListener('change', syncMotion);
-  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('resize', onResize);
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('pointerleave', onLeave, { passive: true });
 
   return () => {
     if (rafId) cancelAnimationFrame(rafId);
+    clearTimeout(resizeTimer);
     motionQuery.removeEventListener('change', syncMotion);
-    window.removeEventListener('resize', resize);
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('resize', onResize);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerleave', onLeave);
   };
+}
+
+function replaceWithCanvas2D(canvas: HTMLCanvasElement): () => void {
+  const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+  canvas.replaceWith(fresh);
+  return mountFallback2D(fresh);
 }
 
 export function mountAtelierField(canvas: HTMLCanvasElement): () => void {
@@ -677,7 +718,9 @@ function createField(canvas: HTMLCanvasElement): () => void {
     : linkProgram(gl, DIRECT_VS_SRC, CAPSULE_FS_SRC);
 
   if (!useFbo && !directProgram) {
-    return mountFallback2D(canvas);
+    if (simProgram) gl.deleteProgram(simProgram);
+    if (fboRenderProgram) gl.deleteProgram(fboRenderProgram);
+    return replaceWithCanvas2D(canvas);
   }
 
   const createStateTex = (): WebGLTexture | null => {
@@ -770,7 +813,17 @@ function createField(canvas: HTMLCanvasElement): () => void {
     : (directProgram ?? linkProgram(gl, DIRECT_VS_SRC, CAPSULE_FS_SRC));
 
   if (!fboReady) {
-    if (!activeDirectProgram) return mountFallback2D(canvas);
+    if (!activeDirectProgram) {
+      if (refTex) gl.deleteTexture(refTex);
+      if (stateTexA) gl.deleteTexture(stateTexA);
+      if (stateTexB) gl.deleteTexture(stateTexB);
+      if (fbA) gl.deleteFramebuffer(fbA);
+      if (fbB) gl.deleteFramebuffer(fbB);
+      if (emptyVao) gl.deleteVertexArray(emptyVao);
+      if (simProgram) gl.deleteProgram(simProgram);
+      if (fboRenderProgram) gl.deleteProgram(fboRenderProgram);
+      return replaceWithCanvas2D(canvas);
+    }
     directVao = gl.createVertexArray();
     directVbo = gl.createBuffer();
     gl.bindVertexArray(directVao);
@@ -942,9 +995,13 @@ function createField(canvas: HTMLCanvasElement): () => void {
     ) {
       const readTex = ping === 0 ? stateTexA : stateTexB;
       const writeFb = ping === 0 ? fbB : fbA;
+      const activeRows = Math.min(
+        TEX_H,
+        Math.max(1, Math.ceil(particleCount / TEX_W))
+      );
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, writeFb);
-      gl.viewport(0, 0, TEX_W, TEX_H);
+      gl.viewport(0, 0, TEX_W, activeRows);
       gl.disable(gl.BLEND);
       gl.useProgram(simProgram);
       gl.bindVertexArray(emptyVao);
@@ -1055,6 +1112,10 @@ function createField(canvas: HTMLCanvasElement): () => void {
   const loop = (now: number) => {
     rafId = requestAnimationFrame(loop);
     if (document.hidden) return;
+    if (document.documentElement.dataset.vernierBoot === 'armed') {
+      clock.reset(now);
+      return;
+    }
     const fps = width <= 768 ? 30 : 60;
     const dt = clock.step(now, fps);
     if (!dt) return;
@@ -1067,8 +1128,7 @@ function createField(canvas: HTMLCanvasElement): () => void {
         sizeBuffer();
       }
     }
-    // Advance physics, but skip painting frames hidden by the entrance shutter.
-    render(dt, document.documentElement.dataset.vernierBoot !== 'armed');
+    render(dt, true);
   };
 
   const start = () => {
