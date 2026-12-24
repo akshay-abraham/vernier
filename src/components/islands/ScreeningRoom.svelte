@@ -261,6 +261,22 @@
   }
 </script>
 
+{#snippet externalIcon()}
+  <svg
+    width="13"
+    height="13"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 13 13 3M4 3h9v9" />
+  </svg>
+{/snippet}
+
 <svelte:window onkeydown={handleWindowKeydown} onclick={handleWindowClick} />
 
 <div class="sr-root">
@@ -985,10 +1001,11 @@
                     href={`https://www.imdb.com/title/${activeFilm.imdbId}/`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="fm-ext-btn is-primary"
+                    class="fm-ext-btn fm-brand"
+                    aria-label={`View ${activeFilm.title} on IMDb`}
                   >
-                    <span>IMDb</span>
-                    <span aria-hidden="true">↗</span>
+                    <img src="/imdb.svg" alt="" width="44" height="22" />
+                    {@render externalIcon()}
                   </a>
                 {/if}
                 {#if activeFilm.letterboxdUrl}
@@ -999,7 +1016,7 @@
                     class="fm-ext-btn"
                   >
                     <span>Letterboxd Review</span>
-                    <span aria-hidden="true">↗</span>
+                    {@render externalIcon()}
                   </a>
                 {/if}
                 {#if activeFilm.tmdbId}
@@ -1007,11 +1024,11 @@
                     href={`https://www.themoviedb.org/${activeFilm.mediaType}/${activeFilm.tmdbId}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="fm-ext-btn fm-tmdb"
+                    class="fm-ext-btn fm-brand"
                     aria-label={`View ${activeFilm.title} on TMDB`}
                   >
                     <img src="/tmdb.svg" alt="" width="77" height="10" />
-                    <span aria-hidden="true">↗</span>
+                    {@render externalIcon()}
                   </a>
                 {/if}
               </div>

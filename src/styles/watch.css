@@ -1250,12 +1250,9 @@
     color 160ms ease;
 }
 
-.fm-ext-btn.fm-tmdb {
-  background: var(--ink);
-  color: var(--surface-elevated);
-}
-
-.fm-ext-btn.is-primary {
+.fm-ext-btn.fm-brand {
+  gap: 10px;
+  min-height: 44px;
   background: var(--ink);
   border-color: var(--ink);
   color: var(--surface-elevated);
@@ -1266,8 +1263,7 @@
     border-color: var(--vermilion);
     color: var(--vermilion);
   }
-  .fm-ext-btn.is-primary:hover {
-    background: var(--vermilion);
+  .fm-ext-btn.fm-brand:hover {
     border-color: var(--vermilion);
     color: var(--surface-elevated);
   }
