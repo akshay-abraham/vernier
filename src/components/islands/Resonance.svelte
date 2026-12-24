@@ -283,7 +283,6 @@
   }
   .machine {
     position: relative;
-    perspective: 1100px;
     display: grid;
     grid-template-columns: 4fr 5fr;
     align-items: center;
@@ -441,15 +440,19 @@
     color: var(--pine);
   }
   .levels {
+    position: relative;
+    isolation: isolate;
     display: flex;
     gap: 3px;
     margin-left: auto;
     padding: 7px 9px;
-    background: #383632;
+    background: linear-gradient(165deg, #353431, #121310 46%, #23231e);
     border-radius: 5px;
     box-shadow:
-      inset 0 2px 3px #171513,
-      0 1px #fff;
+      inset 0 0 0 2px #37352e,
+      inset 0 5px 8px #000,
+      0 -1px #888579,
+      0 1px 1px #fff;
   }
   .levels div {
     display: flex;
@@ -465,27 +468,31 @@
   }
   .levels i.on {
     background: var(--led);
-    box-shadow: 0 0 4px var(--led);
+    box-shadow:
+      0 0 4px var(--led),
+      0 0 9px var(--led);
     transition: none;
   }
   .instrument {
     min-width: 0;
   }
   .screen {
+    position: relative;
+    isolation: isolate;
     flex: 1;
     min-width: 0;
-    background:
-      repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 3px),
-      linear-gradient(165deg, #302d29, #171614 52%, #24211f);
-    color: #ff764e;
-    text-shadow: 0 0 7px #ff613785;
-    padding: 16px 18px;
+    background: linear-gradient(165deg, #353431, #121310 46%, #23231e);
+    color: #ff8655;
+    text-shadow:
+      0 0 3px #ff4915a8,
+      0 0 10px #ff490099;
+    padding: 12px 16px;
     border-radius: 7px;
     box-shadow:
-      0 1px 1px #fff,
-      0 -2px 1px #686459,
-      inset 0 4px 7px #000a,
-      inset 0 0 0 3px #252320;
+      inset 0 0 0 2px #37352e,
+      inset 0 5px 8px #000,
+      0 -1px #888579,
+      0 1px 1px #fff;
   }
   output {
     font-size: clamp(13px, 1.45vw, 18px);
@@ -497,12 +504,13 @@
   }
   .meter {
     grid-template-columns: repeat(5, 1fr);
-    margin-bottom: 12px;
+    margin: 0;
   }
   .meter i {
     height: 5px;
     background: #54564b;
     border-radius: 2px;
+    box-shadow: 0 0 4px var(--glow, transparent);
   }
   .speaker {
     width: 29%;
@@ -530,17 +538,6 @@
       0 -1px 0.5px #87847a,
       0 1px 1px #fff;
   }
-  .levels,
-  .screen {
-    position: relative;
-    isolation: isolate;
-    background: linear-gradient(165deg, #353431, #121310 46%, #23231e);
-    box-shadow:
-      inset 0 0 0 2px #37352e,
-      inset 0 5px 8px #000,
-      0 -1px #888579,
-      0 1px 1px #fff;
-  }
   .levels::after,
   .screen::after {
     content: '';
@@ -564,18 +561,6 @@
       inset 0 1px #ffffff45,
       inset 0 -1px #ffffff21;
   }
-  .levels i.on {
-    box-shadow:
-      0 0 4px var(--led),
-      0 0 9px var(--led);
-  }
-  .screen {
-    padding: 12px 16px;
-    color: #ff8655;
-    text-shadow:
-      0 0 3px #ff4915a8,
-      0 0 10px #ff490099;
-  }
   .legend {
     font: 10px var(--font-mono);
     letter-spacing: 0.07em;
@@ -587,12 +572,6 @@
   .screen output {
     text-transform: uppercase;
     letter-spacing: 0.035em;
-  }
-  .meter {
-    margin: 0;
-  }
-  .meter i {
-    box-shadow: 0 0 4px var(--glow, transparent);
   }
   .pads {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -863,6 +842,7 @@
     .badge {
       flex-direction: column-reverse;
       gap: 4px;
+      font-size: 10px;
     }
     .badge i {
       display: none;
@@ -885,6 +865,27 @@
     .shelf {
       margin-top: 11px;
     }
+    .fasteners {
+      inset: 9px;
+    }
+    .fasteners i {
+      width: 7px;
+      height: 7px;
+    }
+    .pads {
+      margin: 14px 0;
+      gap: 4px;
+      padding: 4px 4px 9px;
+    }
+    h2 {
+      margin: 8px 0;
+    }
+    p {
+      font-size: 14px;
+    }
+    .tip {
+      font-size: 10px;
+    }
   }
   @media (max-width: 420px) {
     .controls .speed {
@@ -903,32 +904,6 @@
     }
     .shelf {
       justify-content: space-around;
-    }
-  }
-  @media (max-width: 540px) {
-    .fasteners {
-      inset: 9px;
-    }
-    .fasteners i {
-      width: 7px;
-      height: 7px;
-    }
-    .pads {
-      margin: 14px 0;
-      gap: 4px;
-      padding: 4px 4px 9px;
-    }
-    .badge {
-      font-size: 10px;
-    }
-    h2 {
-      margin: 8px 0;
-    }
-    p {
-      font-size: 14px;
-    }
-    .tip {
-      font-size: 10px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

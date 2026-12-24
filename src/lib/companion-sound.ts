@@ -1,20 +1,5 @@
 // Layers are connected to the existing SFX bus. The fast pass pans toward the destination.
-export type Cue =
-  | 'fall'
-  | 'climb'
-  | 'leap'
-  | 'tired'
-  | 'annoyed'
-  | 'love'
-  | 'near'
-  | 'sleep'
-  | 'possess'
-  | 'peek'
-  | 'hide'
-  | 'swoop'
-  | 'arrive'
-  | 'rest'
-  | 'play';
+export type Cue = 'annoyed' | 'love' | 'possess' | 'swoop' | 'rest' | 'play';
 export function voice(
   ac: AudioContext,
   out: AudioNode,
@@ -41,19 +26,25 @@ export function voice(
   ) {
     const time = t + delay;
     const env = ac.createGain();
-    const node = air ? ac.createBufferSource() : ac.createOscillator();
-    const filter = ac.createBiquadFilter();
-    if ('buffer' in node) {
-      node.buffer = noise;
-      node.loop = true;
+    let node: AudioBufferSourceNode | OscillatorNode;
+    let freq: AudioParam;
+    if (air) {
+      const src = ac.createBufferSource();
+      src.buffer = noise;
+      src.loop = true;
+      const filter = ac.createBiquadFilter();
       filter.type = 'bandpass';
       filter.Q.value = 1.3;
-      node.connect(filter).connect(env);
+      src.connect(filter).connect(env);
+      node = src;
+      freq = filter.frequency;
     } else {
-      node.type = ghost ? 'sine' : 'triangle';
-      node.connect(env);
+      const osc = ac.createOscillator();
+      osc.type = ghost ? 'sine' : 'triangle';
+      osc.connect(env);
+      node = osc;
+      freq = osc.frequency;
     }
-    const freq = 'frequency' in node ? node.frequency : filter.frequency;
     freq.setValueAtTime(start * pitch, time);
     freq.exponentialRampToValueAtTime(end * pitch, time + length * 0.82);
     env.gain.setValueAtTime(0, time);
@@ -72,17 +63,6 @@ export function voice(
       for (let i = 0; i < 3; i++)
         layer(0.32 + i * 0.091, 700, 240, 0.12, 0.17, true);
       layer(0.59, 306, 149, 0.38, 0.034);
-      break;
-    case 'fall':
-      layer(0, 660, 143, 0.47, 0.054, false, 0.075);
-      layer(0.41, 165, 61, 0.22, 0.095);
-      layer(0.42, 800, 160, 0.23, 0.24, true);
-      break;
-    case 'tired':
-    case 'sleep':
-      for (const d of [0, 0.31])
-        layer(d, 900, 300, 0.32, cue === 'sleep' ? 0.09 : 0.2, true, 0.065);
-      layer(0.29, 240, 146, 0.35, 0.026, false, 0.05);
       break;
     case 'love': {
       if (ghost) {
@@ -130,12 +110,6 @@ export function voice(
       layer(0.095, 490, 211, 0.17, 0.059);
       layer(0.04, 1700, 630, 0.16, 0.11, true);
       break;
-    case 'climb':
-    case 'leap':
-      layer(0, 190, 365, 0.18, 0.04);
-      for (const d of cue === 'climb' ? [0.12, 0.23, 0.34] : [0.42])
-        layer(d, 640, 155, 0.13, 0.2, true);
-      break;
     case 'swoop': {
       const end = stereo.pan.value;
       stereo.pan.setValueAtTime(-end, t);
@@ -146,17 +120,10 @@ export function voice(
       layer(0.13, 175, 81, 0.52, 0.026, false, 0.15);
       break;
     }
-    case 'hide':
     case 'rest':
       layer(0, 1400, 230, 0.38, 0.23, true, 0.09);
       layer(0.02, 340, 132, 0.33, 0.034);
       break;
-    case 'peek':
-    case 'near':
-      layer(0, 270, 475, 0.21, 0.043, false, 0.036);
-      if (ghost) layer(0.08, 582, 670, 0.22, 0.021);
-      break;
-    case 'arrive':
     case 'play':
       layer(0, 294, 330, 0.25, 0.05);
       layer(0.105, 441, 493, 0.34, 0.041);
@@ -165,6 +132,12 @@ export function voice(
   return () => {
     const now = ac.currentTime;
     bus.gain.setTargetAtTime(0, now, 0.006);
-    for (const node of sources) node.stop(now + 0.04);
+    for (const node of sources) {
+      try {
+        node.stop(now + 0.04);
+      } catch {
+        // Already stopped.
+      }
+    }
   };
 }

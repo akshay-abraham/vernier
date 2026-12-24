@@ -560,11 +560,11 @@
   .vernier-shutter,
   .corner-sfx-pill,
   .vernier-toast,
-  .site-footer,
+  .vernier-footer,
   #vernier-companion-layer,
   .kde-term-backdrop,
   .kde-term-window,
-  .photo-lightbox,
+  .glb-backdrop,
   .resume-toolbar {
     display: none !important;
   }

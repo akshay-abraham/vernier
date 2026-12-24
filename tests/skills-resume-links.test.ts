@@ -62,7 +62,8 @@ describe('Slice 6B: Skills Patchbay, Swiss Print Resume, and Links Portal', () =
     expect(resumeCss).toContain('size: A4 portrait');
     expect(resumeCss).toContain('print-color-adjust: exact');
     expect(resumeCss).toContain('.vernier-header');
-    expect(resumeCss).toContain('.site-footer');
+    expect(resumeCss).toContain('.vernier-footer');
+    expect(resumeCss).toContain('.glb-backdrop');
     expect(linksPage).toContain('me noopener noreferrer');
 
     const resumePage = fs.readFileSync(

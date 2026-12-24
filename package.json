@@ -42,8 +42,7 @@
     "@vercel/speed-insights": "^2.1.1",
     "astro": "^7.5.3",
     "svelte": "^5.63.0",
-    "tailwindcss": "^4.3.5",
-    "zod": "^4.6.7"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -6,7 +6,7 @@
     look = 0,
   }: { name: Pet; mood?: string; look?: number } = $props();
   const cat = $derived(name === 'Pip');
-  const sleepy = $derived(['sleep', 'tired', 'love'].includes(mood));
+  const sleepy = $derived(['sleep', 'love'].includes(mood));
   const reach = $derived(
     ['leap', 'climb', 'fall', 'possess', 'peek'].includes(mood)
   );
@@ -146,11 +146,6 @@
   {#if mood === 'love'}<path
       d="M85 11Q76-1 70 9T85 29Q109 10 97 5Q91 2 85 11"
       fill="#ff4f34"
-      stroke-width="2"
-    />
-  {:else if mood === 'tired'}<path
-      d="M83 14q-12 18 0 18q11-1 0-18"
-      fill="#79bfd2"
       stroke-width="2"
     />{/if}
 </svg>

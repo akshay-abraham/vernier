@@ -442,20 +442,11 @@ main#main-content.is-entering {
     border-color 180ms ease,
     transform 180ms var(--ease-mechanical);
 }
-.instrument-btn[aria-pressed='true'] {
-  background: var(--pine);
-  border-color: var(--pine);
-  color: var(--bg);
-}
 @media (any-hover: hover) {
   .instrument-btn:hover {
     border-color: var(--vermilion);
     color: var(--vermilion);
     transform: translateY(-1px);
-  }
-  .instrument-btn[aria-pressed='true']:hover {
-    color: var(--bg);
-    border-color: var(--pine-light);
   }
 }
 
@@ -471,17 +462,6 @@ main#main-content.is-entering {
   height: 4px;
   border-radius: 2px;
   background: currentColor;
-}
-.instrument-btn[aria-pressed='true'] .sfx-eq i {
-  height: 11px;
-  transform-origin: center bottom;
-  animation: eqBounce 720ms ease-in-out infinite alternate;
-}
-.instrument-btn[aria-pressed='true'] .sfx-eq i:nth-child(2) {
-  animation-delay: 160ms;
-}
-.instrument-btn[aria-pressed='true'] .sfx-eq i:nth-child(3) {
-  animation-delay: 320ms;
 }
 @keyframes eqBounce {
   from {
@@ -646,20 +626,11 @@ main#main-content.is-entering {
   .desk-only-btn {
     display: none !important;
   }
-  .sfx-label-text {
-    display: none;
-  }
-  .instrument-btn {
-    height: 46px;
-    width: 46px;
-    padding: 0;
-  }
   .mob-nav-anchor {
     display: block;
   }
   /* Yield left header smoothly when mobile pill fans out so narrow screens never collide */
-  .vernier-header[data-mobile-nav-open='true'] .header-left,
-  .vernier-header[data-mobile-nav-open='true'] .instrument-btn {
+  .vernier-header[data-mobile-nav-open='true'] .header-left {
     opacity: 0;
     transform: translateX(-8px);
     pointer-events: none;

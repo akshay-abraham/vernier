@@ -49,8 +49,10 @@
     border-radius: 999px;
   }
 
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(230, 59, 30, 0.55);
+  @media (any-hover: hover) {
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(230, 59, 30, 0.55);
+    }
   }
 
   ::-webkit-scrollbar-corner {
@@ -108,18 +110,6 @@
   text-transform: uppercase;
   color: var(--vermilion);
   margin: 0 0 10px;
-}
-
-/* Chamfered optical frame utility for non-generic imagery */
-.optical-frame {
-  clip-path: polygon(
-    14px 0,
-    100% 0,
-    100% calc(100% - 14px),
-    calc(100% - 14px) 100%,
-    0 100%,
-    0 14px
-  );
 }
 
 @media (prefers-reduced-motion: reduce) {

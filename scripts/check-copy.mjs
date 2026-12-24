@@ -12,6 +12,8 @@ const ALLOWED_EXTENSIONS = new Set([
   '.mdx',
   '.json',
   '.css',
+  '.svg',
+  '.txt',
 ]);
 
 const EM_DASH = '\u2014';
@@ -32,7 +34,10 @@ function walk(dir, results = []) {
   return results;
 }
 
-const files = walk(join(process.cwd(), 'src'));
+const files = [
+  ...walk(join(process.cwd(), 'src')),
+  ...walk(join(process.cwd(), 'public')),
+];
 const violations = [];
 
 for (const file of files) {

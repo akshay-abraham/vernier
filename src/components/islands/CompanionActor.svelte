@@ -173,14 +173,22 @@
     }
     function express(next: Mood, tile?: Element, direct = false) {
       mood = next;
+      const cue =
+        next === 'annoyed' ||
+        next === 'love' ||
+        next === 'possess' ||
+        next === 'swoop' ||
+        next === 'rest' ||
+        next === 'play'
+          ? next
+          : null;
       if (
-        next !== 'walk' &&
-        next !== 'sit' &&
-        (direct || next === 'possess' || (next === 'swoop' && rushing)) &&
+        cue &&
+        (direct || cue === 'possess' || (cue === 'swoop' && rushing)) &&
         (direct || !motion.matches) &&
         !document.querySelector('#resonance[data-playing="true"]')
       ) {
-        foley.companion(next, ghost, (2 * pos.x) / innerWidth - 1, direct);
+        foley.companion(cue, ghost, (2 * pos.x) / innerWidth - 1, direct);
       }
       {
         const phrase = say(next, tile);

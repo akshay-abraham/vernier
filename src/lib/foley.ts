@@ -76,16 +76,7 @@ class AtelierFoleyEngine {
   public companion(cue: Cue, ghost: boolean, pan: number, direct = false) {
     const stamp = performance.now();
     // Give story beats priority over travel. Never let a swoop mask possession.
-    const accent = [
-      'fall',
-      'tired',
-      'possess',
-      'peek',
-      'near',
-      'annoyed',
-      'love',
-      'play',
-    ].includes(cue);
+    const accent = ['possess', 'annoyed', 'love', 'play'].includes(cue);
     const gap = direct ? 165 : accent ? 450 : 3200;
     if (
       stamp - this.lastPetAt < gap &&
@@ -969,15 +960,6 @@ class AtelierFoleyEngine {
       osc.connect(g).connect(out);
       osc.start(start);
       osc.stop(start + 0.075);
-    });
-  }
-
-  /**
-   * Staggered four-note Lydian shimmer chord for completion moments.
-   */
-  public chord(): void {
-    [3, 4, 5, 7].forEach((step, idx) => {
-      setTimeout(() => this.harmonic(step), idx * 74);
     });
   }
 

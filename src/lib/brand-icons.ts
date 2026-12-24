@@ -111,7 +111,6 @@ const BRAND_ICONS: Record<string, BrandIconData> = {
   langchain: { path: siLangchain.path, viewBox: DEFAULT_VB },
   libmpv: { path: siMpv.path, viewBox: DEFAULT_VB },
   lyra: { path: LYRA_MONOGRAM_PATH, viewBox: '172 212 668 582' },
-  mpv: { path: siMpv.path, viewBox: DEFAULT_VB },
   mediapipe: { path: siMediapipe.path, viewBox: DEFAULT_VB },
   nextdotjs: { path: siNextdotjs.path, viewBox: DEFAULT_VB },
   nodedotjs: { path: siNodedotjs.path, viewBox: DEFAULT_VB },

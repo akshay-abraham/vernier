@@ -583,13 +583,6 @@
   flex-shrink: 0;
 }
 
-.gh-org-card-mark img {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  display: block;
-}
-
 .gh-org-card-id {
   min-width: 0;
   display: flex;
@@ -928,12 +921,6 @@
   display: inline-flex;
   align-items: baseline;
   white-space: nowrap;
-}
-
-.economist-title em {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-style: italic;
 }
 
 .economist-copy {

@@ -22,12 +22,6 @@
   gap: 14px 20px;
 }
 
-.skills-bottom-cta p {
-  margin: 0;
-  font-size: 14.5px;
-  color: var(--ink-soft);
-}
-
 .skills-cta-row {
   display: flex;
   flex-wrap: wrap;

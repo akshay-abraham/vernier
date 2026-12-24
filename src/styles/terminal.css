@@ -155,12 +155,14 @@
   transition: background 180ms ease;
 }
 
-.foot-viewport:hover::-webkit-scrollbar-thumb {
-  background: rgba(246, 242, 233, 0.22);
-}
+@media (any-hover: hover) {
+  .foot-viewport:hover::-webkit-scrollbar-thumb {
+    background: rgba(246, 242, 233, 0.22);
+  }
 
-.foot-viewport::-webkit-scrollbar-thumb:hover {
-  background: rgba(230, 59, 30, 0.72);
+  .foot-viewport::-webkit-scrollbar-thumb:hover {
+    background: rgba(230, 59, 30, 0.72);
+  }
 }
 
 .foot-viewport ::selection {

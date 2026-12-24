@@ -31,8 +31,6 @@
     onSelect,
   }: Props = $props();
 
-  let rootEl = $state<HTMLDivElement | null>(null);
-
   const selectedOption = $derived(
     options.find((opt) => opt.value === value) ?? options[0]
   );
@@ -84,7 +82,6 @@
   class="vs-wrap"
   class:is-open={isOpen}
   class:is-filtered={isFiltered}
-  bind:this={rootEl}
   data-vernier-select={id}
 >
   <button

@@ -1,15 +1,22 @@
 import type { Pet } from './companion';
 import type { Cue } from './companion-sound';
 
-export type Mood = Cue | 'walk' | 'sit';
+export type Mood =
+  | Cue
+  | 'fall'
+  | 'climb'
+  | 'leap'
+  | 'near'
+  | 'sleep'
+  | 'peek'
+  | 'hide'
+  | 'arrive'
+  | 'walk'
+  | 'sit';
 const lines: Partial<Record<Mood, [string[], string[]]>> = {
   fall: [
     ['I meant to do that.', 'Eight lives left.', 'Nobody saw that.'],
     ['I dropped my shadow.', 'Wrong floor!'],
-  ],
-  tired: [
-    ['Wait for me…', 'Tiny legs, remember?', 'One stair at a time.'],
-    ['Even ghosts need a breather.', 'Slow haunt, please.'],
   ],
   love: [
     ['Prrrrrr.', 'Right behind the ears.', 'You can stay.'],
