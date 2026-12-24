@@ -86,7 +86,7 @@ function makeSnapshot(): TerminalSnapshot {
         year: f.year,
         director: f.director,
         mediaType: f.mediaType,
-        featured: f.featured,
+        featured: f.verdict === 'standout',
       })),
     },
   };
@@ -222,6 +222,34 @@ describe('Slice R3: Floating KDE Plasma Foot Terminal & Real Oh My Posh Prompt',
 
     const missing = executeTerminalCommand('doesnotexist', snap);
     expect(missing.exitCode).toBe(1);
+
+    // Local VFS files advertised by ls/completions work in open and cat
+    const openPdf = executeTerminalCommand('open Portfolio.pdf', snap);
+    expect(openPdf.exitCode).toBe(0);
+    expect(openPdf.navigate).toBe('/Portfolio.pdf');
+    expect(openPdf.external).toBe(true);
+
+    const openLive = executeTerminalCommand('open live.url', snap, cdLyra.cwd);
+    expect(openLive.exitCode).toBe(0);
+    expect(openLive.navigate).toBe('https://lyraedu.app');
+    expect(openLive.external).toBe(true);
+
+    const catPatchbay = executeTerminalCommand(
+      'cat patchbay.toml',
+      snap,
+      '~/vernier/skills'
+    );
+    expect(catPatchbay.exitCode).toBe(0);
+
+    const catStandouts = executeTerminalCommand(
+      'cat standouts.log',
+      snap,
+      '~/vernier/watch'
+    );
+    expect(catStandouts.exitCode).toBe(0);
+    expect(
+      catStandouts.lines.some((l) => l.text.includes('Disclosure Day'))
+    ).toBe(true);
 
     expect(getTerminalCompletions('fast', snap)).toEqual(['fastfetch']);
     expect(getTerminalCompletions('ki', snap)).toEqual(['kinfo']);

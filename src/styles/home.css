@@ -1312,7 +1312,19 @@
     font-size: clamp(2.65rem, 11.4vw, 3.45rem);
     line-height: 0.9;
   }
+}
 
+@media (max-width: 360px) {
+  .cover-headline-row {
+    grid-template-columns: minmax(0, 1fr) 94px;
+    gap: 12px;
+  }
+  .cover-title {
+    font-size: clamp(2.15rem, 10.6vw, 2.65rem);
+  }
+}
+
+@media (max-width: 980px) {
   .cover-lead {
     margin-top: 0;
     font-size: 14.5px;

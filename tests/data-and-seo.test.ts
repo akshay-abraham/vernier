@@ -95,6 +95,21 @@ describe('Identity & aggressive SEO/AEO entity graph', () => {
     expect(webPage['@type']).toBe('WebPage');
     expect(webPage.primaryImageOfPage['@type']).toBe('ImageObject');
 
+    const profilePage = buildWebPageNode(
+      buildPageMeta({
+        title: 'Journey | Akshay Abraham',
+        description: 'Milestones.',
+        canonicalPath: '/journey',
+      }),
+      {
+        pageType: 'ProfilePage',
+        extra: { mainEntity: { '@id': `${SITE_URL}/#person` } },
+      }
+    );
+    expect(profilePage['@type']).toBe('ProfilePage');
+    expect(profilePage['@id']).toBe(`${SITE_URL}/journey#webpage`);
+    expect(profilePage.primaryImageOfPage['@type']).toBe('ImageObject');
+
     expect(normalizeTelemetryRoute('/projects/lyra')).toBe('/projects/[slug]');
     expect(normalizeTelemetryRoute('/watch')).toBe('/watch');
     expect(normalizeTelemetryRoute('/')).toBe('/');

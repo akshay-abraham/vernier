@@ -1079,13 +1079,27 @@ main#main-content.is-entering {
 .corner-sfx-pill[aria-pressed='true'] .sfx-eq i {
   height: 11px;
   transform-origin: center bottom;
-  animation: eqBounce 760ms ease-in-out infinite alternate;
+}
+.corner-sfx-pill[aria-pressed='true'] .sfx-eq i:nth-child(1) {
+  height: 7px;
 }
 .corner-sfx-pill[aria-pressed='true'] .sfx-eq i:nth-child(2) {
-  animation-delay: 160ms;
+  height: 11px;
 }
 .corner-sfx-pill[aria-pressed='true'] .sfx-eq i:nth-child(3) {
-  animation-delay: 320ms;
+  height: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corner-sfx-pill[aria-pressed='true'] .sfx-eq i {
+    height: 11px;
+    animation: eqBounce 760ms ease-in-out infinite alternate;
+  }
+  .corner-sfx-pill[aria-pressed='true'] .sfx-eq i:nth-child(2) {
+    animation-delay: 160ms;
+  }
+  .corner-sfx-pill[aria-pressed='true'] .sfx-eq i:nth-child(3) {
+    animation-delay: 320ms;
+  }
 }
 @media (any-hover: hover) {
   .corner-sfx-pill:hover {
@@ -1396,6 +1410,46 @@ main#main-content.is-entering {
     height: 30px;
     padding: 0 10px;
     font-size: 10px;
+  }
+}
+
+@media (pointer: coarse) {
+  .glb-icon-btn,
+  .glb-zoom-btn {
+    min-width: 40px;
+    height: 40px;
+  }
+  .glb-nav-arrow {
+    width: 44px;
+    height: 44px;
+  }
+  .corner-sfx-pill {
+    min-height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main#main-content.is-entering {
+    animation: none;
+  }
+  .mob-pill,
+  .mob-links,
+  .mob-link,
+  .mob-toggle svg,
+  .desk-indicator,
+  .glb-backdrop,
+  .glb-top-float,
+  .glb-bottom-float,
+  .vernier-ruler,
+  .vernier-needle {
+    transition: none !important;
+  }
+  .mob-link {
+    transform: none;
+  }
+  .glb-top-float,
+  .glb-bottom-float {
+    transform: none;
   }
 }
 

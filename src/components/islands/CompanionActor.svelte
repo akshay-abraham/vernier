@@ -860,16 +860,23 @@
       transparent
     );
     transform-origin: top;
-    animation: burn 0.12s alternate infinite;
   }
   .jet i:after {
     background: radial-gradient(ellipse, #ff8b32aa, transparent 69%);
     inset-inline: -90%;
     height: 210%;
-    animation-duration: 0.21s;
   }
-  .jet i:last-child:before {
-    animation-delay: -0.08s;
+  @media (prefers-reduced-motion: no-preference) {
+    .jet i:before,
+    .jet i:after {
+      animation: burn 0.12s alternate infinite;
+    }
+    .jet i:after {
+      animation-duration: 0.21s;
+    }
+    .jet i:last-child:before {
+      animation-delay: -0.08s;
+    }
   }
   @keyframes burn {
     to {

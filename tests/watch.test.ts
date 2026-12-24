@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -8,6 +9,10 @@ import {
   getFilmFacets,
   sortFilms,
 } from '../src/lib/films';
+import {
+  removePosterForFilm,
+  sanitizeFilmText,
+} from '../scripts/lib/films-common.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -98,5 +103,37 @@ describe('Slice R2: Screening Room 2.0, 3-Tier Verdicts & Local Movie Studio', (
     expect(
       fs.existsSync(path.join(ROOT, 'tools/movie-manager/index.html'))
     ).toBe(true);
+
+    // Every poster in public/films/ must be referenced by films.json (no orphans)
+    const referenced = new Set(
+      FILMS.map((f) => (f.poster ? path.basename(f.poster) : null)).filter(
+        Boolean
+      )
+    );
+    const onDisk = fs.readdirSync(path.join(ROOT, 'public/films'));
+    const orphans = onDisk.filter((file) => !referenced.has(file));
+    expect(orphans).toEqual([]);
+  });
+
+  it('sanitizes em dashes and deletes poster files cleanly when removing a film', () => {
+    expect(sanitizeFilmText('One \u2014 Two')).toBe('One , Two');
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vernier-films-'));
+    try {
+      const posterFile = path.join(tmpDir, 'sample-film-2026.webp');
+      const unrelatedFile = path.join(tmpDir, 'keep-me-2026.webp');
+      fs.writeFileSync(posterFile, 'stub');
+      fs.writeFileSync(unrelatedFile, 'keep');
+
+      const deleted = removePosterForFilm(tmpDir, {
+        slug: 'sample-film-2026',
+        poster: '/films/sample-film-2026.webp',
+      });
+      expect(deleted).toEqual(['sample-film-2026.webp']);
+      expect(fs.existsSync(posterFile)).toBe(false);
+      expect(fs.existsSync(unrelatedFile)).toBe(true);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

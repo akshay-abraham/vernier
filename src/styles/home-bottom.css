@@ -550,6 +550,13 @@
   flex-shrink: 0;
 }
 
+@media (pointer: coarse) {
+  .gh-org-card-close {
+    width: 38px;
+    height: 38px;
+  }
+}
+
 .gh-org-card {
   border-radius: 16px;
   border: 1px solid var(--hairline-strong);
@@ -1479,7 +1486,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .filmstrip-track {
+  .filmstrip-track,
+  .gh-org-popover {
     animation: none !important;
   }
 }

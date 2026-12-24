@@ -589,6 +589,17 @@
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 5px 50%);
 }
 
+@media (max-width: 420px) {
+  .pspec-omp-bar {
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .pspec-omp-seg {
+    font-size: 8px;
+    padding: 0 7px 0 9px;
+  }
+}
+
 /* ---------- INDIVIDUAL CASE STUDY (/projects/[slug]) ---------- */
 .case-shell {
   padding-top: calc(var(--header-height) + clamp(20px, 3.5vw, 42px));

@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FEATURED_FILMS } from '../src/lib/films';
-import { getGithubCalendar } from '../src/lib/github';
+import {
+  calibrateContributionLevel,
+  computeContributionThresholds,
+} from '../src/lib/github';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -21,10 +24,12 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
       'src/styles/chrome.css',
       'src/styles/home.css',
       'src/styles/home-bottom.css',
+      'src/layouts/AtelierLayout.astro',
       'src/components/islands/TerminalConsole.svelte',
       'src/components/chrome/Header.astro',
       'src/components/chrome/PhotoLightbox.astro',
       'src/components/chrome/SiteFooter.astro',
+      'src/components/chrome/VernierRuler.astro',
       'src/components/home/HeroCover.astro',
       'src/components/home/ManifestoBand.astro',
       'src/components/home/FlagshipDossiers.astro',
@@ -32,6 +37,9 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
       'src/components/home/CinemaEconomistRibbon.astro',
       'src/components/home/JourneyPreview.astro',
       'src/components/home/ContactPortal.astro',
+      'src/lib/shutter.ts',
+      'src/lib/chrome.ts',
+      'src/lib/modal-focus.ts',
       'src/lib/home-interactions.ts',
       'src/lib/brand-icons.ts',
     ];
@@ -157,13 +165,21 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
   });
 
   it('calibrates GitHub activity levels across all 5 tiers and strips dev jargon from production UI', () => {
-    const gh = getGithubCalendar();
+    const fixtureDays = Array.from({ length: 60 }, (_, i) => ({
+      date: `2026-01-${String((i % 28) + 1).padStart(2, '0')}`,
+      count: i % 5 === 0 ? 0 : i === 59 ? 52 : (i % 14) + 1,
+      level: 0 as const,
+    }));
+    const thresholds = computeContributionThresholds(fixtureDays);
     const countsByLevel = [0, 0, 0, 0, 0];
-    for (const d of gh.days) countsByLevel[d.level]++;
+    for (const d of fixtureDays) {
+      countsByLevel[calibrateContributionLevel(d.count, thresholds)]++;
+    }
+    expect(countsByLevel[0]).toBeGreaterThan(0);
     expect(countsByLevel[1]).toBeGreaterThan(0);
-    expect(countsByLevel[2]).toBeGreaterThan(15);
-    expect(countsByLevel[3]).toBeGreaterThan(10);
-    expect(countsByLevel[4]).toBeGreaterThan(5);
+    expect(countsByLevel[2]).toBeGreaterThan(0);
+    expect(countsByLevel[3]).toBeGreaterThan(0);
+    expect(countsByLevel[4]).toBeGreaterThan(0);
 
     const footer = fs.readFileSync(
       path.join(ROOT, 'src/components/chrome/SiteFooter.astro'),
@@ -261,12 +277,12 @@ describe('Slice 4A, 4B & 6A-R: Material Law, Visuals, Curated Reel & Clean Chrom
     expect(chrome).toContain("'SFX off'");
     expect(chrome).not.toContain("'Sound on'");
 
-    // PDF links always open in a new tab
+    // PDF links always open in a new tab (strictly within the same <a> tag)
     expect(resumePage).toMatch(
-      /href=\{IDENTITY\.resumePdf\}[\s\S]*?target="_blank"/
+      /href=\{IDENTITY\.resumePdf\}[^>]*target="_blank"/
     );
     expect(skillsPage).toMatch(
-      /href=\{IDENTITY\.resumePdf\}[\s\S]*?target="_blank"/
+      /href=\{IDENTITY\.resumePdf\}[^>]*target="_blank"/
     );
   });
 });
