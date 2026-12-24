@@ -1,5 +1,6 @@
 ---
 import Collaborator from '@/components/Collaborator.astro';
+import EconomistWordmark from '@/components/icons/EconomistWordmark.astro';
 import '@/styles/home.css';
 import '@/styles/home-bottom.css';
 import '@/styles/journey.css';
@@ -428,7 +429,18 @@ const journeyWebPageExtra = {
               </span>
               <span class="pillar-idx">{pillar.index}</span>
             </div>
-            <h3 class="pillar-title mt-4">{pillar.title}</h3>
+            <h3 class="pillar-title mt-4">
+              {idx === 1 ? (
+                <>
+                  <span>Reading</span>{' '}
+                  <span class="economist-title-lockup">
+                    <EconomistWordmark size="heading" />
+                  </span>
+                </>
+              ) : (
+                pillar.title
+              )}
+            </h3>
             <p class="pillar-sub">{pillar.subtitle}</p>
             <p class="pillar-detail">{pillar.detail}</p>
           </div>

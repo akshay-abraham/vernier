@@ -104,12 +104,12 @@ const perforations = Array.from({ length: 4 });
                       class="film-edge-code film-edge-tail"
                       aria-hidden="true"
                     >
-                      <span>
-                        {film.year} · {film.mediaType === 'tv' ? 'TV' : 'CINE'}
-                      </span>
                       <b>
                         <span data-frame-number>{frameCode}</span>A
                       </b>
+                      <span>
+                        {film.year} · {film.mediaType === 'tv' ? 'TV' : 'CINE'}
+                      </span>
                     </span>
                   </a>
                 );

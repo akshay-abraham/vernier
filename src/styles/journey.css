@@ -491,6 +491,7 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.32rem;
+  line-height: 1.2;
   letter-spacing: -0.028em;
 }
 
