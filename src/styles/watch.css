@@ -132,7 +132,7 @@
 .watch-credits a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 40px;
   flex-shrink: 0;
 }
 
@@ -1251,11 +1251,42 @@
 }
 
 .fm-ext-btn.fm-brand {
-  gap: 10px;
-  min-height: 44px;
+  justify-content: space-between;
+  width: 128px;
+  max-width: calc(50% - 5px);
+  min-height: 46px;
+  padding: 0 10px;
+  border-radius: 9px;
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 14%),
+    0 2px 0 #080706;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    border-color 140ms ease;
   background: var(--ink);
   border-color: var(--ink);
   color: var(--surface-elevated);
+}
+
+.fm-brand img {
+  margin-inline: auto;
+  min-width: 0;
+  height: auto;
+}
+
+.fm-brand svg {
+  box-sizing: content-box;
+  flex: none;
+  padding-left: 8px;
+  margin-left: 6px;
+  border-left: 1px solid rgb(255 255 255 / 26%);
+  transition: color 140ms ease;
+}
+
+.fm-ext-btn.fm-brand:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 42%);
 }
 
 @media (any-hover: hover) {
@@ -1263,9 +1294,8 @@
     border-color: var(--vermilion);
     color: var(--vermilion);
   }
-  .fm-ext-btn.fm-brand:hover {
-    border-color: var(--vermilion);
-    color: var(--surface-elevated);
+  .fm-ext-btn.fm-brand:hover svg {
+    color: #ff967d;
   }
 }
 
