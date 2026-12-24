@@ -1007,9 +1007,10 @@
                     href={`https://www.themoviedb.org/${activeFilm.mediaType}/${activeFilm.tmdbId}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="fm-ext-btn"
+                    class="fm-ext-btn fm-tmdb"
+                    aria-label={`View ${activeFilm.title} on TMDB`}
                   >
-                    <span>TMDB</span>
+                    <img src="/tmdb.svg" alt="" width="77" height="10" />
                     <span aria-hidden="true">↗</span>
                   </a>
                 {/if}
