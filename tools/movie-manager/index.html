@@ -293,6 +293,9 @@
         >
       </div>
       <small id="statsBar">Loading...</small>
+      <button id="saveAll" type="button" class="primary" disabled>
+        All saved
+      </button>
     </header>
 
     <main class="shell">
@@ -369,6 +372,59 @@
         showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
       }
 
+      const drafts = new Map();
+      let saving = false;
+
+      function updateSaveButton() {
+        const count = drafts.size;
+        $('saveAll').disabled = saving || !count;
+        $('saveAll').textContent = saving
+          ? 'Saving…'
+          : count
+            ? `Save all (${count})`
+            : 'All saved';
+      }
+
+      window.addEventListener('beforeunload', (event) => {
+        if (!drafts.size) return;
+        event.preventDefault();
+        event.returnValue = true;
+      });
+
+      $('saveAll').onclick = async () => {
+        saving = true;
+        updateSaveButton();
+        try {
+          for (const [slug, draft] of [...drafts]) {
+            const res = await fetch('/api/films/' + encodeURIComponent(slug), {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(draft),
+            });
+            if (!res.ok) throw new Error(slug);
+            const { film } = await res.json();
+            // Keep any new typing that happened during this request.
+            if (drafts.get(slug) === draft) {
+              drafts.delete(slug);
+              const index = films.findIndex((f) => f.slug === slug);
+              if (index >= 0) films[index] = film;
+            }
+          }
+          showToast(
+            drafts.size
+              ? 'Newer edits still pending'
+              : 'Collection saved locally'
+          );
+        } catch {
+          showToast('Save interrupted. Retry Save all for remaining edits.');
+        } finally {
+          saving = false;
+          updateSaveButton();
+          updateStats();
+          renderLocalList();
+        }
+      };
+
       function updateStats() {
         const standout = films.filter((f) => f.verdict === 'standout').length;
         const worth = films.filter((f) => f.verdict === 'worth').length;
@@ -381,7 +437,10 @@
       async function loadFilms() {
         const res = await fetch('/api/films');
         const data = await res.json();
-        films = data.films || [];
+        films = (data.films || []).map((film) => ({
+          ...film,
+          ...drafts.get(film.slug),
+        }));
         updateStats();
         renderLocalList();
         if (selectedSlug) renderEditor();
@@ -468,17 +527,17 @@
 
           <div class="field">
             <label for="edReview">PERSONAL REVIEW &amp; THOUGHTS</label>
-            <textarea id="edReview" placeholder="Write your review or quick notes here...">${film.review || film.note || ''}</textarea>
+            <textarea id="edReview" placeholder="Write your review or quick notes here..."></textarea>
           </div>
 
           <div class="field">
             <label for="edLetterboxd">OPTIONAL LETTERBOXD REVIEW URL</label>
-            <input id="edLetterboxd" type="url" placeholder="https://letterboxd.com/..." value="${film.letterboxdUrl || ''}" />
+            <input id="edLetterboxd" type="url" placeholder="https://letterboxd.com/..." />
           </div>
 
           <div class="row" style="justify-content:space-between;margin-top:16px">
             <button type="button" id="edDelete" class="danger">Remove from Collection</button>
-            <button type="button" id="edSave" class="primary">Save Changes</button>
+
           </div>
         `;
 
@@ -491,33 +550,35 @@
             panel.querySelectorAll('[data-verdict]').forEach((b) => {
               b.className = 'v-btn';
             });
+            recordEdit();
             btn.classList.add(
               pendingVerdict ? `active-${pendingVerdict}` : 'active-none'
             );
           };
         });
 
-        $('edSave').onclick = async () => {
-          const res = await fetch(
-            `/api/films/${encodeURIComponent(film.slug)}`,
-            {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                verdict: pendingVerdict || null,
-                featured: $('edFeatured').checked,
-                review: $('edReview').value,
-                letterboxdUrl: $('edLetterboxd').value,
-              }),
-            }
-          );
-          if (res.ok) {
-            showToast(`Saved ${film.title}`);
-            await loadFilms();
-          } else {
-            showToast('Failed to save');
+        function recordEdit() {
+          const draft = {
+            verdict: pendingVerdict || null,
+            featured: pendingVerdict !== 'pass' && $('edFeatured').checked,
+            review: $('edReview').value,
+            letterboxdUrl: $('edLetterboxd').value,
+          };
+          $('edFeatured').checked = draft.featured;
+          drafts.set(film.slug, draft);
+          const current = films.find((f) => f.slug === film.slug);
+          if (current) {
+            Object.assign(current, draft);
+            delete current.note;
           }
-        };
+          updateSaveButton();
+          updateStats();
+        }
+        $('edReview').value = film.review || film.note || '';
+        $('edLetterboxd').value = film.letterboxdUrl || '';
+        $('edFeatured').onchange = recordEdit;
+        $('edReview').oninput = recordEdit;
+        $('edLetterboxd').oninput = recordEdit;
 
         $('edDelete').onclick = async () => {
           if (!confirm(`Remove "${film.title}" from your collection?`)) return;
@@ -526,6 +587,8 @@
             { method: 'DELETE' }
           );
           if (res.ok) {
+            drafts.delete(film.slug);
+            updateSaveButton();
             selectedSlug = null;
             showToast(`Removed ${film.title}`);
             await loadFilms();
