@@ -21,10 +21,14 @@ export const SKILL_BANKS: SkillBank[] = [
       {
         name: 'TypeScript',
         iconSlug: 'typescript',
-        projects: ['lyra', 'mitra', 'mnemo', 'quantalink'],
+        projects: ['lyra', 'mitra', 'mnemo', 'nephra', 'quantalink'],
       },
       { name: 'Kotlin', iconSlug: 'kotlin', projects: ['m57', 'mitra'] },
-      { name: 'Python', iconSlug: 'python', projects: ['driver-guard'] },
+      {
+        name: 'Python',
+        iconSlug: 'python',
+        projects: ['lyra', 'mitra', 'driver-guard'],
+      },
       { name: 'C', iconSlug: 'c', projects: ['nephra', 'mitra'] },
       {
         name: 'JavaScript',
@@ -35,7 +39,7 @@ export const SKILL_BANKS: SkillBank[] = [
       {
         name: 'CSS',
         iconSlug: 'css',
-        projects: ['lyra', 'mitra', 'mnemo', 'quantalink'],
+        projects: ['lyra', 'mitra', 'mnemo', 'nephra', 'quantalink'],
       },
     ],
   },
@@ -46,12 +50,16 @@ export const SKILL_BANKS: SkillBank[] = [
     skills: [
       { name: 'Astro', iconSlug: 'astro', projects: ['lyra', 'quantalink'] },
       { name: 'Svelte', iconSlug: 'svelte', projects: ['quantalink'] },
-      { name: 'React', iconSlug: 'react', projects: ['lyra', 'mitra'] },
-      { name: 'Next.js', iconSlug: 'nextdotjs', projects: ['lyra'] },
+      {
+        name: 'React',
+        iconSlug: 'react',
+        projects: ['lyra', 'mitra', 'nephra'],
+      },
+      { name: 'Next.js', iconSlug: 'nextdotjs', projects: ['lyra', 'nephra'] },
       {
         name: 'Tailwind CSS',
         iconSlug: 'tailwindcss',
-        projects: ['lyra', 'quantalink'],
+        projects: ['lyra', 'nephra', 'quantalink'],
       },
       {
         name: 'Node.js',
@@ -90,6 +98,8 @@ export const SKILL_BANKS: SkillBank[] = [
     title: 'AI & Data',
     subtitle: 'Guided reasoning pipelines, vision, and local or cloud storage.',
     skills: [
+      { name: 'Obsidian', iconSlug: 'obsidian', projects: ['mnemo'] },
+      { name: 'ONNX Runtime', iconSlug: 'onnx', projects: ['lyra'] },
       { name: 'LangChain', iconSlug: 'langchain', projects: ['lyra'] },
       { name: 'OpenCV', iconSlug: 'opencv', projects: ['driver-guard'] },
       { name: 'MediaPipe', iconSlug: 'mediapipe', projects: ['driver-guard'] },
@@ -129,7 +139,14 @@ export const SKILL_BANKS: SkillBank[] = [
           'quantalink',
         ],
       },
-      { name: 'Docker', iconSlug: 'docker', projects: ['mnemo'] },
+      { name: 'Docker', iconSlug: 'docker', projects: ['lyra', 'mnemo'] },
+      { name: 'AWS Lightsail', iconSlug: 'aws', projects: ['lyra'] },
+      {
+        name: 'Cloudflare Workers',
+        iconSlug: 'cloudflareworkers',
+        projects: ['lyra'],
+      },
+      { name: 'Google Cloud Run', iconSlug: 'googlecloud', projects: ['lyra'] },
       { name: 'Vercel', iconSlug: 'vercel', projects: ['lyra', 'quantalink'] },
       { name: 'Arch Linux', iconSlug: 'archlinux', projects: ['tachyon-dots'] },
     ],

@@ -7,7 +7,7 @@ import { getBrandIconPath } from '../src/lib/brand-icons';
 const ROOT = path.resolve(import.meta.dirname, '..');
 
 describe('Slice 6B: Skills Patchbay, Swiss Print Resume, and Links Portal', () => {
-  it('resolves a bespoke or official monochrome SVG path for all 36 skills', () => {
+  it('resolves a bespoke or official monochrome SVG path for every skill', () => {
     expect(ALL_SKILLS.length).toBeGreaterThanOrEqual(35);
     for (const skill of ALL_SKILLS) {
       const d = getBrandIconPath(skill.iconSlug);

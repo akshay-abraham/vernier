@@ -261,6 +261,13 @@ export function resolveVirtualPath(
   };
 }
 
+function skillCount(snapshot: TerminalSnapshot) {
+  return snapshot.skillBanks.reduce(
+    (total, bank) => total + bank.skills.length,
+    0
+  );
+}
+
 function getDirectoryEntries(
   segs: string[],
   snapshot: TerminalSnapshot
@@ -288,7 +295,7 @@ function getDirectoryEntries(
       {
         name: 'skills',
         type: 'dir',
-        size: '36 items',
+        size: `${skillCount(snapshot)} items`,
         perms: 'drwxr-xr-x',
         modified: 'Dec 22 14:15',
         href: '/skills',
@@ -442,7 +449,7 @@ function getDirectoryEntries(
         perms: '.rw-r--r--',
         modified: 'Dec 22 14:15',
         href: '/skills',
-        note: `${snapshot.skillBanks.length} banks · 36 tools`,
+        note: `${snapshot.skillBanks.length} banks · ${skillCount(snapshot)} tools`,
       },
     ];
   }
